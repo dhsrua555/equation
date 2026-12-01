@@ -1,4 +1,4 @@
-<p align="center"><a href="https://dhsrua555.github.io/equation/"><img src="assets/banner.png" alt="Équation — 공학과 인공지능을 위한 수학 노트: 기초 수학, 공학수학, 고체역학, 동역학, 유체역학, 로봇공학, 기계 학습, 심층 신경망, 의료 인공지능" width="100%"></a></p>
+<p align="center"><a href="https://dhsrua555.github.io/equation/"><img src="assets/banner.png" alt="Équation — 공학과 인공지능을 위한 수학 노트: 기초 수학, 공학수학, 고체역학, 동역학, 유체역학, 로봇공학, 기초회로이론, 기초전자회로, 논리 설계, 기계 학습, 심층 신경망, 의료 인공지능" width="100%"></a></p>
 
 # Équation
 
@@ -14,6 +14,9 @@
 | 역학 · 동역학 | 동역학(2026-1): Beer, Johnston 외 *Vector Mechanics for Engineers: Dynamics* 11–18장과 수업 필기(변분법·라그랑주 역학) — 질점의 운동학·운동역학, 에너지와 운동량, 충돌, 질점계와 로켓, 오일러-라그랑주 방정식, 강체의 평면 운동, 회전 좌표계와 코리올리, 편심 충돌, 관성 텐서, 3차원 강체. 15단원, 연습문제 208, 증명 66, 모의고사 2 | [`dyn/`](https://dhsrua555.github.io/equation/dyn/) |
 | 역학 · 유체역학 | 유체역학(2025-2): White, *Fluid Mechanics* 7판 1–8장 — 유체의 성질, 정수압과 부력, 레이놀즈 수송 정리와 질량·운동량·에너지, 베르누이, 나비에-스토크스와 정확해, 차원 해석, 관 유동과 무디 선도, 부차 손실, 경계층, 항력과 양력, 퍼텐셜 유동. 15단원, 연습문제 220, 증명 71, 모의고사 2 | [`fluid/`](https://dhsrua555.github.io/equation/fluid/) |
 | 역학 · 로봇공학 | 로봇공학입문(2026-2, 진행 중): Lynch & Park, *Modern Robotics* 2–6, 8–9, 12장과 2–3주차 강의 — 자유도와 그뤼블러 공식, C-공간, 마찰 없는·있는 파지와 힘 닫힘, 회전 행렬과 지수 좌표, 트위스트와 렌치, 지수곱 정기구학, 야코비안과 조작성, 역기구학, 라그랑주 동역학, 궤적 생성. 14단원, 연습문제 179, 증명 46, 모의고사 2(범위 추정) | [`robot/`](https://dhsrua555.github.io/equation/robot/) |
+| 전기·전자 · 기초회로이론 | 기초회로 이론 및 실습(2025-2): Dorf & Svoboda, *Introduction to Electric Circuits* 1–4·6–11·13장 강의 슬라이드 — 회로 변수와 수동 부호 규약, 저항과 독립·종속 전원, 키르히호프 법칙과 분압·분류, 노드 전압법과 메시 전류법, 전원 변환·중첩·테브난·노턴·최대 전력(5장 보충), 연산 증폭기, 커패시터와 인덕터, RL·RC 회로의 완전 응답, RLC 회로의 과감쇠·임계감쇠·부족감쇠, 페이저와 임피던스, 실효값·복소 전력·역률, 결합 인덕터와 이상 변압기, 회로 함수와 보드 선도. 11단원, 연습문제 171, 증명 62, 모의고사 4 | [`circ/`](https://dhsrua555.github.io/equation/circ/) |
+| 전기·전자 · 기초전자회로 | 기초전자회로 이론 및 실습(2026-1): Razavi, *Fundamentals of Microelectronics* 1–8·16장 강의 슬라이드 — 반도체 물리와 PN 접합, 다이오드 모델과 정류기·리미터·전압 체배기, BJT의 물리와 바이어스, 공통 이미터·공통 베이스·이미터 폴로어, MOSFET의 물리와 공통 소스·공통 게이트·소스 폴로어, 블랙박스 연산 증폭기(유한 이득, 정밀 정류기, 오프셋, 슬루율), CMOS 인버터와 NAND·NOR. 11단원, 연습문제 179, 증명 64, 모의고사 4, 시험 대비 문제 풀이(중간고사 대비 10, 기말고사 대비 22) | [`elec/`](https://dhsrua555.github.io/equation/elec/) |
+| 전기·전자 · 논리 설계 | 논리 설계(서울대 전기정보공학부) 강의 1–19와 보강 자료, Dally & Harting, *Digital Design: A Systems Approach* 8·12·15·16·20·28·29장 발췌 — 설계 흐름과 기본 소자, 불 대수와 2단 논리, 카르노 맵과 퀸-매클러스키, NAND·NOR 변환, 셀·LUT·템플릿 기반 설계, 아비터·비교기·시프터, 래치와 플립플롭, FSM 설계 사례와 ROM·PLA·PAL 구현, 셋업·홀드 타이밍, Verilog와 FSM, 카운터와 시프트 레지스터, 수 체계, 덧셈기(리플·CLA·프리픽스)와 곱셈기(배열·부스·월리스), 검증과 테스트, 메타안정성과 동기화. 24단원, 연습문제 392, 증명 125, 모의고사 4 | [`logic/`](https://dhsrua555.github.io/equation/logic/) |
 | 인공지능 · 기계 학습 | 데이터 마이닝과 기계 학습(2026-1): Shalev-Shwartz & Ben-David, *Understanding Machine Learning* 2–23장 — PAC 학습과 VC 차원, SRM·MDL, 부스팅, 볼록 학습·SGD, 규제와 안정성, SVM·커널, 다중 클래스, 결정 트리, 온라인 학습, 군집화, 차원 축소. 18단원, 연습문제 231, 증명 106, 모의고사 3 | [`ml/`](https://dhsrua555.github.io/equation/ml/) |
 | 인공지능 · 심층 신경망 | 심층 신경망의 수학적 기초 1–14주차와 Problem Set 1·실습 코드: 회귀·확률·정보이론, 선형 분류와 SVM 쌍대, 역전파와 학습, 하강 보조정리와 SGD 수렴, 모멘텀·Adam, CNN과 PyTorch로 MNIST 분류, 보편 근사 정리(Cybenko)와 바론 정리·라데마허 복잡도, RNN과 시간 역전파·LSTM·언어 모델, 어텐션과 트랜스포머, 선형 어텐션과 비전 트랜스포머(ViT·Swin), 생성 모델(최대가능도·ELBO·VAE), 확률 미분방정식(Itô 적분·OU 과정·Fokker–Planck)과 점수 기반 확산 모델(reverse SDE·DSM·SSM·ε-매개변수화). 25단원, 연습문제 708(퀴즈형 87), 증명 198, 모의고사 11, 퀴즈풀이(Problem Set 1, Quiz 1) | [`dnn/`](https://dhsrua555.github.io/equation/dnn/) |
 | 인공지능 · 의료 인공지능 | 의료 인공지능 및 소프트웨어 시스템: Bishop & Bishop *Deep Learning* 1·2·6·7·8·9·10·12장 — 확률과 베이즈 정리, 가우시안과 최대가능도, 정보이론, 다층 신경망과 오차함수, 경사하강법과 Adam, 정규화, 역전파, 규제, 합성곱 신경망·검출·분할, 트랜스포머(어텐션·GPT·BERT·LoRA·ViT·벡터 양자화), 전 범위 요약 노트. 15단원, 연습문제 299, 증명 94(교재 연습문제 풀이 54), 모의고사 10(풀이 단계별 해설) | [`med/`](https://dhsrua555.github.io/equation/med/) |
@@ -39,7 +42,7 @@ core/net-search.js    허브 검색 색인 (생성)
 core/plots.js         단원 표지 그림의 틀   core/calc.js  단답형 계산기   core/katex.css
 <분야>/site.js        분야 설정: 이름, 파트, 문구, 저장 키
 <분야>/site.env       페이지 제목·설명·글꼴   <분야>/manifest.txt  데이터 파일 순서
-<분야>/plots.js       단원 표지 그림   <분야>/figs.js  본문 SVG 그림 (선택, 역학 분야는 core/figkit.js 도구를 씀)
+<분야>/plots.js       단원 표지 그림   <분야>/figs.js  본문 SVG 그림 (선택, 역학 분야는 core/figkit.js 도구를, 전기·전자 분야는 그 안의 회로·논리 기호와 data/fig-*.js를 씀)
 <분야>/data/*.js      단원, 연습문제, 증명, 모의고사, 퀴즈풀이(quiz-*.js → EM.quizzes)
 tools/build.sh        분야 페이지와 검사 하네스 생성, 파일 주소에 내용 해시(?v=) 붙이기
 tools/netindex.sh     전 분야 검사 + 색인 생성 (헤드리스 Chrome)
