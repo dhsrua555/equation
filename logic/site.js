@@ -19,6 +19,7 @@
     about: '서울대학교 전기정보공학부 「논리 설계」 강의(1–19강)와 보강 자료, 그리고 Dally & Harting, <em>Digital Design: A Systems Approach</em>에서 수업이 쓴 장(8, 10, 14, 20, 28, 29장)을 따라 정리한 노트입니다. 설명·예제·문제는 강의의 흐름을 따라 새로 썼고, 진리표·카르노 맵·타이밍 계산은 모두 다시 확인했습니다. Verilog 예시는 모두 합성 가능한 형태로 고쳐 썼습니다.',
     text: {
       refLabel: '강의',
+      handChip: '강의 자료',
       secChip: '',
       secFilter: '절',
       howTitle: '표로 적고, 줄이고, 시간을 맞추기',

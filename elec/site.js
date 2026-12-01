@@ -15,6 +15,7 @@
     about: '「기초전자회로 이론 및 실습」(2026년 1학기)을 교재 Razavi, <em>Fundamentals of Microelectronics</em>의 강의 슬라이드(1–8, 16장)를 따라 정리한 노트입니다. 설명·예제·문제는 슬라이드의 흐름을 따라 새로 썼고, 바이어스점과 이득은 모두 다시 계산했습니다. 시험 대비 문제 탭에는 수업에서 받은 중간·기말고사 대비 문제(교재 연습문제)의 풀이가 있습니다.',
     text: {
       refLabel: '교재',
+      handChip: '강의 자료',
       secChip: 'Razavi ',
       secFilter: '교재 절',
       quizNav: '시험 대비 문제',

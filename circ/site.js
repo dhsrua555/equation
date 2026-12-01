@@ -15,6 +15,7 @@
     about: '「기초회로 이론 및 실습」(2025년 2학기)을 교재 Dorf & Svoboda, <em>Introduction to Electric Circuits</em>의 강의 슬라이드(1–4, 6–11, 13장)를 따라 정리한 노트입니다. 강의에 없는 5장(회로 정리)은 뒤 단원이 계속 쓰는 테브난·노턴 등가 회로만 4단원 끝에 보충했습니다. 설명·예제·문제는 슬라이드의 흐름을 따라 새로 썼고, 수치는 모두 다시 계산했습니다.',
     text: {
       refLabel: '교재',
+      handChip: '강의 자료',
       secChip: 'Dorf ',
       secFilter: '교재 절',
       howTitle: '세우고, 줄이고, 풀기',
