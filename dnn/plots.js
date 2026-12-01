@@ -330,6 +330,30 @@
       ctx.globalAlpha = 1; ctx.strokeStyle = c.b; ctx.lineWidth = 2.4; curve(ctx, el(0.5), -1, 3, 200, T);
       ctx.fillStyle = c.b; dot(ctx, T, 1, logp, 3.2);
     },
+    // 24 — OU dX = −X dt + √2 dW from X₀ = 3: Euler–Maruyama paths, the mean 3e^{−t} (bold) and the band ±2σ_t, σ_t² = 1 − e^{−2t}
+    ouband(ctx, w, h, c) {
+      const T = frame(w, h, 0, 4, -3, 3.8), sd = (t) => Math.sqrt(1 - Math.exp(-2 * t)), m = (t) => 3 * Math.exp(-t);
+      ctx.strokeStyle = c.faint; ctx.lineWidth = 1; line(ctx, T, 0, 0, 4, 0);
+      ctx.lineWidth = 1;
+      for (let p = 0; p < 7; p++) {
+        let x = 3; const dt = 0.02;
+        ctx.strokeStyle = c.a; ctx.globalAlpha = 0.35 + 0.06 * p; ctx.beginPath(); ctx.moveTo(T.X(0), T.Y(x));
+        for (let k = 1; k <= 200; k++) { x += -x * dt + Math.sqrt(2 * dt) * 1.7 * noise(p * 401 + k); ctx.lineTo(T.X(k * dt), T.Y(x)); }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 0.8; ctx.lineWidth = 1.2; ctx.strokeStyle = c.b;
+      curve(ctx, (t) => m(t) + 2 * sd(t), 0, 4, 200, T); curve(ctx, (t) => m(t) - 2 * sd(t), 0, 4, 200, T);
+      ctx.globalAlpha = 1; ctx.lineWidth = 2.4; curve(ctx, m, 0, 4, 200, T);
+    },
+    // 25 — data at ±2 diffused by the same OU: p_t at t = 0.05, 0.2, 0.5, 1, 2 flattens from two spikes into N(0, 1) (bold)
+    diffuse(ctx, w, h, c) {
+      const T = frame(w, h, -4.5, 4.5, -0.04, 1.05);
+      const p = (t) => (x) => { const g = Math.exp(-t), v = 1 - g * g; return [2, -2].reduce((s, a) => s + Math.exp(-((x - a * g) ** 2) / (2 * v)) / Math.sqrt(TAU * v), 0) / 2; };
+      ctx.strokeStyle = c.faint; ctx.lineWidth = 1; line(ctx, T, -4.5, 0, 4.5, 0);
+      ctx.lineWidth = 1.3;
+      [0.05, 0.2, 0.5, 1].forEach((t, i) => { ctx.strokeStyle = c.a; ctx.globalAlpha = 0.85 - 0.15 * i; curve(ctx, p(t), -4.5, 4.5, 400, T); });
+      ctx.globalAlpha = 1; ctx.strokeStyle = c.b; ctx.lineWidth = 2.4; curve(ctx, p(2), -4.5, 4.5, 300, T);
+    },
     // exam covers
     exam(ctx, w, h, c) {
       const T = frame(w, h, 0, 10, -1.3, 1.3);
