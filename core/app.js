@@ -601,6 +601,8 @@
   }
   function container(type, title, inner) {
     if (type === 'sim') return simFig(title, inner);
+    // ":::code title" … ":::": a code listing (Verilog), shown as written; the title is a small caption above it
+    if (type === 'code') return `<figure class="code">${title ? `<figcaption>${inline(title)}</figcaption>` : ''}<pre><code>${esc(dedent(inner).join('\n'))}</code></pre></figure>`;
     if (type === 'fig') {
       // ":::fig name [args…]": the words after the name go to the figure function; "bare" also drops the caption
       // (a problem shows the drawing without the caption that would give its answer away)
