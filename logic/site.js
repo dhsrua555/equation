@@ -12,11 +12,11 @@
       B: { name: '구현 방식과 조합 블록', en: 'Implementation Styles & Building Blocks', desc: '표준 셀 기반 설계, FPGA의 LUT 기반 설계, PLA·ROM 같은 템플릿 기반 설계, 아비터·우선순위 인코더·비교기·시프터. 강의 8–10과 Dally 8.3–8.4.' },
       C: { name: '순차 회로와 타이밍', en: 'Sequential Circuits & Timing', desc: '래치와 플립플롭, 순차 회로의 구현 기술, 셋업·홀드 시간과 최대 클록 주파수, 클록 스큐. 강의 11–12, 보강 자료(FSM 설계 사례와 ROM·PLA·PAL 구현), Dally 15장.' },
       D: { name: 'HDL과 유한 상태 기계', en: 'HDL & Finite-State Machines', desc: 'Verilog로 쓰는 조합·순차 논리, FSM의 모델링과 상태 할당·합성, 카운터와 시프트 레지스터. 강의 13–15와 Dally 16장.' },
-      E: { name: '산술 회로', en: 'Arithmetic Circuits', desc: '2의 보수와 고정소수점, 전가산기와 리플 캐리 덧셈기, 전파·생성(P&G)과 캐리 룩어헤드·프리픽스 덧셈기, 배열·부스·월리스 트리 곱셈기. 강의 16–19와 Dally 10장.' },
+      E: { name: '산술 회로', en: 'Arithmetic Circuits', desc: '2의 보수와 고정소수점, 전가산기와 리플 캐리 덧셈기, 전파·생성(P&G)과 캐리 룩어헤드·프리픽스 덧셈기, 배열·부스·월리스 트리 곱셈기. 강의 16–19와 Dally 12장.' },
       F: { name: '검증과 동기화', en: 'Verification & Synchronization', desc: '테스트벤치와 검증, 고장 모델과 테스트, 메타안정성과 동기화 실패, 브루트포스 동기화기와 MTBF. Dally 20·28·29장.' },
     },
     secSource: (sec) => sec.src || '',
-    about: '서울대학교 전기정보공학부 「논리 설계」 강의(1–19강)와 보강 자료, 그리고 Dally & Harting, <em>Digital Design: A Systems Approach</em>에서 수업이 쓴 장(8, 10, 15, 16, 20, 28, 29장)을 따라 정리한 노트입니다. 설명·예제·문제는 강의의 흐름을 따라 새로 썼고, 진리표·카르노 맵·타이밍 계산은 모두 다시 확인했습니다. Verilog 예시는 모두 합성 가능한 형태로 고쳐 썼습니다.',
+    about: '서울대학교 전기정보공학부 「논리 설계」 강의(1–19강)와 보강 자료, 그리고 Dally & Harting, <em>Digital Design: A Systems Approach</em>에서 수업이 쓴 장(8, 12, 15, 16, 20, 28, 29장)을 따라 정리한 노트입니다. 설명·예제·문제는 강의의 흐름을 따라 새로 썼고, 진리표·카르노 맵·타이밍 계산은 모두 다시 확인했습니다. Verilog 예시는 모두 합성 가능한 형태로 고쳐 썼습니다.',
     text: {
       refLabel: '강의',
       handChip: '강의 자료',
