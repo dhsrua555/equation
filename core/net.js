@@ -9,6 +9,7 @@
     { id: 'base', name: '기초', en: 'Foundations', fr: 'Fondements', desc: '모든 분야가 말없이 가져다 쓰는 미적분과 해석학의 도구.' },
     { id: 'eng', name: '공학', en: 'Engineering', fr: 'Ingénierie', desc: '미분방정식, 선형대수, 벡터 미적분, 푸리에 해석, 복소해석.' },
     { id: 'mech', name: '역학', en: 'Mechanics', fr: 'Mécanique', desc: '힘과 운동, 변형과 흐름을 방정식으로: 고체·동역학·유체, 그리고 로봇.' },
+    { id: 'ee', name: '전기·전자', en: 'Electrical & Electronic', fr: 'Électronique', desc: '회로의 법칙에서 반도체 소자와 증폭기, 0과 1의 논리 회로까지.' },
     { id: 'ai', name: '인공지능', en: 'Artificial Intelligence', fr: 'Intelligence artificielle', desc: '확률과 최적화로 읽는 머신러닝과 신경망.' },
   ];
   NET.fields = [
@@ -41,6 +42,21 @@
       id: 'robot', group: 'mech', short: '로봇공학', tiny: '로봇', name: '로봇공학입문', en: 'Introduction to Robotics',
       path: 'robot/', key: 'equation-robot-v1', plot: 'rbWorkspace', live: true,
       desc: 'Lynch & Park, Modern Robotics를 시험 범위로 묶음: 자유도·파지·회전·오일러 각·D-H(중간 1), 지수곱·야코비안·역기구학(중간 2), 동역학·운동 계획·제어·강화 학습(기말). 과제·기출 풀이.',
+    },
+    {
+      id: 'circ', group: 'ee', short: '회로이론', tiny: '회로', name: '기초회로이론', en: 'Introduction to Electric Circuits',
+      path: 'circ/', key: 'equation-circ-v1', plot: 'ci07', live: true,
+      desc: 'Dorf & Svoboda 1–4·6–11·13장: 키르히호프 법칙, 노드 전압법과 메시 전류법, 테브난·노턴, 연산 증폭기, 커패시터와 인덕터, RL·RC·RLC 회로의 완전 응답, 페이저와 임피던스, 교류 전력과 변압기, 보드 선도.',
+    },
+    {
+      id: 'elec', group: 'ee', short: '전자회로', tiny: '전자', name: '기초전자회로', en: 'Fundamentals of Microelectronics',
+      path: 'elec/', key: 'equation-elec-v1', plot: 'el05', live: true,
+      desc: 'Razavi 1–8·16장: 반도체와 PN 접합, 다이오드 모델과 정류기, BJT의 물리와 CE·CB·이미터 폴로어, MOSFET과 CS·CG·소스 폴로어, 블랙박스 연산 증폭기, CMOS 인버터와 NAND·NOR. 중간·기말 대비 문제 풀이.',
+    },
+    {
+      id: 'logic', group: 'ee', short: '논리 설계', tiny: '논리', name: '논리 설계', en: 'Logic Design',
+      path: 'logic/', key: 'equation-logic-v1', plot: 'lg05', live: true,
+      desc: '불 대수와 2단 논리, 카르노 맵과 퀸-매클러스키, 셀·LUT·템플릿 기반 설계, 래치와 플립플롭, 타이밍 제약, Verilog와 FSM, 카운터, 수 체계와 덧셈기·곱셈기, 검증, 메타안정성과 동기화(Dally).',
     },
     {
       id: 'ml', group: 'ai', short: '기계 학습', tiny: '기계학습', name: '데이터 마이닝과 기계 학습', en: 'Machine Learning: Theory & Algorithms',

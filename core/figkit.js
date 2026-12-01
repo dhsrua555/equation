@@ -204,3 +204,197 @@
   const legend = (px, py, items) => items.map(([c, t], i) => L(px, py + i * 16 - 4, px + 20, py + i * 16 - 4, c) + T(px + 26, py + i * 16, t, { a: 'start' })).join('');
   window.FK = { fig, L, A, A2, T, R, C, P, ground, wall, pin, roller, dist, dim, dimv, mom, fn, area, f1, Gp, G, G2, stems, dot, legend, torus };
 })();
+
+/* 회로·논리 기호 (기초회로이론·기초전자회로·논리 설계): 좌표는 SVG px, 선은 .vl(잉크).
+   FK.el(종류, x1, y1, x2, y2, 이름, o)는 두 점 사이에 소자를 놓고 나머지를 도선으로 채웁니다.
+   이름은 수평 소자면 위, 수직 소자면 오른쪽에 붙고 o.side = -1이면 반대쪽입니다. */
+(function () {
+  const { L, T, P, C, f1 } = window.FK;
+  const pl = (pts, c = 'vl') => `<path class="${c}" d="M${pts.map((p) => f1(p[0]) + ',' + f1(p[1])).join('L')}"/>`;
+  const arc = (cx, cy, r, c) => `<circle class="${c}" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}"/>`;
+  // a frame along the segment: p(t, s) is t px along it from the midpoint and s px to the label side (up or right)
+  function frame(x1, y1, x2, y2, side = 1) {
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+    let nx = uy, ny = -ux;
+    if (ny > 0.5 || nx < -0.5) { nx = -nx; ny = -ny; }
+    nx *= side; ny *= side;
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    return { len, nx, ny, p: (t, s = 0) => [mx + ux * t + nx * s, my + uy * t + ny * s] };
+  }
+  function lab(F, off, s, cls) {
+    if (s == null || s === '') return '';
+    const [x, y] = F.p(0, off);
+    const a = Math.abs(F.nx) > 0.5 ? (F.nx > 0 ? 'start' : 'end') : 'middle';
+    return T(x, a === 'middle' ? (F.ny < 0 ? y : y + 10) : y + 4, s, { a, c: cls });
+  }
+  const plus = (x, y) => L(x - 3, y, x + 3, y, 'vl') + L(x, y - 3, x, y + 3, 'vl');
+  const minus = (x, y) => L(x - 3, y, x + 3, y, 'vl');
+  function arrowIn(F, t0, t1) { // arrow along the element inside a source
+    const [ax, ay] = F.p(t0), [bx, by] = F.p(t1), [hx, hy] = F.p(t1 - 6);
+    const w = 3.5, px = F.nx, py = F.ny; // the head spreads across the element
+    return L(ax, ay, hx, hy, 'vl') + P(`M${f1(bx)},${f1(by)}L${f1(hx + px * w)},${f1(hy + py * w)}L${f1(hx - px * w)},${f1(hy - py * w)}Z`, 'vlh');
+  }
+  // two-terminal element. kinds: R C L V I ac vs cs bat D Z sw W
+  // o.rev: + end / arrow / diode toward (x2,y2) instead of (x1,y1)→(x2,y2) defaults; o.vl: '+ v −' marks on the other side
+  // o.closed: closed switch; o.c: class of the element body (e.g. 'ld' to highlight)
+  function el(kind, x1, y1, x2, y2, name, o = {}) {
+    const F = frame(x1, y1, x2, y2, o.side || 1), c = o.c || 'vl';
+    const half = { R: 18, C: 4, L: 18, V: 14, I: 14, ac: 14, vs: 15, cs: 15, bat: 4, D: 8, Z: 15, sw: 13, W: 0 }[kind];
+    const h = Math.min(half, F.len / 2);
+    const s = (kind === 'W' ? '' : pl([[x1, y1], F.p(-h)]) + pl([F.p(h), [x2, y2]]));
+    let b = '', wide = 8;
+    const rv = o.rev ? -1 : 1;
+    if (kind === 'W') b = L(x1, y1, x2, y2, c);
+    else if (kind === 'R') {
+      const pts = [F.p(-18)];
+      for (let k = 0; k < 6; k++) pts.push(F.p(-15 + 6 * k, k % 2 ? -6 : 6));
+      pts.push(F.p(18));
+      b = pl(pts, c); wide = 9;
+    } else if (kind === 'C') {
+      b = pl([F.p(-4, -11), F.p(-4, 11)], c) + pl([F.p(4, -11), F.p(4, 11)], c); wide = 13;
+    } else if (kind === 'L') {
+      const pts = [];
+      for (let k = 0; k < 4; k++) for (let i = 0; i <= 10; i++) { const ph = (Math.PI * i) / 10; pts.push(F.p(-18 + 9 * k + 4.5 - 4.5 * Math.cos(ph), 5 * Math.sin(ph))); }
+      b = pl(pts, c); wide = 8;
+    } else if (kind === 'V' || kind === 'I' || kind === 'ac') {
+      const [cx, cy] = F.p(0);
+      b = arc(cx, cy, 14, 'sp');
+      if (kind === 'V') { const [ax, ay] = F.p(-7 * rv), [bx, by] = F.p(7 * rv); b += plus(ax, ay) + minus(bx, by); }
+      else if (kind === 'I') b += arrowIn(F, -8 * rv, 8 * rv);
+      else b += pl(Array.from({ length: 17 }, (_, i) => F.p(-8 + i, -5 * Math.sin((Math.PI * 2 * i) / 16))));
+      wide = 17;
+    } else if (kind === 'vs' || kind === 'cs') {
+      b = P(`M${[F.p(-15), F.p(0, 15), F.p(15), F.p(0, -15)].map((q) => f1(q[0]) + ',' + f1(q[1])).join('L')}Z`, 'sp');
+      if (kind === 'vs') { const [ax, ay] = F.p(-7 * rv), [bx, by] = F.p(7 * rv); b += plus(ax, ay) + minus(bx, by); }
+      else b += arrowIn(F, -8 * rv, 8 * rv);
+      wide = 17;
+    } else if (kind === 'bat') {
+      b = pl([F.p(-4 * rv, -12), F.p(-4 * rv, 12)], c) + pl([F.p(4 * rv, -6), F.p(4 * rv, 6)], c); wide = 14;
+    } else if (kind === 'D') {
+      const a = -8 * rv, k = 8 * rv;
+      b = P(`M${[F.p(a, -8), F.p(a, 8), F.p(k, 0)].map((q) => f1(q[0]) + ',' + f1(q[1])).join('L')}Z`, 'vlh') + pl([F.p(k, -8), F.p(k, 8)], c); wide = 10;
+    } else if (kind === 'Z') {
+      const q = [F.p(-15, -6), F.p(15, -6), F.p(15, 6), F.p(-15, 6)];
+      b = P(`M${q.map((r) => f1(r[0]) + ',' + f1(r[1])).join('L')}Z`, 'sp'); wide = 9;
+    } else if (kind === 'sw') {
+      const [ax, ay] = F.p(-13), [bx, by] = F.p(13);
+      b = arc(ax, ay, 2.2, 'jt') + arc(bx, by, 2.2, 'jt') + pl([F.p(-11), o.closed ? F.p(12) : F.p(11, 10)], c); wide = 13;
+    }
+    let out = s + b + lab(F, wide + 3, name, o.nc);
+    if (o.vl != null) {
+      const [ax, ay] = F.p(-h - 2 - (o.vlr ? -2 * h - 4 : 0), -wide - 6), [bx, by] = F.p(h + 2 + (o.vlr ? -2 * h - 4 : 0), -wide - 6);
+      out += plus(ax, ay) + minus(bx, by) + lab(frame(x1, y1, x2, y2, -(o.side || 1)), wide + 3, o.vl, 'lb');
+    }
+    return out;
+  }
+  const wire = (...xy) => { const pts = []; for (let i = 0; i + 1 < xy.length; i += 2) pts.push([xy[i], xy[i + 1]]); return pl(pts); };
+  const nd = (x, y) => arc(x, y, 2.6, 'vlh');
+  const term = (x, y, name, a = 'end') => arc(x, y, 3, 'sp') + (name ? T(a === 'end' ? x - 6 : x + 6, y + 4, name, { a }) : '');
+  const gnd = (x, y) => L(x, y, x, y + 8, 'vl') + L(x - 10, y + 8, x + 10, y + 8, 'vl') + L(x - 6, y + 12, x + 6, y + 12, 'vl') + L(x - 2, y + 16, x + 2, y + 16, 'vl');
+  const rail = (x1, x2, y, name) => L(x1, y, x2, y, 'th') + (name ? T(x2 + 6, y + 4, name, { a: 'start' }) : '');
+  // current arrowhead on a wire at (x,y) pointing r/l/u/d, label beside it
+  function iar(x, y, dir, name, o = {}) {
+    const d = { r: [1, 0], l: [-1, 0], u: [0, -1], d: [0, 1] }[dir], w = 4;
+    const tip = [x + d[0] * 5, y + d[1] * 5], base = [x - d[0] * 5, y - d[1] * 5];
+    const hd = P(`M${f1(tip[0])},${f1(tip[1])}L${f1(base[0] - d[1] * w)},${f1(base[1] + d[0] * w)}L${f1(base[0] + d[1] * w)},${f1(base[1] - d[0] * w)}Z`, 'ldh');
+    if (!name) return hd;
+    const s = o.side || 1;
+    return hd + (d[1] === 0 ? T(x, y - 8 * s + (s < 0 ? 10 : 0), name, { c: 'lb' }) : T(x + 8 * s, y + 4, name, { a: s > 0 ? 'start' : 'end', c: 'lb' }));
+  }
+  // transistors: (x,y) is the base/gate terminal; the device faces right (o.flip: left).
+  // npn: C (x+30,y-30), E (x+30,y+30); pnp: E on top, C below. nmos: D (x+30,y-30), S (x+30,y+30); pmos: S on top, D below
+  function bjt(x, y, o = {}) {
+    const k = o.flip ? -1 : 1, X = (d) => x + k * d;
+    let s = L(x, y, X(16), y, 'vl') + L(X(16), y - 13, X(16), y + 13, 'th');
+    s += pl([[X(16), y - 6], [X(30), y - 16], [X(30), y - 30]]) + pl([[X(16), y + 6], [X(30), y + 16], [X(30), y + 30]]);
+    // emitter arrow: npn points out of the base on the lower leg, pnp points in on the upper leg
+    const [ex, ey, sx, sy] = o.pnp ? [X(16), y - 6, X(30), y - 16] : [X(30), y + 16, X(16), y + 6];
+    const a = Math.atan2(ey - sy, ex - sx), hx = ex - 7 * Math.cos(a), hy = ey - 7 * Math.sin(a);
+    s += P(`M${f1(ex)},${f1(ey)}L${f1(hx - 3.5 * Math.sin(a))},${f1(hy + 3.5 * Math.cos(a))}L${f1(hx + 3.5 * Math.sin(a))},${f1(hy - 3.5 * Math.cos(a))}Z`, 'vlh');
+    if (o.name) s += T(X(36), y + 4, o.name, { a: k > 0 ? 'start' : 'end', c: 'it' });
+    return s;
+  }
+  function mos(x, y, o = {}) {
+    const k = o.flip ? -1 : 1, X = (d) => x + k * d;
+    let s = o.pmos ? L(x, y, X(8), y, 'vl') + arc(X(11), y, 3, 'sp') : L(x, y, X(14), y, 'vl');
+    s += L(X(14), y - 12, X(14), y + 12, 'vl') + L(X(19), y - 15, X(19), y + 15, 'th');
+    s += pl([[X(19), y - 10], [X(30), y - 10], [X(30), y - 30]]) + pl([[X(19), y + 10], [X(30), y + 10], [X(30), y + 30]]);
+    if (o.name) s += T(X(36), y + 4, o.name, { a: k > 0 ? 'start' : 'end', c: 'it' });
+    return s;
+  }
+  // op amp: inputs at (x-10, y∓15) (− on top unless o.swap), output at (x+70, y)
+  function opamp(x, y, o = {}) {
+    const top = o.swap ? plus : minus, bot = o.swap ? minus : plus;
+    return P(`M${f1(x)},${f1(y - 30)}L${f1(x + 60)},${f1(y)}L${f1(x)},${f1(y + 30)}Z`, 'sp') +
+      L(x - 10, y - 15, x, y - 15, 'vl') + L(x - 10, y + 15, x, y + 15, 'vl') + L(x + 60, y, x + 70, y, 'vl') +
+      top(x + 8, y - 15) + bot(x + 8, y + 15) + (o.name ? T(x + 22, y + 4, o.name, { a: 'middle', c: 'it' }) : '');
+  }
+  // logic gates, inputs on the left at x, output at (x+60, y). kinds: AND OR NAND NOR XOR XNOR NOT BUF; o.n inputs (default 2),
+  // input i at (x, y + (i − (n−1)/2)·o.sp) with o.sp = 14; o.ins / o.out: pin names; o.name: text under the gate
+  function gate(kind, x, y, o = {}) {
+    const K = kind.toUpperCase(), one = K === 'NOT' || K === 'BUF', n = one ? 1 : o.n || 2, sp = o.sp || 14;
+    const h = Math.max(15, ((n - 1) * sp) / 2 + 8), bub = /^(NAND|NOR|NOT|XNOR)$/.test(K);
+    const ys = Array.from({ length: n }, (_, i) => y + (i - (n - 1) / 2) * sp);
+    let body = '', right, backX = () => x + 10;
+    if (one) { body = P(`M${f1(x + 12)},${f1(y - 14)}L${f1(x + 40)},${f1(y)}L${f1(x + 12)},${f1(y + 14)}Z`, 'sp'); right = 40; backX = () => x + 12; }
+    else if (/AND/.test(K)) { body = P(`M${f1(x + 10)},${f1(y - h)}L${f1(x + 26)},${f1(y - h)}A19,${f1(h)} 0 0 1 ${f1(x + 26)},${f1(y + h)}L${f1(x + 10)},${f1(y + h)}Z`, 'sp'); right = 45; }
+    else {
+      const b0 = /X/.test(K) ? 14 : 9;
+      const back = (yy) => { const t = (1 - (yy - y) / h) / 2; return x + b0 + 16 * t * (1 - t); };
+      backX = back;
+      body = P(`M${f1(x + b0)},${f1(y - h)}Q${f1(x + b0 + 18)},${f1(y - h)} ${f1(x + 47)},${f1(y)}Q${f1(x + b0 + 18)},${f1(y + h)} ${f1(x + b0)},${f1(y + h)}Q${f1(x + b0 + 8)},${f1(y)} ${f1(x + b0)},${f1(y - h)}Z`, 'sp');
+      if (/X/.test(K)) body += P(`M${f1(x + b0 - 5)},${f1(y + h)}Q${f1(x + b0 + 3)},${f1(y)} ${f1(x + b0 - 5)},${f1(y - h)}`, 'vl');
+      right = 47;
+    }
+    let s = ys.map((yy) => L(x, yy, /X/.test(K) && !one ? Math.min(backX(yy), x + 9) : backX(yy), yy, 'vl')).join('') + body;
+    if (bub) { s += arc(x + right + 3.5, y, 3.5, 'sp'); right += 7; }
+    s += L(x + right, y, x + 60, y, 'vl');
+    (o.ins || []).slice(0, n).forEach((t, i) => { if (t) s += T(x - 4, ys[i] + 4, t, { a: 'end' }); });
+    if (o.out) s += T(x + 64, y + 4, o.out, { a: 'start' });
+    if (o.name) s += T(x + 28, y + h + 14, o.name, { c: 'em' });
+    return s;
+  }
+  // a block (flip-flop, register, adder, mux): pins = [[side 'l'|'r'|'t'|'b', offset px from the top/left corner, name, outside name]];
+  // a pin's stub is 10 px; a name with a leading '>' gets the clock triangle. o.mux: trapezoid (right side 12 px shorter at each end)
+  function box(x, y, w, h, name, pins = [], o = {}) {
+    let s = o.mux ? P(`M${f1(x)},${f1(y)}L${f1(x + w)},${f1(y + 12)}L${f1(x + w)},${f1(y + h - 12)}L${f1(x)},${f1(y + h)}Z`, 'sp') : `<rect class="sp" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}"/>`;
+    if (name) s += T(x + w / 2, y + (o.top ? 14 : h / 2 + 4), name, { c: 'em' });
+    pins.forEach(([side, at, pn, outn]) => {
+      const clk = /^>/.test(pn || ''), nm = (pn || '').replace(/^>/, '');
+      if (side === 'l') { s += L(x - 10, y + at, x, y + at, 'vl') + (nm ? T(x + (clk ? 11 : 4), y + at + 4, nm, { a: 'start' }) : '') + (outn ? T(x - 13, y + at + 4, outn, { a: 'end' }) : '');
+        if (clk) s += pl([[x, y + at - 5], [x + 7, y + at], [x, y + at + 5]]); }
+      if (side === 'r') s += L(x + w, y + at, x + w + 10, y + at, 'vl') + (nm ? T(x + w - 4, y + at + 4, nm, { a: 'end' }) : '') + (outn ? T(x + w + 13, y + at + 4, outn, { a: 'start' }) : '');
+      if (side === 't') s += L(x + at, y - 10, x + at, y, 'vl') + (nm ? T(x + at, y + 13, nm) : '') + (outn ? T(x + at, y - 13, outn) : '');
+      if (side === 'b') s += L(x + at, y + h, x + at, y + h + 10, 'vl') + (nm ? T(x + at, y + h - 5, nm) : '') + (outn ? T(x + at, y + h + 22, outn) : '');
+    });
+    return s;
+  }
+  // timing waveform from (x, y) (y = the high level), one character per step of w px, height h:
+  // 0 1 low/high, z middle, x unknown, = a new bus value (text from o.vals in order), . continue the previous step
+  function wave(x, y, w, h, str, o = {}) {
+    const lo = y + h, mid = y + h / 2, vals = (o.vals || []).slice();
+    let s = o.name ? T(x - 8, mid + 4, o.name, { a: 'end' }) : '', prev = null, lvl = null;
+    const seg = (x0, x1, ch) => {
+      if (ch === '0' || ch === '1' || ch === 'z') { const yy = ch === '1' ? y : ch === '0' ? lo : mid; s += L(x0, yy, x1, yy, ch === 'z' ? 'dm' : o.c || 'vl'); return yy; }
+      s += L(x0 + 2, y, x1, y, 'vl') + L(x0 + 2, lo, x1, lo, 'vl');
+      if (ch === 'x') s += P(`M${f1(x0 + 2)},${f1(y)}L${f1(x1)},${f1(y)}L${f1(x1)},${f1(lo)}L${f1(x0 + 2)},${f1(lo)}Z`, 'fl2');
+      return null;
+    };
+    const runs = [];
+    [...str].forEach((ch, i) => { if (ch === '.' && runs.length) runs[runs.length - 1].n++; else runs.push({ ch: ch === '.' ? '0' : ch, i, n: 1 }); });
+    runs.forEach((r) => {
+      const x0 = x + r.i * w, x1 = x0 + r.n * w, bus = r.ch === '=' || r.ch === 'x';
+      if (prev != null) {
+        if (bus || prev === '=' || prev === 'x') s += L(x0 - 2, y, x0 + 2, lo, 'vl') + L(x0 - 2, lo, x0 + 2, y, 'vl');
+        else if (lvl != null) s += L(x0, lvl, x0, r.ch === '1' ? y : r.ch === '0' ? lo : mid, 'vl');
+      }
+      lvl = seg(x0, x1, r.ch);
+      if (r.ch === '=') { const v = vals.shift(); if (v != null) s += T((x0 + x1) / 2, mid + 4, v); }
+      prev = r.ch;
+    });
+    return s;
+  }
+  // a clock of n periods (period 2w) starting high (o.low: starting low)
+  const clk = (x, y, w, h, n, o = {}) => wave(x, y, w, h, (o.low ? '01' : '10').repeat(n), o);
+  Object.assign(window.FK, { el, wire, nd, term, gnd, rail, iar, bjt, mos, opamp, gate, box, wave, clk, pl });
+})();
