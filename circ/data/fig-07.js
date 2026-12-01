@@ -8,7 +8,7 @@
     (open ? mom(piv(x1, x2), y, 18, 6, 58, 'ld') : mom(piv(x1, x2), y, 18, 62, 12, 'ld'));
   const capV = (x, y1, y2, name, v) => { const m = (y1 + y2) / 2; return el('C', x, y1, x, y2, name) + T(x - 16, m - 8, '+', { c: 'lb' }) + T(x - 16, m + 17, '−', { c: 'lb' }) + T(x - 24, m + 5, v, { a: 'end', c: 'lb' }); };
   // current sources (independent 'I' or dependent 'cs') with a drawn arrow (x1,y1) → (x2,y2)
-  const isrc = (kind, x1, y1, x2, y2, name, o) => { const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d; return el(kind, x1, y1, x2, y2, name, o) + A(cx - 8 * ux, cy - 8 * uy, cx + 9 * ux, cy + 9 * uy, 'vl', 7); };
+  const isrc = (kind, x1, y1, x2, y2, name, o) => { const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d; return el(kind, x1, y1, x2, y2, name, o); };
   window.SITE_FIGS = Object.assign(window.SITE_FIGS || {}, {
     c07Reduce() {
       return fig(560, 200, '테브난 등가와 커패시터, 노턴 등가와 인덕터',
