@@ -231,7 +231,7 @@
   const minus = (x, y) => L(x - 3, y, x + 3, y, 'vl');
   function arrowIn(F, t0, t1) { // arrow along the element inside a source
     const [ax, ay] = F.p(t0), [bx, by] = F.p(t1), [hx, hy] = F.p(t1 - 6);
-    const w = 3.5, px = -F.ny, py = F.nx; // unit normal (any orientation)
+    const w = 3.5, px = F.nx, py = F.ny; // the head spreads across the element
     return L(ax, ay, hx, hy, 'vl') + P(`M${f1(bx)},${f1(by)}L${f1(hx + px * w)},${f1(hy + py * w)}L${f1(hx - px * w)},${f1(hy - py * w)}Z`, 'vlh');
   }
   // two-terminal element. kinds: R C L V I ac vs cs bat D Z sw W
