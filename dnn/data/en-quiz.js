@@ -389,4 +389,111 @@ $$\frac{(1+\alpha^2)\,n\,s^2}2=1\iff s^2=\frac2{(1+\alpha^2)\,n}.$$
 ` },
     },
   };
+  EM.en.qz.q3 = {
+    title: 'Quiz 3',
+    meta: 'M1407.0012 · Prof. Youngjoon Hong · held Dec 2',
+    intro: R`
+Both problems are **mostly computation**, and only the last part asks for a derivation. Problem 1 checks with numbers how the two terms of the VAE loss $R+D_{\mathrm{KL}}$ pull against each other, and Problem 2 checks why the minimizer of denoising score matching is the marginal score. I re-checked the TA answer key and found no errors.
+
+:::tip What decides the score on this quiz
+1. **Do not forget the KL term.** Looking only at the reconstruction loss $R$, model A is better, but an encoder far from the prior has a large KL.
+2. **A Monte Carlo estimate is an average.** With two draws, divide the sum of the two values by $2$ (the TA answer key also accepted the sums $2.5$ and $3$).
+3. **Keep the constant of the Gaussian density to the end.** $-\log p_\theta(x\mid z)=\frac12(x-f_\theta(z))^2+\frac12\log2\pi$.
+4. **Weight by the posterior.** When averaging the conditional scores, use the posterior after the observation, not the prior. In this problem the two likelihoods are equal, so the two happen to coincide.
+:::
+`,
+    probs: {
+      p1: { label: 'Problem 1', title: 'Reconstruction Loss and Regularization in a VAE', where: 'The VAE loss',
+        body: R`
+:::def Problem
+Two variational autoencoders (VAEs) use the same prior $p(z)=\N(0,1)$. For a single input $x$, the encoder distribution and the expected reconstruction loss $R$ of each model are given below. Use the standard VAE loss $L=R+D_{\mathrm{KL}}\big(q(z\mid x)\,\Vert\,p(z)\big)$ with model-independent constants dropped.
+
+| Model | Encoder distribution $q(z\mid x)$ | Expected reconstruction loss $R$ |
+|---|---|---:|
+| A | $\N(3,1)$ | $0.5$ |
+| B | $\N(1,1)$ | $1.5$ |
+
+**(a)** [2 points] Find $L$ for each model, and state which model has the smaller loss. You may use $D_{\mathrm{KL}}\big(\N(\mu,1)\Vert\N(0,1)\big)=\mu^2/2$. (Answer only)
+
+**(b)** [3 points] For a new input $x=2$, let $q(z\mid x)=\N(1,1)$. Two independent draws from this encoder give the decoder means $f_\theta(z_1)=1$ and $f_\theta(z_2)=4$. Using half the squared error as the loss of each draw, estimate $R$, and then estimate $L$. (Answer only)
+
+**(c)** [5 points] Let $X\mid z\sim\N(f_\theta(z),1)$. Starting from the Gaussian density, derive the expected negative log-likelihood $-\E_{q(z\mid x)}[\log p_\theta(x\mid z)]$, and identify the constant that is missing when it is compared with $R$.
+:::
+
+:::key Key points
+- **A tug of war between the two terms.** $R$ gets smaller the better the encoder remembers $x$, and the KL gets smaller the closer the encoder is to the prior $\N(0,1)$. A reconstructs well, but its mean is $3$, so its KL is $4.5$.
+- The answer is $\boxed{L_A=5,\ L_B=2}$, so B is better.
+- **The estimate.** $\hat R=\frac12\Big(\frac{(2-1)^2}2+\frac{(2-4)^2}2\Big)=\frac54$, $\hat L=\frac54+\frac12=\frac74$.
+- **The constant.** $-\log p_\theta(x\mid z)=\frac12(x-f_\theta(z))^2+\frac12\log(2\pi)$, so the expected negative log-likelihood is $R+\frac12\log(2\pi)$, and the missing constant is $\boxed{\frac12\log(2\pi)}$.
+:::
+
+:::ex Solution
+Put the mean into the KL formula, estimate $R$ by a sample mean, and expand the log of the Gaussian density. Try it yourself before opening.
+---
+**(a)** Both encoders have variance $1$, so $D_{\mathrm{KL}}=\mu^2/2$. $L_A=0.5+\frac{3^2}2=0.5+4.5=5$ and $L_B=1.5+\frac{1^2}2=1.5+0.5=2$. So **model B** has the smaller loss. A's reconstruction loss is smaller by $1$, but it pays $4$ more in KL.
+
+**(b)** $R=\E_{q(z\mid x)}\big[\frac12(x-f_\theta(z))^2\big]$, so we estimate it by the mean over the two samples:
+$$\hat R=\frac12\Big(\frac{(2-1)^2}2+\frac{(2-4)^2}2\Big)=\frac12\Big(\frac12+2\Big)=\frac54.$$
+The KL is $D_{\mathrm{KL}}(\N(1,1)\Vert\N(0,1))=\frac12$, so $\hat L=\frac54+\frac12=\frac74$.
+
+**(c)** The Gaussian density with variance $1$ is
+$$p_\theta(x\mid z)=\frac1{\sqrt{2\pi}}\exp\Big(-\frac{(x-f_\theta(z))^2}2\Big)$$
+so $-\log p_\theta(x\mid z)=\frac{(x-f_\theta(z))^2}2+\frac12\log(2\pi)$. Averaging over $Z\sim q(z\mid x)$ leaves the constant as it is:
+$$-\E_{q(z\mid x)}[\log p_\theta(x\mid Z)]=\underbrace{\E_{q(z\mid x)}\Big[\frac12(x-f_\theta(Z))^2\Big]}_{=R}+\frac12\log(2\pi)$$
+The missing constant is $\frac12\log(2\pi)\approx0.919$. It is the same for every model, so it can be dropped in the comparison.
+:::
+
+:::warn Common mistakes
+- Leaving out the KL, comparing only $R$, and choosing A.
+- In (b), adding the losses of the two samples without dividing by $2$. An estimate of an expectation is an average. The TA answer key also accepted the $2.5$ and $3$ obtained this way, but the sum grows without bound as the number of samples grows, so the average is the right answer.
+- Trying to re-estimate the KL in (b) from the encoder samples $z_1,z_2$. The KL between two Gaussians has the closed form $\mu^2/2=\frac12$.
+- In (c), writing the constant as $\log\sqrt{2\pi}$ or as $\frac12\log(2\pi)$ and thinking the two differ. They are the same value. If the variance $\sigma^2$ is not $1$, the constant is $\frac12\log(2\pi\sigma^2)$, and the squared error gets the factor $\frac1{2\sigma^2}$.
+:::
+` },
+      p2: { label: 'Problem 2', title: 'Which Score Does a Diffusion Model Learn?', where: 'Conditional and marginal scores',
+        body: R`
+:::def Problem
+A clean sample $X_0$ is $-2$ with probability $\frac14$ and $+2$ with probability $\frac34$. At a fixed time $t$, the forward process is $X_t=\frac12X_0+\varepsilon$, where $\varepsilon\sim\N(0,1)$ is independent of $X_0$. The observed value is $x_t=0$. Give answers only, except for the last part of (c).
+
+**(a)** [2 points] For each of the two values of $x_0$, find the conditional score $\partial_{x_t}\log p(x_t\mid x_0)$ at $x_t=0$.
+
+**(b)** [2 points] Compare the two conditional densities at $x_t=0$. Given this observation, what is the posterior probability of each value of $X_0$?
+
+**(c)** [6 points] The model sees only $x_t$ and $t$ and predicts a single score $s$. Taking the conditional scores of (a) as targets, find the $s$ that minimizes the mean squared error at $x_t=0$. Write the marginal density $p_t(x)$ as a Gaussian mixture, differentiate it, and verify through $p_t'(0)/p_t(0)$ that the marginal score at $0$ equals the minimizing $s$.
+:::
+
+:::key Key points
+- $X_t\mid X_0=x_0\sim\N(x_0/2,1)$, so the conditional score is $\frac{x_0}2-x_t$, and at $x_t=0$ it is $\boxed{-1\ (x_0=-2),\ +1\ (x_0=+2)}$.
+- $x_t=0$ is at the same distance $1$ from both means $\mp1$, so both likelihoods equal $\phi(1)$. Hence **posterior = prior** $\big(\frac14,\frac34\big)$.
+- The minimizing $s$ is the **posterior mean** of the conditional scores, $\frac14(-1)+\frac34(+1)=\boxed{\frac12}$, which equals the marginal score $p_t'(0)/p_t(0)=\frac12$. This is why denoising score matching learns the true score ([[ch25:25.3|Section 25.3]]).
+- The same numbers check Tweedie's formula: $\E[X_0\mid X_t=0]=\frac1{1/2}\big(0+1\cdot\frac12\big)=1=-2\cdot\frac14+2\cdot\frac34$ ([[ch26:26.2|Section 26.2]]).
+:::
+
+:::ex Solution
+Once the conditional distribution in (a) is written correctly, the rest is a weighted average of that result. Try it yourself before opening.
+---
+**(a)** $X_t\mid X_0=x_0\sim\N(x_0/2,1)$, so
+$$\log p(x_t\mid x_0)=C-\frac12\Big(x_t-\frac{x_0}2\Big)^2,\qquad\partial_{x_t}\log p(x_t\mid x_0)=\frac{x_0}2-x_t.$$
+At $x_t=0$ this is $-1$ for $x_0=-2$ and $+1$ for $x_0=+2$.
+
+**(b)** With $\phi(z)=\frac1{\sqrt{2\pi}}e^{-z^2/2}$, $p(0\mid x_0=-2)=\phi(0-(-1))=\phi(1)$ and $p(0\mid x_0=+2)=\phi(0-1)=\phi(-1)=\phi(1)$, so the two are equal. In Bayes' rule the common likelihood cancels, so
+$$P(X_0=-2\mid X_t=0)=\frac14,\qquad P(X_0=+2\mid X_t=0)=\frac34.$$
+
+**(c)** At $x_t=0$ the target is $-1$ with probability $\frac14$ and $+1$ with probability $\frac34$, so the mean squared error is $J(s)=\frac14(s+1)^2+\frac34(s-1)^2$. Setting $J'(s)=\frac12(s+1)+\frac32(s-1)=2s-1=0$ gives $s^*=\frac12$.
+
+The marginal density mixes the two conditional densities with the prior probabilities:
+$$p_t(x)=\frac14\phi(x+1)+\frac34\phi(x-1).$$
+Since $\phi'(z)=-z\phi(z)$, $p_t'(x)=-\frac14(x+1)\phi(x+1)-\frac34(x-1)\phi(x-1)$. At $x=0$, $\phi$ is even, so $p_t(0)=\frac14\phi(1)+\frac34\phi(1)=\phi(1)$ and $p_t'(0)=-\frac14\phi(1)+\frac34\phi(1)=\frac12\phi(1)$, and
+$$\frac{d}{dx}\log p_t(x)\Big|_{x=0}=\frac{p_t'(0)}{p_t(0)}=\frac{\frac12\phi(1)}{\phi(1)}=\frac12=s^*.$$
+:::
+
+:::warn Common mistakes
+- Writing the conditional score as $x_t-\frac{x_0}2$, with the sign flipped. The log density decreases away from the mean, so the score points toward the mean $x_0/2$.
+- Guessing in (b) that ‘the posterior must change because there is an observation’. When the two likelihoods are equal, the observation carries no information. For $x_t\ne0$ the posterior does change.
+- Missing in (c) that the targets must be weighted by the posterior, not the prior. In this problem the two are equal, so the answer comes out right, but in general the minimizer is $\E[\nabla\log p(x_t\mid X_0)\mid X_t=x_t]$.
+- Writing $p_t$ as the single Gaussian $\N(\frac12x_0,1)$, or giving the mixture weights $\frac12$ each.
+:::
+` },
+    },
+  };
 })();

@@ -23,6 +23,7 @@ u22.js
 u23.js
 u24.js
 u25.js
+u26.js
 proofs-a.js
 proofs-b.js
 proofs-c.js
@@ -42,6 +43,7 @@ proofs-p.js
 proofs-q.js
 proofs-r.js
 proofs-s.js
+proofs-t.js
 exams-5.js
 exams-4.js
 exams-3.js
@@ -49,6 +51,7 @@ exams.js
 exams-2.js
 quiz-1.js
 quiz-2.js
+quiz-3.js
 learn-01.js
 more-01.js
 fig-01.js
@@ -100,6 +103,7 @@ fig-22.js
 fig-23.js
 fig-24.js
 fig-25.js
+fig-26.js
 quizprep-a.js
 quizprep-b.js
 en-01.js
@@ -128,6 +132,7 @@ en-22.js
 en-23.js
 en-24.js
 en-25.js
+en-26.js
 en-proofs-a.js
 en-proofs-b.js
 en-proofs-c.js
@@ -147,6 +152,7 @@ en-proofs-p.js
 en-proofs-q.js
 en-proofs-r.js
 en-proofs-s.js
+en-proofs-t.js
 en-exams.js
 en-exams-5.js
 en-exams-4.js
@@ -177,6 +183,7 @@ map-22.js
 map-23.js
 map-24.js
 map-25.js
+map-26.js
 plan-a.js
 plan-b.js
 plan-c.js
@@ -187,3 +194,4 @@ plan-g.js
 plan-h.js
 plan-i.js
 plan-j.js
+plan-k.js

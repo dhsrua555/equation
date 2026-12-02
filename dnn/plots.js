@@ -354,6 +354,17 @@
       [0.05, 0.2, 0.5, 1].forEach((t, i) => { ctx.strokeStyle = c.a; ctx.globalAlpha = 0.85 - 0.15 * i; curve(ctx, p(t), -4.5, 4.5, 400, T); });
       ctx.globalAlpha = 1; ctx.strokeStyle = c.b; ctx.lineWidth = 2.4; curve(ctx, p(2), -4.5, 4.5, 300, T);
     },
+    // 26 — DDPM linear schedule (β 1e-4 → 0.02, T = 1000): data share √ᾱ_t (bold), noise share √(1 − ᾱ_t), and √ᾱ_t for fixed β = 0.01 (faint)
+    ddpm(ctx, w, h, c) {
+      const T = frame(w, h, 0, 1000, -0.04, 1.08);
+      const ab = [1];
+      for (let t = 1; t <= 1000; t++) ab.push(ab[t - 1] * (1 - (1e-4 + (0.02 - 1e-4) * (t - 1) / 999)));
+      const at = (t) => ab[Math.max(0, Math.min(1000, Math.round(t)))];
+      ctx.strokeStyle = c.faint; ctx.lineWidth = 1; line(ctx, T, 0, 0, 1000, 0);
+      ctx.setLineDash([4, 4]); curve(ctx, (t) => Math.pow(0.99, t / 2), 0, 1000, 200, T); ctx.setLineDash([]);
+      ctx.strokeStyle = c.a; ctx.lineWidth = 1.4; curve(ctx, (t) => Math.sqrt(1 - at(t)), 0, 1000, 400, T);
+      ctx.strokeStyle = c.b; ctx.lineWidth = 2.4; curve(ctx, (t) => Math.sqrt(at(t)), 0, 1000, 400, T);
+    },
     // exam covers
     exam(ctx, w, h, c) {
       const T = frame(w, h, 0, 10, -1.3, 1.3);
