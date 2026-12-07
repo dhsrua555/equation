@@ -4,7 +4,7 @@ window.EM = window.EM || { chapters: [], exams: [] };
   const R = String.raw;
   EM.exams.push(
   {
-    id: 'x1', roman: 'I', kind: '교재 1·2장 범위', title: '곡선 적합, 확률, 정보이론, 베이지안', scopeText: '01–06 단원',
+    id: 'x1', group: '중간고사 범위', groupDesc: '01–14단원(교재 1·2·6·7·8·9·10장).', roman: 'I', kind: '교재 1·2장 범위', title: '곡선 적합, 확률, 정보이론, 베이지안', scopeText: '01–06 단원',
     desc: '의료 데이터, 다항식 적합과 규제, 베이즈 정리와 선별검사, 가우시안 MLE와 편향, 밀도 변환, 엔트로피와 KL, MAP. 계산과 증명을 함께 봅니다.',
     minutes: 80, plot: 'roc',
     problems: [
@@ -256,7 +256,7 @@ $$\E_p[-\ln q(\mathbf x\mid\boldsymbol\theta)]\simeq-\frac1N\sum_{n=1}^N\ln q(\m
     ],
   },
   {
-    id: 'x2', roman: 'II', kind: '교재 7·8·9장 범위', title: '경사하강법, 정규화, 역전파, 규제', scopeText: '08–12 단원',
+    id: 'x2', group: '중간고사 범위', roman: 'II', kind: '교재 7·8·9장 범위', title: '경사하강법, 정규화, 역전파, 규제', scopeText: '08–12 단원',
     desc: '모멘텀과 Adam, 초기화, 배치·층 정규화, 역전파 손계산과 야코비안, 가중치 감쇠·라쏘·조기 종료, 앙상블과 드롭아웃.',
     minutes: 80, plot: 'momentum',
     problems: [
@@ -514,7 +514,7 @@ $$\delta_l=\frac{\partial E_n}{\partial a_l}=-\sum_kt_k\frac{\partial\ln y_k}{\p
     ],
   },
   {
-    id: 'x3', roman: 'III', kind: '중간고사 종합', title: '종합 모의고사', scopeText: '01–06, 08–12 단원',
+    id: 'x3', group: '중간고사 범위', roman: 'III', kind: '중간고사 종합', title: '종합 모의고사', scopeText: '01–06, 08–12 단원',
     desc: '확률과 정보이론부터 옵티마이저·정규화·역전파·규제까지. 실제 시험처럼 계산과 유도를 섞었습니다.',
     minutes: 100, plot: 'exam',
     problems: [

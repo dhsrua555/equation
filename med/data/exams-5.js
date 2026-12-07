@@ -4,7 +4,7 @@ window.EM = window.EM || { chapters: [], exams: [] };
   const R = String.raw;
   EM.exams.push(
   {
-    id: 'x7', roman: 'VII', kind: '교재 6·10·12장 범위', title: '신경망, CNN, 트랜스포머 종합', scopeText: '07, 13–15 단원',
+    id: 'x7', group: '범위를 가로지르는 종합', groupDesc: '중간고사 범위와 기말고사 범위(15단원)를 함께 묻는 시험.', roman: 'VII', kind: '교재 6·10·12장 범위', title: '신경망, CNN, 트랜스포머 종합', scopeText: '07, 13–15 단원',
     desc: '보편 근사·활성화·전이 학습·CLIP 손실, 보폭 합성곱의 계산량·풀링·수용 영역, 비최대 억제·스타일 오차·U-net 설계를 거쳐, 패치 임베딩·교차 어텐션·“합성곱은 위치로 고정한 어텐션” 증명·ViT와 CNN의 비용 비교로 세 단원을 잇습니다. 서술형 셋은 설계 계산 둘과 증명 하나입니다.',
     minutes: 110, plot: 'unet',
     problems: [

@@ -4,7 +4,7 @@ window.EM = window.EM || { chapters: [], exams: [] };
   const R = String.raw;
   EM.exams.push(
   {
-    id: 'x6', roman: 'VI', kind: '교재 12장 범위 II', title: '언어 모델, 디코딩, 멀티모달 트랜스포머', scopeText: '15단원 12.2–12.4b',
+    id: 'x6', group: '기말고사 범위', roman: 'VI', kind: '교재 12장 범위 II', title: '언어 모델, 디코딩, 멀티모달 트랜스포머', scopeText: '15단원 12.2–12.4b',
     desc: '토큰화와 단어 주머니·n-그램, RNN의 시간 역전파, GPT의 마스크·온도·top-p·KV 캐시·빔 탐색, BERT와 인코더–디코더·LoRA의 모수, ViT 패치와 벡터 양자화·직통 기울기. 최대가능도 증명 하나와 여러 단계 계산 서술형 셋이 들어 있습니다.',
     minutes: 100, plot: 'attn',
     problems: [

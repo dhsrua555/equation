@@ -4,7 +4,7 @@ window.EM = window.EM || { chapters: [], exams: [] };
   const R = String.raw;
   EM.exams.push(
   {
-    id: 'x8', roman: 'VIII', kind: '교재 1·2장 범위 · 2회', title: '확률, 정보이론, 베이지안 심화', scopeText: '01–06 단원',
+    id: 'x8', group: '중간고사 범위', roman: 'VIII', kind: '교재 1·2장 범위 · 2회', title: '확률, 정보이론, 베이지안 심화', scopeText: '01–06 단원',
     desc: '두 검사를 잇는 선별검사와 결합표의 주변화, 정규방정식과 교차검증, 공분산의 선형변환과 회귀의 잡음 정밀도, 극좌표 야코비안·상호정보량·최대 엔트로피 증명, 이산 후보와 베타 사후분포의 예측분포까지 다룹니다. I회보다 단계가 많은 계산과 증명 위주입니다.',
     minutes: 110, plot: 'posterior',
     problems: [
