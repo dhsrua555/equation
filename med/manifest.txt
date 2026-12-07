@@ -23,6 +23,8 @@ proofs-b.js
 proofs-c.js
 proofs-d.js
 notes.js
+notes-final-a.js
+notes-final-b.js
 exams.js
 exams-2.js
 exams-3.js
