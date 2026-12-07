@@ -4,7 +4,7 @@ window.EM = window.EM || { chapters: [], exams: [] };
   const R = String.raw;
   EM.exams.push(
   {
-    id: 'x4', roman: 'IV', kind: '교재 6·10장 범위', title: '심층 신경망과 합성곱 신경망', scopeText: '07, 13–14 단원',
+    id: 'x4', group: '중간고사 범위', roman: 'IV', kind: '교재 6·10장 범위', title: '심층 신경망과 합성곱 신경망', scopeText: '07, 13–14 단원',
     desc: '다층 신경망의 모수·활성화·오차함수와 대조 학습, 합성곱의 계산·크기·모수, 수용 영역, IoU·FGSM·전치 합성곱·스타일 행렬. 계산과 유도를 섞었습니다.',
     minutes: 90, plot: 'gabor',
     problems: [

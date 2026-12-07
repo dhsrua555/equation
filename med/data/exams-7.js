@@ -4,7 +4,7 @@ window.EM = window.EM || { chapters: [], exams: [] };
   const R = String.raw;
   EM.exams.push(
   {
-    id: 'x9', roman: 'IX', kind: '교재 7·8·9장 범위 · 2회', title: '학습, 정규화, 역전파, 규제 심화', scopeText: '08–12 단원',
+    id: 'x9', group: '중간고사 범위', roman: 'IX', kind: '교재 7·8·9장 범위 · 2회', title: '학습, 정규화, 역전파, 규제 심화', scopeText: '08–12 단원',
     desc: '네스테로프·Adam 여러 단계 손계산, 이차 오차의 최적 학습률과 곡률 비, ReLU 망 초기화, 배치 정규화의 순전파와 역전파, 층 정규화, 2-2-1 신경망의 순전파·역전파 전체, 야코비안·수치 미분·자동 미분, 일관된 규제·라쏘·조기 종료, 소프트 가중치 공유, 잔차 경로, 앙상블과 드롭아웃의 기댓값. II회보다 계산이 길고 유도가 많습니다.',
     minutes: 100, plot: 'lasso',
     problems: [

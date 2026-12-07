@@ -4,7 +4,7 @@ window.EM = window.EM || { chapters: [], exams: [] };
   const R = String.raw;
   EM.exams.push(
   {
-    id: 'x5', roman: 'V', kind: '교재 12장 범위 I', title: '어텐션과 트랜스포머 층', scopeText: '15단원 12.1–12.1d',
+    id: 'x5', group: '기말고사 범위', groupDesc: '15–20단원(교재 12장 트랜스포머, CNN 특강, 교재 17–20장 생성 모델).', roman: 'V', kind: '교재 12장 범위 I', title: '어텐션과 트랜스포머 층', scopeText: '15단원 12.1–12.1d',
     desc: '어텐션 계수의 두 조건과 소프트 어텐션의 기울기, 쿼리·키·값과 √Dₖ 스케일링, 멀티헤드 어텐션과 트랜스포머 층의 모수·계산량·층 정규화, 순열 등변성과 사인파 위치 부호화를 다룹니다. 작은 행렬로 어텐션을 끝까지 손으로 계산하는 문제와 증명 세 개를 넣었습니다.',
     minutes: 100, plot: 'posenc',
     problems: [

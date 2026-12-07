@@ -4,7 +4,7 @@ window.EM = window.EM || { chapters: [], exams: [] };
   const R = String.raw;
   EM.exams.push(
   {
-    id: 'x10', roman: 'X', kind: '전 범위 종합', title: '전 범위 실전 모의고사', scopeText: '01–15 단원',
+    id: 'x10', group: '범위를 가로지르는 종합', roman: 'X', kind: '전 범위 종합', title: '전 범위 실전 모의고사', scopeText: '01–15 단원',
     desc: '전 범위를 두 단원 이상이 함께 필요한 문제로 엮었습니다. 가우시안 가능도에서 제곱오차와 역전파로, 사전분포에서 가중치 감쇠와 유효 파라미터 수로, 교차 엔트로피와 KL·온도, 유병률이 바뀐 분류기 출력의 베이즈 보정, Adam과 입력 정규화의 수렴, 드롭아웃의 규제 효과, 합성곱과 어텐션의 계산량, U-net, GPT 출력층의 기울기까지 다룹니다.',
     minutes: 120, plot: 'ecg',
     problems: [

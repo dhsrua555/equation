@@ -715,6 +715,13 @@ textarea.scratch {
 .chk-group { display: grid; gap: 10px; }
 .chk-part { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .chk-part > span { width: 100%; font-size: 0.8rem; color: var(--ink-3); }
+.chk-range { width: 100%; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule-strong); font-size: 0.86rem; }
+.range-head { margin: 56px 0 26px; padding: 16px 0 12px; border-top: 3px solid var(--band); }
+.range-head:first-child { margin-top: 8px; }
+.range-head .caps { color: var(--camel-ink); }
+.range-head h3 { font-family: var(--f-serif); font-size: 1.6rem; margin: 6px 0 4px; }
+.range-head p { color: var(--ink-2); max-width: 60ch; }
+h4.range-cap { color: var(--camel-ink); border-top: 1px solid var(--rule-strong); padding-top: 10px; }
 .chk { position: relative; }
 .chk input { position: absolute; opacity: 0; pointer-events: none; }
 .chk label { display: inline-flex; gap: 6px; align-items: baseline; border: 1px solid var(--rule-strong); padding: 6px 12px; font-size: 0.82rem; cursor: pointer; user-select: none; }

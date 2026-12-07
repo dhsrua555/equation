@@ -11,6 +11,10 @@
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const PARTS = SITE.parts || {};
+  // exam ranges over the parts (SITE.ranges = [{ name, en, desc, parts: ['A', …] }]): a heading before the first part of each range
+  const RANGES = SITE.ranges || [];
+  const rangeAt = (k) => RANGES.find((r) => r.parts[0] === k);
+  const rangeHead = (k) => { const r = rangeAt(k); return r ? `<div class="range-head"><span class="caps">${esc(r.en || 'Exam range')}</span><h3>${esc(r.name)}</h3>${r.desc ? `<p>${esc(r.desc)}</p>` : ''}</div>` : ''; };
   const TYPE = { mc: '객관식', num: '단답형', open: '서술형' };
   const LV = ['', '기초', '표준', '심화'];
   const MACROS = Object.assign({
@@ -1080,6 +1084,7 @@
           <a href="#exams" data-route="exams">실전 모의고사</a>
           <a href="#review" data-route="review">오답노트</a>
           ${Object.keys(PARTS).map((k) => `
+            ${rangeAt(k) ? `<h4 class="caps range-cap">${esc(rangeAt(k).name)}</h4>` : ''}
             <h4 class="caps">Part ${k} · ${PARTS[k].name}</h4>
             ${CH.filter((c) => c.part === k).map((c) => `<a href="#${c.id}" data-route="${c.id}"><span>${pad(c.n)}</span>${esc(c.title)}</a>`).join('')}
           `).join('')}
@@ -1387,7 +1392,7 @@
       <div class="wrap">
         <div class="section-head"><div><span class="caps">${T('unitsCaps', 'The units')}</span><h2>${CH.length}개 단원</h2></div>
           ${proseP('catLede', '그림은 각 단원을 대표하는 곡선입니다.', 'lede')}</div>
-        ${Object.keys(PARTS).map((k) => `
+        ${Object.keys(PARTS).map((k) => `${rangeHead(k)}
           <div class="part-block">
             <div class="part-head"><span class="part-letter">${k}</span><h3>${esc(PARTS[k].name)}${PARTS[k].nameKo ? koT(PARTS[k].nameKo) : ''}</h3>${PARTS[k].descKo ? koPair(`<p>${esc(PARTS[k].desc)}</p>`, `<p>${esc(PARTS[k].descKo)}</p>`) : `<p>${esc(PARTS[k].desc)}</p>`}</div>
             <div class="tiles">${CH.filter((x) => x.part === k).map(tileHTML).join('')}</div>
@@ -1806,7 +1811,7 @@
         <nav class="jump" aria-label="단원으로 이동">${CH.map((c) => `<a href="#formulas" data-act="scroll" data-target="f-${c.id}">${pad(c.n)} ${esc(c.title)}</a>`).join('')}</nav>
       </header>
       <div class="section tight">
-        ${Object.keys(PARTS).map((k) => `
+        ${Object.keys(PARTS).map((k) => `${rangeHead(k)}
           <div class="sheet-part">
             <div class="part-head"><span class="part-letter">${k}</span><h3>${esc(PARTS[k].name)}</h3><p>${esc(PARTS[k].en)}</p></div>
             ${CH.filter((c) => c.part === k).map((c) => `
@@ -1854,7 +1859,7 @@
         <form class="builder" id="builder-form" novalidate>
           <fieldset><legend class="caps">범위</legend>
             <div class="chk-group">
-              ${Object.keys(PARTS).map((k) => `<div class="chk-part"><span>Part ${k} · ${esc(PARTS[k].name)} <button type="button" class="linkbtn" data-act="b-part" data-part="${k}">전체 선택</button></span>
+              ${Object.keys(PARTS).map((k) => `${rangeAt(k) ? `<div class="chk-range"><b>${esc(rangeAt(k).name)}</b> <button type="button" class="linkbtn" data-act="b-part" data-part="${rangeAt(k).parts.join(',')}">범위 전체 선택</button></div>` : ''}<div class="chk-part"><span>Part ${k} · ${esc(PARTS[k].name)} <button type="button" class="linkbtn" data-act="b-part" data-part="${k}">전체 선택</button></span>
                 ${CH.filter((c) => c.part === k).map((c) => `<span class="chk"><input type="checkbox" id="b-${c.id}" name="chs" value="${c.id}" ${builder.chs.includes(c.id) ? 'checked' : ''}><label for="b-${c.id}"><b>${pad(c.n)}</b>${esc(c.title)}</label></span>`).join('')}
               </div>`).join('')}
             </div>
@@ -2422,7 +2427,8 @@
       case 'b-count': builder.count = +t.dataset.v; $$('[data-act="b-count"]').forEach((b) => b.setAttribute('aria-pressed', String(b === t))); readBuilderForm(); break;
       case 'b-min': builder.minutes = +t.dataset.v; $$('[data-act="b-min"]').forEach((b) => b.setAttribute('aria-pressed', String(b === t))); readBuilderForm(); break;
       case 'b-part': {
-        const boxes = $$(`input[name="chs"]`).filter((x) => chById.get(x.value).part === t.dataset.part);
+        const ps = t.dataset.part.split(',');
+        const boxes = $$(`input[name="chs"]`).filter((x) => ps.includes(chById.get(x.value).part));
         const all = boxes.every((x) => x.checked);
         boxes.forEach((x) => { x.checked = !all; });
         readBuilderForm();

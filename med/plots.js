@@ -262,3 +262,132 @@
     },
   });
 })();
+// ── 16 (2026-12 추가)
+(function () {
+  const { frame, curve } = window.EMPlots.util;
+  window.EMPlots.add({
+    // 16 — one line through a bone scan at count fractions 5 % … 100 %: Poisson noise shrinks as 1/√(counts); the clean profile on top
+    m16plot(ctx, w, h, c) {
+      const asp = w / h, X1 = 4.2 * asp, T = frame(w, h, 0, X1, -0.6, 8.4);
+      const hash = (k) => { const s = Math.sin(k * 12.9898 + 78.233) * 43758.5453; return 2 * (s - Math.floor(s)) - 1; };
+      // vertebra-like peaks every 0.42 plus two hot spots (lesions) on a low background
+      const g = (x) => {
+        let v = 0.12;
+        for (let k = 0; k * 0.42 < X1 + 1; k++) v += 0.32 * Math.exp(-((x - 0.2 - k * 0.42) ** 2) / 0.006);
+        return v + 0.55 * Math.exp(-((x - 0.31 * X1) ** 2) / 0.01) + 0.45 * Math.exp(-((x - 0.74 * X1) ** 2) / 0.008);
+      };
+      // deterministic noise: hashed values every 0.025, linearly interpolated
+      const nz = (x, lane) => { const u = x / 0.025, i = Math.floor(u), t = u - i; return (1 - t) * hash(i + 977 * lane) + t * hash(i + 1 + 977 * lane); };
+      const ps = [0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1];
+      ps.forEach((p, k) => {
+        const y0 = k * 1.05;
+        ctx.strokeStyle = c.a; ctx.lineWidth = 1.1; ctx.globalAlpha = 0.5 + 0.07 * k;
+        curve(ctx, (x) => y0 + g(x) + 0.55 * nz(x, k) * Math.sqrt(g(x) / (60 * p)), 0, X1, 1400, T);
+      });
+      ctx.globalAlpha = 1; ctx.strokeStyle = c.b; ctx.lineWidth = 1.9;
+      curve(ctx, (x) => 7.35 + g(x), 0, X1, 900, T);
+    },
+  });
+})();
+// ── 17 (2026-12 추가)
+(function () {
+  const { TAU, frame, curve } = window.EMPlots.util;
+  const g = (m, s) => (x) => Math.exp(-((x - m) ** 2) / (2 * s * s)) / (s * Math.sqrt(TAU));
+  window.EMPlots.add({
+    // 17 — GAN training: the generator density p_G, one narrow bump at first, spreading onto the two-mode data density
+    m17plot(ctx, w, h, c) {
+      const asp = w / h, k = Math.max(1, asp / 1.5);
+      const T = frame(w, h, -3.4 * k + 0.7, 3.4 * k + 0.7, -0.05, 0.8);
+      const mix = (m1, s1, m2, s2) => (x) => 0.55 * g(m1, s1)(x) + 0.45 * g(m2, s2)(x);
+      ctx.strokeStyle = c.faint; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, T.Y(0)); ctx.lineTo(w, T.Y(0)); ctx.stroke();
+      // stages t = 0 … 6/7 of the way from N(2.7, 0.55²) to the data mixture
+      for (let i = 0; i < 7; i++) {
+        const t = 1 - (1 - i / 7) ** 1.5, L = (a, b) => a + (b - a) * t;
+        ctx.strokeStyle = c.a; ctx.lineWidth = 1.1; ctx.globalAlpha = 0.35 + 0.09 * i;
+        curve(ctx, mix(L(2.7, -1.1), L(0.55, 0.42), L(2.7, 1.2), L(0.55, 0.5)), -3.4 * k + 0.7, 3.4 * k + 0.7, 500, T);
+      }
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = c.b; ctx.lineWidth = 1.9;
+      curve(ctx, mix(-1.1, 0.42, 1.2, 0.5), -3.4 * k + 0.7, 3.4 * k + 0.7, 500, T);
+    },
+  });
+})();
+// ── 18 (2026-12 추가)
+(function () {
+  const { frame, curve } = window.EMPlots.util;
+  window.EMPlots.add({
+    // 18 — a Gaussian warped step by step into a three-bump density (one curve per step, stacked bottom to top)
+    m18plot(ctx, w, h, c) {
+      const asp = w / h, xr = 4.4 * Math.max(1, asp / 2.2), T = frame(w, h, -xr, xr, -0.3, 5.1);
+      const phi = (x) => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
+      // every mixture component moves from N(0,1) to its final mean and width as τ goes 0 → 1
+      const MIX = [[0.5, -2.1, 0.5], [0.2, 0.55, 0.45], [0.3, 2.3, 0.5]];
+      const pdf = (u) => (x) => MIX.reduce((s, [wt, m, sd]) => { const sg = 1 + u * (sd - 1); return s + (wt * phi((x - u * m) / sg)) / sg; }, 0);
+      const K = 8, gap = 0.62;
+      ctx.strokeStyle = c.faint; ctx.lineWidth = 1;
+      for (let j = 0; j < K; j++) { ctx.beginPath(); ctx.moveTo(T.X(-xr), T.Y(j * gap)); ctx.lineTo(T.X(xr), T.Y(j * gap)); ctx.stroke(); }
+      for (let j = 0; j < K; j++) {
+        const u = Math.sqrt(j / (K - 1)), p = pdf(u), top = j === K - 1;
+        ctx.strokeStyle = top ? c.b : c.a; ctx.lineWidth = top ? 1.9 : 1.1; ctx.globalAlpha = top ? 1 : 0.45 + 0.07 * j;
+        curve(ctx, (x) => j * gap + 1.6 * p(x), -4.6, 4.6, 400, T);
+      }
+      ctx.globalAlpha = 1;
+    },
+  });
+})();
+// ── 19 (2026-12 추가)
+(function () {
+  const { TAU, frame, param } = window.EMPlots.util;
+  window.EMPlots.add({
+    // 19 — VAE latent space: prior N(0, I) contours, encoder posteriors q(z|x) as 1σ ellipses, and an interpolation path through their means
+    m19plot(ctx, w, h, c) {
+      const asp = w / h, H = 3.1 * Math.max(1, 1.05 / asp), T = frame(w, h, -H * asp, H * asp, -H, H);
+      const ell = (mx, my, a, b, th) => param(ctx, (t) => mx + a * Math.cos(t) * Math.cos(th) - b * Math.sin(t) * Math.sin(th),
+        (t) => my + a * Math.cos(t) * Math.sin(th) + b * Math.sin(t) * Math.cos(th), 0, TAU, 160, T);
+      ctx.strokeStyle = c.faint; ctx.lineWidth = 1;
+      [1, 2, 3].forEach((r) => ell(0, 0, r, r, 0));
+      const Q = [[-1.9, 0.7, 0.55, 0.32, 0.5], [-1.0, -0.9, 0.48, 0.3, -0.3], [-0.2, 0.9, 0.6, 0.36, 0.9], [0.5, -0.3, 0.62, 0.42, 0.2],
+        [1.3, 1.1, 0.46, 0.3, -0.7], [1.8, -1.2, 0.5, 0.34, 0.4], [-2.5, -1.6, 0.4, 0.28, 1.1], [2.6, 0.2, 0.42, 0.3, -0.2]];
+      Q.forEach(([mx, my, a, b, th], k) => {
+        ctx.strokeStyle = k === 3 ? c.b : c.a; ctx.lineWidth = k === 3 ? 1.9 : 1.1;
+        ell(mx, my, a, b, th);
+      });
+      // decoded walk: a smooth curve through the posterior means (Catmull-Rom)
+      const P = [Q[6], Q[0], Q[2], Q[3], Q[4], Q[7]].map((q) => [q[0], q[1]]);
+      ctx.strokeStyle = c.a; ctx.lineWidth = 1.1; ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (let i = 0; i + 1 < P.length; i++) {
+        const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+        for (let k = 0; k <= 24; k++) {
+          const t = k / 24, t2 = t * t, t3 = t2 * t;
+          const f = (a, b, cc, d) => 0.5 * (2 * b + (-a + cc) * t + (2 * a - 5 * b + 4 * cc - d) * t2 + (-a + 3 * b - 3 * cc + d) * t3);
+          const x = f(p0[0], p1[0], p2[0], p3[0]), y = f(p0[1], p1[1], p2[1], p3[1]);
+          i || k ? ctx.lineTo(T.X(x), T.Y(y)) : ctx.moveTo(T.X(x), T.Y(y));
+        }
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    },
+  });
+})();
+// ── 20 (2026-12 추가)
+(function () {
+  const { TAU, frame, curve } = window.EMPlots.util;
+  window.EMPlots.add({
+    // 20 — a 1-D data density pushed through the diffusion kernel q(z_t|x) = N(√α_t x, (1−α_t)): it blurs into N(0, 1)
+    m20plot(ctx, w, h, c) {
+      const asp = w / h, mix = [[0.45, -1.3, 0.2], [0.3, 0.5, 0.16], [0.25, 1.7, 0.24]];
+      const q = (a) => (z) => mix.reduce((s, [p, m, sd]) => { const v = a * sd * sd + 1 - a; return s + p * Math.exp(-((z - Math.sqrt(a) * m) ** 2) / (2 * v)) / Math.sqrt(TAU * v); }, 0);
+      const al = [1, 0.97, 0.9, 0.78, 0.6, 0.4, 0.2, 0];
+      const half = Math.max(2.9, 3.4 * asp / 1.6), T = frame(w, h, -half + 0.2, half + 0.2, -0.05, 0.42 * (al.length - 1) + 1.05);
+      ctx.strokeStyle = c.faint; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(T.X(-20), T.Y(0)); ctx.lineTo(T.X(20), T.Y(0)); ctx.stroke();
+      // bottom: data; each line above is one more stretch of forward diffusion
+      al.forEach((a, k) => {
+        ctx.strokeStyle = k === 0 ? c.b : c.a; ctx.lineWidth = k === 0 ? 1.9 : 1.1; ctx.globalAlpha = k === 0 ? 1 : 0.55 + 0.05 * k;
+        curve(ctx, (z) => 0.42 * k + q(a)(z), -20, 20, 900, T);
+      });
+      ctx.globalAlpha = 1;
+    },
+  });
+})();
