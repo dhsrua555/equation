@@ -36,7 +36,7 @@ window.EM = window.EM || { chapters: [], exams: [] };
 이름에서 “정규화”는 역변환 $\mathbf g$가 복잡한 데이터 분포를 정규(가우시안) 분포 꼴로 되돌린다는 뜻이고, “흐름”은 변환을 거듭하며 분포가 연속적으로 모양을 바꾸는 모습이 유체의 흐름 같다는 뜻입니다(다음 절 그림).
 
 ### 정규화 흐름의 장점
-1. **정확한 가능도.** 어떤 데이터 점이든 로그 가능도 $\ln p(\mathbf x)$를 **정확히** 계산합니다. 그래서 밀도 추정과 이상 탐지(anomaly detection)에 특히 강합니다. 변분 오토인코더(VAE)는 ELBO라는 하한으로만 근사하고[[ch19|오토인코더와 VAE는 19단원에서 다룹니다.]], GAN은 가능도를 아예 계산하지 못합니다[[ch17|GAN은 17단원에서 다룹니다.]].
+1. **정확한 가능도.** 어떤 데이터 점이든 로그 가능도 $\ln p(\mathbf x)$를 **정확히** 계산합니다(슬라이드 3은 같은 양을 $\log p(x)$로 적었고, 이 단원은 슬라이드 5 이후의 수식처럼 자연로그 $\ln$으로 씁니다). 그래서 밀도 추정과 이상 탐지(anomaly detection)에 특히 강합니다. 변분 오토인코더(VAE)는 ELBO라는 하한으로만 근사하고[[ch19|오토인코더와 VAE는 19단원에서 다룹니다.]], GAN은 가능도를 아예 계산하지 못합니다[[ch17|GAN은 17단원에서 다룹니다.]].
 2. **안정적인 학습.** 불안정한 적대적 학습에 기대는 GAN과 달리 표준 **최대가능도 추정**(MLE)으로 학습하므로, 생성기가 데이터의 일부 모드만 만들어 내는 **모드 붕괴**(mode collapse)의 위험이 없습니다.
 3. **완전한 전단사.** 모든 변환이 엄밀히 가역이므로 깨끗한 영상 $\mathbf x$를 잠재 벡터 $\mathbf z$로 부호화했다가 **정보 손실 없이** 다시 $\mathbf x$로 복원할 수 있습니다.
 
@@ -189,10 +189,10 @@ $$\mathbf J=\begin{bmatrix}\dfrac{\partial\mathbf z_A}{\partial\mathbf x_A}&\dfr
 - 오른쪽 아래($\mathbf z_B$를 $\mathbf x_B$로): $z_{B,i}$는 $x_{B,i}$에만 $e^{-s_i}$배로 의존하므로 대각 행렬 $\diag(\exp(-\mathbf s))$.
 - 왼쪽 아래($\mathbf z_B$를 $\mathbf x_A$로): $\mathbf s,\mathbf b$를 거치는 복잡한 식.
 
-$2\times2$ 행렬 $\mathbf A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$의 행렬식은 $\lvert\mathbf A\rvert=ad-bc$이고, $b=0$이면 $ad$입니다. $c$가 무엇이든 상관없습니다. 일반적으로 **하삼각 행렬**(lower triangular matrix)의 행렬식은 주대각선 원소의 곱이며, 왼쪽 아래의 복잡한 식에 의존하지 않습니다.
+$2\times2$ 행렬 $A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$의 행렬식은 $\lvert A\rvert=\begin{vmatrix}a&b\\c&d\end{vmatrix}=ad-bc$이고, $b=0$이면 $ad$입니다. $c$가 무엇이든 상관없습니다. 일반적으로 **하삼각 행렬**(lower triangular matrix)의 행렬식은 주대각선 원소의 곱이며, 왼쪽 아래의 복잡한 식에 의존하지 않습니다.
 
 :::key RealNVP의 야코비안 행렬식
-$$\det\mathbf J=\prod_{i=1}^{D-d}\exp\big(-s_i(\mathbf z_A,\mathbf w)\big)=\exp\Big(-\sum_{i=1}^{D-d}s_i(\mathbf z_A,\mathbf w)\Big),\qquad \ln\lvert\det\mathbf J\rvert=-\sum_{i=1}^{D-d}s_i(\mathbf x_A,\mathbf w)$$
+$$\det\mathbf J=\prod_{i=1}^{D-d}\exp\big(-s_i(\mathbf z_A,\mathbf w)\big)=\exp\Big(-\sum_{i=1}^{D-d}s_i(\mathbf z_A,\mathbf w)\Big),\qquad \ln\lvert\det\mathbf J\rvert=-\sum_{i=1}^{D-d}s_i(\mathbf z_A,\mathbf w)$$
 야코비안이 하삼각이라 행렬식은 대각 원소($1$이 $d$개, $e^{-s_i}$가 $D-d$개)의 곱이고, 왼쪽 아래 블록 $\partial\mathbf z_B/\partial\mathbf x_A$는 결과에 영향을 주지 않는다. 계산량은 $O(D)$.
 :::
 
@@ -200,8 +200,8 @@ $$\det\mathbf J=\prod_{i=1}^{D-d}\exp\big(-s_i(\mathbf z_A,\mathbf w)\big)=\exp\
 :::
 
 기저가 표준 가우시안이면 데이터 점 하나의 로그 가능도는
-$$\ln p_{\mathbf x}(\mathbf x)=\ln\N(\mathbf x_A\mid\mathbf 0,\mathbf I)+\ln\N(\mathbf z_B\mid\mathbf 0,\mathbf I)-\sum_is_i(\mathbf x_A,\mathbf w)$$
-입니다. 신경망 출력 $\mathbf s$를 그대로 더하기만 하면 되므로 역전파도 간단합니다.
+$$\ln p_{\mathbf x}(\mathbf x)=\ln\N(\mathbf z_A\mid\mathbf 0,\mathbf I)+\ln\N(\mathbf z_B\mid\mathbf 0,\mathbf I)-\sum_is_i(\mathbf z_A,\mathbf w)$$
+입니다($\mathbf z_A=\mathbf x_A$이므로 $\mathbf s$는 데이터에서 바로 계산됩니다). 신경망 출력 $\mathbf s$를 그대로 더하기만 하면 되므로 역전파도 간단합니다.
 
 :::ex 예제 6 — 야코비안을 통째로 써서 확인하기
 예제 5의 결합층($s=z_A/2$, $b=z_A^2$)에서 $\mathbf x=(1,\ 4.2974)$의 야코비안 $\mathbf J=\partial\mathbf z/\partial\mathbf x$를 모두 구하고, 행렬식과 $\ln p_{\mathbf x}(\mathbf x)$를 계산하세요(기저 $\N(\mathbf 0,\mathbf I)$).
@@ -241,9 +241,9 @@ RealNVP는 **결합 흐름**(coupling flow)이라는 넓은 부류의 한 예입
 :::key 결합 흐름
 $$\mathbf x_A=\mathbf z_A,\qquad \mathbf x_B=\mathbf h\big(\mathbf z_B,\ \mathbf g(\mathbf z_A,\mathbf w)\big)$$
 - $\mathbf h$: **결합 함수**(coupling function). $\mathbf g$의 값이 무엇이든 $\mathbf z_B$에 대해 효율적으로 역변환할 수 있어야 한다.
-- $\mathbf g$: **조건자**(conditioner; 슬라이드 표기는 “container”). 보통 신경망으로 나타내며 가역일 필요가 없다.
+- $\mathbf g$: **조건자**(conditioner). 보통 신경망으로 나타내며 가역일 필요가 없다.
 
-RealNVP는 $\mathbf h(\mathbf z_B,\mathbf g)=\exp(\mathbf s)\odot\mathbf z_B+\mathbf b$, $\mathbf g=(\mathbf s,\mathbf b)$인 경우다. 역변환은 $\mathbf z_B=\mathbf h^{-1}(\mathbf x_B,\mathbf g(\mathbf x_A,\mathbf w))$, 행렬식은 오른쪽 아래 블록 $\partial\mathbf h^{-1}/\partial\mathbf x_B$의 행렬식이다. $\mathbf h$가 성분별로 작용하면 이 블록이 대각이라 다시 대각 원소의 곱이 된다.
+RealNVP는 $\mathbf h(\mathbf z_B,\mathbf g)=\exp(\mathbf s)\odot\mathbf z_B+\mathbf b$, $\mathbf g=(\mathbf s,\mathbf b)$인 경우다. 역변환은 $\mathbf z_A=\mathbf x_A$, $\mathbf z_B=\mathbf h^{-1}(\mathbf x_B,\mathbf g(\mathbf z_A,\mathbf w))$, 행렬식은 오른쪽 아래 블록 $\partial\mathbf h^{-1}/\partial\mathbf x_B$의 행렬식이다. $\mathbf h$가 성분별로 작용하면 이 블록이 대각이라 다시 대각 원소의 곱이 된다.
 :::
 
 결합 함수로는 아핀 변환 외에도 성분마다 단조 증가인 함수라면 무엇이든 쓸 수 있습니다(보충: 단조 스플라인을 쓰는 neural spline flow 등). 단조이면 역함수가 있고, 그 미분이 대각 원소가 됩니다.
@@ -255,8 +255,10 @@ $\ln\lvert\det\mathbf J\rvert=-(0.3-0.1)-(0.2+0.4)=-0.2-0.6=-0.8$, $\lvert\det\m
 생성 방향의 행렬식은 그 역수 $e^{0.8}=2.2255$이므로, 잠재 공간의 작은 부피가 데이터 공간에서 약 $2.23$배로 늘어나고 밀도는 그만큼 낮아집니다: $p_{\mathbf x}(\mathbf x)=p_{\mathbf z}(\mathbf z)\times0.4493$.
 :::
 
-:::warn 기호 g가 두 가지 뜻으로 쓰인다
-슬라이드 12의 $\mathbf g(\mathbf z_A,\mathbf w)$는 **조건자**이고, 앞 절의 역변환 $\mathbf g=\mathbf f^{-1}$과는 다른 함수입니다. 교재가 같은 글자를 쓰므로 문맥으로 구별해야 합니다.
+:::warn 기호 g의 두 가지 뜻, 그리고 “container”
+슬라이드 12의 $\mathbf g(\mathbf z_A,\mathbf w)$는 **조건자**이고, 앞 절의 역변환 $\mathbf g=\mathbf f^{-1}$과는 다른 함수입니다. 슬라이드와 교재가 같은 글자를 쓰므로 문맥으로 구별해야 합니다.
+
+용어도 주의하세요. 슬라이드 12·16은 $\mathbf g$를 “container”라고 적었지만 교재(Bishop 18.1)의 용어는 **conditioner**(조건자), 곧 $\mathbf h$의 매개변수를 $\mathbf z_A$에 **조건부로** 정해 주는 함수라는 뜻입니다. 이 단원은 조건자로 씁니다.
 :::
 ` },
       { k: '18.2', label: '18.2', src: '슬라이드 13–15', title: '자기회귀 흐름: 연쇄 법칙과 삼각 야코비안', body: R`
@@ -303,7 +305,7 @@ $\mu_i,\sigma_i$가 $x_i$ 자신이나 뒤의 변수($x_{i+1},\dots$)에 조금�
 ### 가면 자기회귀 흐름(MAF)
 **MAF**(masked autoregressive flow)는 $x_i$의 변환 매개변수를 앞서 만든 **데이터 변수** $\mathbf x_{1:i-1}$로 정합니다.
 $$x_i=h\big(z_i,\ \mathbf g_i(\mathbf x_{1:i-1},\mathbf w_i)\big),\qquad z_i=h^{-1}\big(x_i,\ \mathbf g_i(\mathbf x_{1:i-1},\mathbf w_i)\big)$$
-$h$는 결합 함수, $\mathbf g_i$는 조건자입니다. 조건자는 하나의 심층 신경망에 **이진 가면**(binary mask)을 씌워 일부 가중치를 강제로 0으로 만들어, 출력 $i$가 입력 $x_1,\dots,x_{i-1}$에만 연결되게 합니다(자기회귀 제약).
+$h$는 결합 함수, $\mathbf g_i$는 조건자(슬라이드의 “container”)입니다. 조건자는 하나의 심층 신경망에 **이진 가면**(binary mask)을 씌워 일부 가중치를 강제로 0으로 만들어, 출력 $i$가 입력 $x_1,\dots,x_{i-1}$에만 연결되게 합니다(자기회귀 제약).
 - **생성(표본 추출): 순차적이고 느림.** $x_i$를 계산하려면 $x_1,\dots,x_{i-1}$이 먼저 있어야 하므로 신경망을 $D$번 차례로 계산합니다.
 - **학습의 가능도 평가(역계산): 병렬이고 빠름.** 데이터 $\mathbf x$는 통째로 주어져 있으므로 모든 $\mathbf g_i(\mathbf x_{1:i-1})$를 신경망 한 번으로 계산하고 모든 $z_i$를 동시에 구합니다.
 
@@ -506,7 +508,7 @@ $$\ln p_x=\ln\N(0\mid0,1)+\ln\tfrac12+\ln\tfrac1{\cosh1}=-0.9189-0.6931-0.4338=-
       { sec: '18.1b', type: 'num', lv: 2, q: R`$D=2$, $d=1$인 결합층 $x_A=z_A$, $x_B=2z_B+z_A$ (곧 $e^{s}=2$, $b(z_A)=z_A$)와 기저 $\N(\mathbf 0,\mathbf I)$에서 $\mathbf x=(1,\ 3)$의 로그 밀도 $\ln p_{\mathbf x}(\mathbf x)$는? (소수 넷째 자리)`, ans: '-ln(2*pi)-1-ln(2)', ansTex: R`-\ln2\pi-1-\ln2\approx-3.5310`,
         sol: R`역변환: $z_A=1$, $z_B=(3-1)/2=1$. $\ln\lvert\det\mathbf J\rvert=-s=-\ln2$.
 $$\ln p_{\mathbf x}=\ln\N(1\mid0,1)+\ln\N(1\mid0,1)-\ln2=2\big(-\tfrac12\ln2\pi-\tfrac12\big)-\ln2=-\ln2\pi-1-\ln2=-3.5310.$$` },
-      { sec: '18.1b', type: 'open', lv: 3, proof: true, q: R`RealNVP의 역변환 $\mathbf z_A=\mathbf x_A$, $\mathbf z_B=\exp(-\mathbf s(\mathbf x_A,\mathbf w))\odot(\mathbf x_B-\mathbf b(\mathbf x_A,\mathbf w))$에 대해 (1) 야코비안 $\mathbf J=\partial\mathbf z/\partial\mathbf x$의 네 블록을 구하고 (2) 하삼각 행렬의 행렬식이 대각 원소의 곱임을 귀납법으로 보인 뒤 (3) $\ln\lvert\det\mathbf J\rvert=-\sum_is_i$를 유도하세요. 왼쪽 아래 블록이 결과에 영향을 주지 않는 이유도 쓰세요.`,
+      { sec: '18.1b', type: 'open', lv: 3, proof: true, q: R`RealNVP의 역변환 $\mathbf z_A=\mathbf x_A$, $\mathbf z_B=\exp(-\mathbf s(\mathbf z_A,\mathbf w))\odot(\mathbf x_B-\mathbf b(\mathbf z_A,\mathbf w))$에 대해 (1) 야코비안 $\mathbf J=\partial\mathbf z/\partial\mathbf x$의 네 블록을 구하고 (2) 하삼각 행렬의 행렬식이 대각 원소의 곱임을 귀납법으로 보인 뒤 (3) $\ln\lvert\det\mathbf J\rvert=-\sum_is_i$를 유도하세요. 왼쪽 아래 블록이 결과에 영향을 주지 않는 이유도 쓰세요.`,
         sol: R`
 (1) $\partial\mathbf z_A/\partial\mathbf x_A=\mathbf I_d$ (복사), $\partial\mathbf z_A/\partial\mathbf x_B=\mathbf 0$ ($\mathbf z_A$는 $\mathbf x_B$와 무관), $\partial\mathbf z_B/\partial\mathbf x_B=\diag(e^{-s_1},\dots,e^{-s_{D-d}})$ ($z_{B,i}$는 $x_{B,i}$에만 $e^{-s_i}$배로 의존하고 $\mathbf s,\mathbf b$는 $\mathbf x_B$와 무관), $\partial\mathbf z_B/\partial\mathbf x_A$는 $\mathbf s,\mathbf b$의 미분이 들어간 복잡한 블록.
 (2) $\mathbf L$이 $n\times n$ 하삼각($j>i$이면 $L_{ij}=0$)일 때, 첫 행을 따라 여인수 전개하면 첫 행에서 0이 아닌 원소는 $L_{11}$뿐이므로 $\det\mathbf L=L_{11}\det\mathbf L'$이고, $\mathbf L'$(첫 행·열 삭제)은 $(n-1)\times(n-1)$ 하삼각입니다. $n=1$이면 자명하므로 귀납법으로 $\det\mathbf L=\prod_iL_{ii}$.
@@ -521,7 +523,7 @@ $$\ln p_{\mathbf x}=\ln\N(1\mid0,1)+\ln\N(1\mid0,1)-\ln2=2\big(-\tfrac12\ln2\pi-
         sol: R`한 층에서는 $\mathbf x_A=\mathbf z_A$라 그 부분이 그대로입니다. 다음 층에서 $\mathbf z_B$ 쪽을 열쇠로 $\mathbf z_A$를 바꾸면 모든 성분이 변환되고, 이 묶음을 되풀이해 유연한 모델을 만듭니다. 로그 행렬식은 층마다 **더해집니다**.` },
       { sec: '18.1c', type: 'open', lv: 2, q: R`덧셈 결합층 $\mathbf x_A=\mathbf z_A$, $\mathbf x_B=\mathbf z_B+\mathbf b(\mathbf z_A,\mathbf w)$ (RealNVP에서 $\mathbf s=\mathbf 0$)의 (1) 역변환과 (2) 야코비안 행렬식을 구하고, (3) 이런 층만 쌓은 흐름이 표준 가우시안 기저로 표현할 수 없는 분포의 예를 들어 그 이유를 설명하세요.`,
         sol: R`
-(1) $\mathbf z_A=\mathbf x_A$, $\mathbf z_B=\mathbf x_B-\mathbf b(\mathbf x_A,\mathbf w)$.
+(1) $\mathbf z_A=\mathbf x_A$, $\mathbf z_B=\mathbf x_B-\mathbf b(\mathbf z_A,\mathbf w)$.
 (2) 야코비안은 하삼각이고 대각 원소가 모두 1이라 $\det\mathbf J=1$. 몇 층을 쌓아도 $\lvert\det\mathbf J\rvert=1$인 **부피 보존** 변환입니다(NICE).
 (3) 그러면 $p_{\mathbf x}(\mathbf x)=p_{\mathbf z}(\mathbf g(\mathbf x))$이라 밀도 값은 기저 밀도가 가진 값들만 될 수 있고 최댓값이 $(2\pi)^{-D/2}$를 넘지 못합니다. 예를 들어 $\N(\mathbf 0,\ 0.01\mathbf I)$처럼 좁게 모인 분포(최댓값 $(2\pi\cdot0.01)^{-D/2}$)는 만들 수 없습니다. 그래서 NICE는 마지막에 대각 배율 층을 덧붙이고, RealNVP는 배율 $\exp(\mathbf s)$를 허용했습니다.` },
       { sec: '18.2', type: 'num', lv: 2, q: R`자기회귀 흐름 $x_1=z_1$, $x_2=0.5z_2+2x_1$ ($z_i\sim\N(0,1)$ 독립)에서 $\mathbf x=(1,\ 2.5)$의 $\ln p(\mathbf x)$는? (소수 넷째 자리)`, ans: '-ln(2*pi)-1+ln(2)', ansTex: R`-\ln2\pi-1+\ln2\approx-2.1447`,
@@ -631,16 +633,16 @@ $\boldsymbol\Sigma=\mathbf A\mathbf A^T$로 두면 $\boldsymbol\Sigma^{-1}=\math
 
   { ch: 'ch18', id: 'm18-coupling', title: '결합층의 역변환과 삼각 야코비안의 행렬식', keys: ['RealNVP 결합층', 'RealNVP의 야코비안 행렬식', '결합 흐름'],
     tags: 'coupling layer RealNVP inverse triangular Jacobian determinant 결합층 역변환 삼각 행렬 야코비안 행렬식',
-    stmt: R`RealNVP 결합층 $\mathbf x_A=\mathbf z_A$, $\mathbf x_B=\exp(\mathbf s(\mathbf z_A))\odot\mathbf z_B+\mathbf b(\mathbf z_A)$는 어떤 $\mathbf s,\mathbf b$에 대해서도 가역이고, 역변환의 야코비안은 하삼각이며 $\ln\lvert\det\mathbf J\rvert=-\sum_is_i(\mathbf x_A)$이다. 일반 결합층 $\mathbf x_B=\mathbf h(\mathbf z_B,\mathbf g(\mathbf z_A))$에서는 $\det\mathbf J=\det\big(\partial\mathbf h^{-1}/\partial\mathbf x_B\big)$이다.`,
+    stmt: R`RealNVP 결합층 $\mathbf x_A=\mathbf z_A$, $\mathbf x_B=\exp(\mathbf s(\mathbf z_A))\odot\mathbf z_B+\mathbf b(\mathbf z_A)$는 어떤 $\mathbf s,\mathbf b$에 대해서도 가역이고, 역변환의 야코비안은 하삼각이며 $\ln\lvert\det\mathbf J\rvert=-\sum_is_i(\mathbf z_A)$이다. 일반 결합층 $\mathbf x_B=\mathbf h(\mathbf z_B,\mathbf g(\mathbf z_A))$에서는 $\det\mathbf J=\det\big(\partial\mathbf h^{-1}/\partial\mathbf x_B\big)$이다.`,
     body: R`
-**(1) 역변환.** $\mathbf x$가 주어지면 $\mathbf z_A=\mathbf x_A$이고, 이로부터 $\mathbf s(\mathbf z_A)$, $\mathbf b(\mathbf z_A)$를 계산할 수 있습니다. 성분마다 $x_{B,i}=e^{s_i}z_{B,i}+b_i$이고 $e^{s_i}>0$이므로 $z_{B,i}=e^{-s_i}(x_{B,i}-b_i)$가 유일한 해입니다. 따라서 전단사이며, $\mathbf s,\mathbf b$를 뒤집을 일이 없으므로 그 신경망은 가역일 필요가 없습니다. 일반 결합층도 같은 논리로 $\mathbf z_B=\mathbf h^{-1}(\mathbf x_B,\mathbf g(\mathbf x_A))$입니다.
+**(1) 역변환.** $\mathbf x$가 주어지면 $\mathbf z_A=\mathbf x_A$이고, 이로부터 $\mathbf s(\mathbf z_A)$, $\mathbf b(\mathbf z_A)$를 계산할 수 있습니다. 성분마다 $x_{B,i}=e^{s_i}z_{B,i}+b_i$이고 $e^{s_i}>0$이므로 $z_{B,i}=e^{-s_i}(x_{B,i}-b_i)$가 유일한 해입니다. 따라서 전단사이며, $\mathbf s,\mathbf b$를 뒤집을 일이 없으므로 그 신경망은 가역일 필요가 없습니다. 일반 결합층도 같은 논리로 $\mathbf z_B=\mathbf h^{-1}(\mathbf x_B,\mathbf g(\mathbf z_A))$입니다.
 
 **(2) 보조정리: 하삼각 행렬의 행렬식은 대각 원소의 곱.** $n\times n$ 하삼각 $\mathbf L$ ($j>i$이면 $L_{ij}=0$)을 첫 행으로 여인수 전개하면 첫 행에서 0이 아닌 원소는 $L_{11}$뿐이라 $\det\mathbf L=L_{11}\det\mathbf L'$이고, $\mathbf L'$은 $(n-1)\times(n-1)$ 하삼각입니다. 귀납법으로 $\det\mathbf L=\prod_iL_{ii}$. 블록 꼴로는
 $$\begin{bmatrix}\mathbf I&\mathbf 0\\\mathbf C&\mathbf B\end{bmatrix}=\begin{bmatrix}\mathbf I&\mathbf 0\\\mathbf C&\mathbf I\end{bmatrix}\begin{bmatrix}\mathbf I&\mathbf 0\\\mathbf 0&\mathbf B\end{bmatrix}$$
 이고 첫 인수는 대각이 모두 1인 하삼각이라 행렬식이 1이므로, 전체 행렬식은 $\det\mathbf B$입니다.
 
-**(3) 블록 계산.** $\partial\mathbf z_A/\partial\mathbf x_A=\mathbf I_d$, $\partial\mathbf z_A/\partial\mathbf x_B=\mathbf 0$. $z_{B,i}=e^{-s_i(\mathbf x_A)}(x_{B,i}-b_i(\mathbf x_A))$는 $\mathbf x_B$ 중 $x_{B,i}$에만 의존하므로 $\partial\mathbf z_B/\partial\mathbf x_B=\diag(e^{-s_1},\dots,e^{-s_{D-d}})$. 왼쪽 아래 $\partial\mathbf z_B/\partial\mathbf x_A$는 무엇이든 상관없습니다. 보조정리로
-$$\det\mathbf J=1^d\cdot\prod_{i=1}^{D-d}e^{-s_i}=\exp\Big(-\sum_is_i\Big),\qquad \ln\lvert\det\mathbf J\rvert=-\sum_is_i(\mathbf x_A).$$
+**(3) 블록 계산.** $\partial\mathbf z_A/\partial\mathbf x_A=\mathbf I_d$, $\partial\mathbf z_A/\partial\mathbf x_B=\mathbf 0$. $z_{B,i}=e^{-s_i(\mathbf z_A)}(x_{B,i}-b_i(\mathbf z_A))$는 ($\mathbf z_A=\mathbf x_A$이므로) $\mathbf x_B$ 중 $x_{B,i}$에만 의존하므로 $\partial\mathbf z_B/\partial\mathbf x_B=\diag(e^{-s_1},\dots,e^{-s_{D-d}})$. 왼쪽 아래 $\partial\mathbf z_B/\partial\mathbf x_A$는 무엇이든 상관없습니다. 보조정리로
+$$\det\mathbf J=1^d\cdot\prod_{i=1}^{D-d}e^{-s_i}=\exp\Big(-\sum_is_i\Big),\qquad \ln\lvert\det\mathbf J\rvert=-\sum_is_i(\mathbf z_A).$$
 일반 결합층에서는 오른쪽 아래 블록이 $\mathbf B=\partial\mathbf h^{-1}/\partial\mathbf x_B$이므로 $\det\mathbf J=\det\mathbf B$이고, $\mathbf h$가 성분별이면 $\mathbf B$가 대각이라 다시 대각 원소의 곱입니다.`,
     note: R`행렬식이 $\mathbf s$의 합으로만 정해지므로 계산량은 $O(D)$이고, 신경망 $\mathbf s,\mathbf b$의 야코비안(왼쪽 아래 블록)은 한 번도 계산하지 않습니다.` },
 
