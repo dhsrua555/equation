@@ -17,7 +17,7 @@ window.EM = window.EM || { chapters: [], exams: [] };
     ],
     secTitles: { '7.1': '오차 곡면', '7.2': '배치·SGD·미니배치', '7.2b': '초기화', '7.3': '학습률과 수렴', '7.3b': '모멘텀', '7.3c': '학습률 스케줄', '7.3d': 'AdaGrad·RMSProp·Adam' },
     sections: [
-      { k: '7.1', label: '7.1', p: '210', src: '슬라이드 2–4', title: '오차 곡면', body: R`
+      { k: '7.1', label: '7.1', p: '210', title: '오차 곡면', body: R`
 경사하강법은 오차함수를 줄이기 위해 **음의 기울기 방향**으로 파라미터를 반복 갱신합니다. 기울기는 **역전파**로 효율적으로 계산합니다(10단원). 오차함수는 흔히 최대가능도에서 오지만, 궁극적 목표는 훈련오차가 아니라 보지 못한 자료에 대한 **일반화**입니다.
 
 가중치 공간에서 $\mathbf w$에서 $\mathbf w+\delta\mathbf w$로 작게 움직이면
@@ -36,7 +36,7 @@ $$\delta E\simeq\delta\mathbf w^T\nabla E(\mathbf w),\qquad \nabla E(\mathbf w)=
 $$E(\mathbf w)\simeq E(\mathbf w^\star)+\tfrac12(\mathbf w-\mathbf w^\star)^T\mathbf H(\mathbf w-\mathbf w^\star)\quad(\text{최소점 근처})$$
 :::
 ` },
-      { k: '7.2', label: '7.2–7.2.4', p: '213', src: '슬라이드 5–10', title: '배치, 확률적, 미니배치 경사하강법', body: R`
+      { k: '7.2', label: '7.2–7.2.4', p: '213', title: '배치, 확률적, 미니배치 경사하강법', body: R`
 :::key 배치·확률적 경사하강법
 $$\text{배치:}\quad\mathbf w^{(\tau)}=\mathbf w^{(\tau-1)}-\eta\nabla E(\mathbf w^{(\tau-1)})$$
 $$E(\mathbf w)=\sum_{n=1}^NE_n(\mathbf w),\qquad \text{SGD:}\quad\mathbf w^{(\tau)}=\mathbf w^{(\tau-1)}-\eta\nabla E_n(\mathbf w^{(\tau-1)})$$
@@ -79,7 +79,7 @@ $\nabla E_n=(wx_n-t_n)x_n$. 첫 점: $(0-2)\cdot1=-2$ → $w=0.2$. 둘째 점: $
 :::fig sgdpaths
 :::
 ` },
-      { k: '7.2b', label: '7.2.5', p: '216', src: '슬라이드 11–12', title: '파라미터 초기화', body: R`
+      { k: '7.2b', label: '7.2.5', p: '216', title: '파라미터 초기화', body: R`
 초기화는 학습 속도와 최종 성능 모두에 영향을 줍니다.
 - **대칭 깨기**: 모든 가중치를 같은 값으로 두면 같은 입력을 받는 뉴런들이 똑같은 함수를 배워 중복됩니다. 그래서 가중치를 **무작위**(균등 또는 가우시안)로 초기화합니다.
 - **분포**: 가중치는 보통 균등분포 $w\sim U[-\epsilon,\epsilon]$ 또는 가우시안 $w\sim\N(0,\epsilon^2)$에서 뽑으며, $\epsilon$의 크기를 정하는 규칙이 아래의 초기화 방법들입니다.
@@ -108,7 +108,7 @@ Xavier: $\sigma^2=\frac2{512+256}=\frac1{384}$, $\sigma\approx0.0510$. He: $\sig
 $U[-\epsilon,\epsilon]$의 분산은 $\epsilon^2/3$이므로 $\epsilon=\sqrt{3}\sigma$: Xavier $\epsilon\approx0.0884$, He $\epsilon\approx0.1083$.
 :::
 ` },
-      { k: '7.3', label: '7.3', p: '218', src: '슬라이드 14', title: '학습률과 수렴', body: R`
+      { k: '7.3', label: '7.3', p: '218', title: '학습률과 수렴', body: R`
 학습률 $\eta$는 보폭을 정합니다. **너무 크면 진동하거나 발산**하고, **너무 작으면 수렴이 매우 느립니다.** 효율적인 학습을 위해 적절한 학습률 선택이 결정적입니다.
 
 오차 곡면의 곡률이 방향마다 다르면(가늘고 긴 골짜기), 기울기가 최소점을 곧바로 가리키지 않아 경사하강법이 **좁은 골짜기를 가로질러 진동**합니다. 그 결과 최적점을 향한 진행이 매우 느려, 보폭이 고정된 경사하강법은 비효율적입니다.
@@ -125,7 +125,7 @@ $$\eta<\frac2{\lambda_{\max}}\quad(\text{발산하지 않을 조건})$$
 수렴 속도는 가장 완만한 방향 $\lambda_{\min}$이 정하고, $\lambda_{\max}/\lambda_{\min}$이 크면 좁은 골짜기를 가로질러 진동하며 느려진다.
 :::
 ` },
-      { k: '7.3b', label: '7.3.1', p: '220', src: '슬라이드 15–16', title: '모멘텀', body: R`
+      { k: '7.3b', label: '7.3.1', p: '220', title: '모멘텀', body: R`
 가중치 공간의 움직임에 **관성**을 더해 진동을 부드럽게 합니다.
 
 :::key 모멘텀
@@ -159,7 +159,7 @@ $$\Delta\mathbf w^{(\tau-1)}=-\eta\nabla E\big(\mathbf w^{(\tau-1)}+\mu\Delta\ma
 
 배치 경사하강법에서 수렴 속도를 높이는 데 효과적입니다.
 ` },
-      { k: '7.3c', label: '7.3.2', p: '222', src: '슬라이드 17', title: '학습률 스케줄', body: R`
+      { k: '7.3c', label: '7.3.2', p: '222', title: '학습률 스케줄', body: R`
 $\eta$가 매우 작으면 느리고, 너무 크면 불안정합니다. 실제로는 **처음에 큰 $\eta$**를 쓰고 **시간에 따라 줄이면** 가장 좋은 결과를 얻습니다. 그러면 학습률이 단계 번호 $\tau$의 함수가 됩니다: $\mathbf w^{(\tau)}=\mathbf w^{(\tau-1)}-\eta^{(\tau-1)}\nabla E_n(\mathbf w^{(\tau-1)})$.
 
 :::key 학습률 스케줄
@@ -181,7 +181,7 @@ $\eta^{(0)}=0.1$일 때 $\tau=20$에서 (a) 선형 $K=100$, $\eta^{(K)}=0.001$ (
 (a) $(1-0.2)\cdot0.1+0.2\cdot0.001=0.0802$. (b) $0.1\cdot(1+2)^{-0.5}=0.1/\sqrt3\approx0.0577$. (c) $0.1\cdot0.5^{2}=0.025$.
 :::
 ` },
-      { k: '7.3d', label: '7.3.3', p: '223', src: '슬라이드 18–21', title: 'AdaGrad, RMSProp, Adam', body: R`
+      { k: '7.3d', label: '7.3.3', p: '223', title: 'AdaGrad, RMSProp, Adam', body: R`
 최적 학습률은 오차 곡면의 **국소 곡률**에 달렸고, 곡률은 파라미터 방향마다 다릅니다. **적응형 옵티마이저**는 파라미터마다 다른 학습률을 쓰고 학습 중에 자동으로 조절합니다. ($\delta$는 0으로 나누는 것을 막는 작은 상수, 예: $10^{-8}$)
 
 :::key AdaGrad, RMSProp, Adam
