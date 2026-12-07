@@ -16,7 +16,7 @@
     return s;
   }
   // quadratic Bézier with an arrowhead at the end
-  const carc = (x1, y1, cx, cy, x2, y2, c = 'vl') => FK.P(`M${x1},${y1} Q${cx},${cy} ${x2},${y2}`, c) + FK.A(x2 - 0.08 * (x2 - cx), y2 - 0.08 * (y2 - cy), x2, y2, c, 8);
+  const carc = (x1, y1, cx, cy, x2, y2, c = 'vl') => FK.P(`M${x1},${y1} Q${cx},${cy} ${x2},${y2}`, c) + FK.A(x2 - 0.08 * (x2 - cx), y2 - 0.08 * (y2 - cy), x2, y2, c.split(' ')[0], 8);
   // ellipse path in data coordinates (centre, semi-axes a, b, rotation th)
   const ell = (X, Y, cx, cy, a, b, th, cls) => {
     let d = '';
@@ -44,7 +44,7 @@
       s += T(185, 214, 'W⁽¹⁾  (M×D)', { c: 'lb' }) + T(375, 214, 'W⁽²⁾  (D×M)', { c: 'rl' });
       s += T(280, 240, '목표 출력 = 원래 입력 x_{n}  →  오차 ½Σ‖y(x_{n}, w) − x_{n}‖²', { s: 11 });
       return FK.fig(560, 252, '선형 오토인코더', s,
-        R`입력 $D$개를 은닉 유닛 $M<D$개의 병목으로 압축했다가 출력 $D$개로 되살립니다. 활성화가 모두 선형이면 출력은 $\mathbf y=\mathbf W^{(2)}\mathbf W^{(1)}\mathbf x$(편향 제외)이고, 곱 $\mathbf W^{(2)}\mathbf W^{(1)}$의 계수는 $M$ 이하입니다. 목표 출력이 입력 자신이므로 레이블이 필요 없습니다(슬라이드 3).`);
+        R`입력 $D$개를 은닉 유닛 $M<D$개의 병목으로 압축했다가 출력 $D$개로 되살립니다. 활성화가 모두 선형이면 출력은 $\mathbf y=\mathbf W^{(2)}\mathbf W^{(1)}\mathbf x$(편향 제외)이고, 곱 $\mathbf W^{(2)}\mathbf W^{(1)}$의 계수는 $M$ 이하입니다. 목표 출력이 입력 자신이므로 레이블이 필요 없습니다(슬라이드 3. 슬라이드의 그림은 $x_d$, $z_m$, $y_d$처럼 소문자로 적었지만 본문과 슬라이드 5처럼 $D$, $M$이 맞습니다).`);
     },
     // 19.1.1 PCA view: the optimal linear reconstruction is the orthogonal projection onto the principal axis
     m19PCA() {
@@ -246,7 +246,7 @@
     m19Gap() {
       const base = 210, top = 40, W = 70;
       const bar = (x, kl, lab) => FK.R(x, top + kl, W, base - top - kl, 'bm2') + FK.R(x, top, W, kl, 'bm')
-        + T(x + W / 2, top + kl / 2 + 4, 'KL', { c: 'rl' }) + T(x + W / 2, (top + kl + base) / 2 + 4, 'L(w, φ)', { c: 'lb' }) + T(x + W / 2, base + 18, lab, { s: 11 });
+        + T(x + W / 2, top + kl / 2 + 4, 'D_{KL}', { c: 'rl' }) + T(x + W / 2, (top + kl + base) / 2 + 4, 'L(w, φ)', { c: 'lb' }) + T(x + W / 2, base + 18, lab, { s: 11 });
       let s = FK.L(110, top, 460, top, 'dm ds') + T(466, top + 4, 'ln p(x|w)', { a: 'start', c: 'em' });
       s += FK.L(110, base, 460, base, 'ax');
       s += bar(170, 70, 'φ 개선 전 (φ_0)') + bar(330, 22, 'φ 개선 후 (φ_1)');
@@ -254,7 +254,32 @@
       s += T(286, top + 92, 'ELBO ↑ = KL ↓', { c: 'lb', s: 11 });
       s += T(104, top + 4, '천장', { a: 'end', s: 11 }) + T(104, base + 4, '기준', { a: 'end', s: 11 });
       return FK.fig(560, 240, 'ELBO와 KL 틈', s,
-        R`로그 가능도 $\ln p(\mathbf x\mid\mathbf w)$(점선)는 ELBO $\mathcal L(\mathbf w,\phi)$와 틈 $\KL(q\Vert p(\mathbf z\mid\mathbf x,\mathbf w))\ge0$의 합입니다. 디코더 $\mathbf w$를 고정하고 인코더 $\phi$를 개선하면 천장은 그대로이고 ELBO가 오른 만큼 KL 틈이 줄어듭니다. 높이는 같은 기준에서 잰 값입니다.`);
+        R`로그 가능도 $\ln p(\mathbf x\mid\mathbf w)$(점선)는 ELBO $\mathcal L(\mathbf w,\boldsymbol\phi)$와 틈 $D_{\mathrm{KL}}(q\Vert p(\mathbf z\mid\mathbf x,\mathbf w))\ge0$의 합입니다. 디코더 $\mathbf w$를 고정하고 인코더 $\boldsymbol\phi$를 개선하면 천장은 그대로이고 ELBO가 오른 만큼 KL 틈이 줄어듭니다. 높이는 같은 기준에서 잰 값입니다.`);
+    },
+    // 19.2 the VAE as a loop between x space and z space (Kingma & Welling 2019, slide 17)
+    m19Loop() {
+      const d = 'vl ds';
+      let s = bx(200, 8, 160, 28, '사전분포 p(z)', 'bm', 12) + carc(280, 36, 280, 46, 280, 56, d);
+      s += FK.C(280, 98, 42, 'bm') + ell((x) => x, (y) => y, 262, 80, 10, 6, 0.3, 'bm2') + FK.C(300, 118, 2.6, 'vlh');
+      s += T(330, 102, 'z 공간', { a: 'start', s: 11 });
+      s += bx(30, 150, 180, 28, '인코더 q(z|x, φ)', 'bm', 12) + bx(350, 150, 180, 28, '디코더 p(x|z, w)', 'bm', 12);
+      // x space: a curved band on which the data lie
+      const cx = (t) => 196 + 168 * t, cy = (t) => 222 - 14 * Math.sin(2 * Math.PI * 1.25 * t);
+      let up = '', dn = '';
+      for (let k = 0; k <= 48; k++) {
+        const t = k / 48, h = 1e-3, dx = cx(t + h) - cx(t - h), dy = cy(t + h) - cy(t - h), L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+        up += `${k ? 'L' : 'M'}${f1(cx(t) + 7 * nx)},${f1(cy(t) + 7 * ny)}`;
+        dn = `L${f1(cx(t) - 7 * nx)},${f1(cy(t) - 7 * ny)}` + dn;
+      }
+      s += FK.P(up + dn + 'Z', 'bm') + T(372, 238, 'x 공간', { a: 'start', s: 11 });
+      const ax = cx(0.1), ay = cy(0.1), ex = cx(0.86), ey = cy(0.86);
+      s += FK.C(ax, ay, 2.6, 'vlh') + ell((x) => x, (y) => y, ex, ey, 9, 6, 0.6, 'bm2');
+      s += bx(200, 266, 160, 26, '자료 집합 D', 'bm', 12) + carc(280, 266, 280, 256, 280, 236, d);
+      // encoder: data point → small distribution in z space; decoder: point in z space → small distribution in x space
+      s += carc(ax - 4, ay - 6, 120, 205, 118, 180, d) + carc(118, 148, 132, 70, 250, 78, d);
+      s += carc(304, 122, 430, 112, 440, 148, d) + carc(440, 180, 448, 226, ex + 11, ey + 2, d);
+      return FK.fig(560, 300, '변분 오토인코더의 두 공간', s,
+        R`슬라이드 17 오른쪽 그림(Kingma와 Welling, 2019)을 이 단원의 표기로 다시 그림. 자료 집합은 $\mathbf x$ 공간의 복잡한 모양(띠) 위에 놓여 있습니다. 인코더 $q(\mathbf z\mid\mathbf x,\boldsymbol\phi)$는 자료점 하나를 $\mathbf z$ 공간의 작은 분포(작은 타원)로 보내고, 디코더 $p(\mathbf x\mid\mathbf z,\mathbf w)$는 $\mathbf z$ 공간의 점 하나를 $\mathbf x$ 공간의 작은 분포로 보냅니다. $\mathbf z$ 공간(원)에는 단순한 사전분포 $p(\mathbf z)$가 깔려 있습니다. 슬라이드의 원래 그림은 $p_{\boldsymbol\theta}(\mathbf z)$, $q_{\boldsymbol\phi}(\mathbf z\mid\mathbf x)$, $p_{\boldsymbol\theta}(\mathbf x\mid\mathbf z)$로 적습니다.`);
     },
     // 19.2.1 Bishop Fig. 19.8: alternating improvement of the ELBO
     m19ELBO() {
@@ -280,7 +305,7 @@
           + T(X(2.5), Y(lp(2.5)) + 20, 'ln p(x|w)', { a: 'end', c: 'rl' }),
       });
       return FK.G2(560, 260, 'ELBO의 교대 최적화', [pa, pb],
-        R`교재 그림 19.8을 다시 그림(슬라이드 19). (a) 디코더 모수 $\mathbf w_0$를 고정하고 인코더 모수를 $\phi_0\to\phi_1$로 바꾸면 하한이 위로 올라갑니다. (b) $\phi_1$을 고정하고 $\mathbf w$를 바꾸면 하한 곡선을 따라 $\mathbf w_0\to\mathbf w_1$로 올라갑니다. 아래쪽 ELBO 곡선은 위쪽 로그 가능도 곡선보다 늘 아래에 있습니다. 인코더가 참 사후분포를 정확히 맞추지 못하기 때문입니다.`);
+        R`교재 그림 19.8을 다시 그림(슬라이드 19). (a) 디코더 모수 $\mathbf w_0$를 고정하고 인코더 모수를 $\boldsymbol\phi_0\to\boldsymbol\phi_1$로 바꾸면 하한이 위로 올라갑니다. (b) $\boldsymbol\phi_1$을 고정하고 $\mathbf w$를 바꾸면 하한 곡선을 따라 $\mathbf w_0\to\mathbf w_1$로 올라갑니다. 아래쪽 ELBO 곡선은 위쪽 로그 가능도 곡선보다 늘 아래에 있습니다. 인코더가 참 사후분포를 정확히 맞추지 못하기 때문입니다.`);
     },
     // 19.2.2 VAE with the reparameterization trick and the backward (gradient) path (slides 15, 20)
     m19VAE() {
@@ -288,20 +313,20 @@
       s += T(20, 104, 'x', { c: 'it' }) + ar(28, 100, 46, 100) + bx(48, 78, 66, 44, '인코더 φ', 'bm2', 11);
       s += FK.P('M114,100 L134,100 L134,58 L156,58', 'gd') + FK.A(150, 58, 158, 58, 'gd', 7)
         + FK.P('M134,100 L134,142 L156,142', 'gd') + FK.A(150, 142, 158, 142, 'gd', 7);
-      s += T(172, 62, 'μ', { c: 'it' }) + T(174, 146, 'σ', { c: 'it' });
+      s += T(172, 62, 'μ', { c: 'it' }) + T(176, 146, 'σ²', { c: 'it' });
       s += FK.P('M184,58 L246,58 L246,84', 'gd') + FK.A(246, 78, 246, 86, 'gd', 7)
         + FK.P('M186,142 L222,142 L236,112', 'gd') + FK.A(233, 118, 237, 110, 'gd', 7);
-      s += MF.nd(250, 100, 'z', 14) + MF.nd(250, 172, 'ε', 13) + ar(250, 159, 250, 116, 'gd');
-      s += T(272, 182, 'ε ~ N(0, I): 모수 없음', { a: 'start', s: 11 });
+      s += MF.nd(250, 100, 'z', 14) + MF.nd(250, 172, 'ϵ', 13) + ar(250, 159, 250, 116, 'gd');
+      s += T(272, 182, 'ϵ ~ N(0, I): 모수 없음', { a: 'start', s: 11 });
       s += ar(264, 100, 302, 100, 'gd') + bx(304, 78, 66, 44, '디코더 w', 'bm2', 11) + ar(370, 100, 392, 100, 'gd');
       s += T(398, 104, 'p(x | z, w)', { a: 'start', c: 'it' });
       // backward path (gradients)
       [[370, 68, 306, 68], [296, 86, 268, 86], [236, 46, 190, 46], [114, 68, 50, 68]].forEach(([x1, y1, x2, y2]) => { s += ar(x1, y1, x2, y2, 'rx'); });
       s += FK.P('M246,120 L232,152 L194,152', 'rx') + FK.A(198, 152, 190, 152, 'rx', 7);
       s += T(338, 58, '기울기', { c: 'rl', s: 11 });
-      s += T(470, 46, 'z = μ + σ ⊙ ε', { c: 'em' }) + T(470, 66, '∂z/∂μ = 1', { s: 11 }) + T(470, 82, '∂z/∂σ = ε', { s: 11 });
+      s += T(470, 46, 'z = σ ⊙ ϵ + μ', { c: 'em' }) + T(470, 66, '∂z/∂μ = 1', { s: 11 }) + T(470, 82, '∂z/∂σ = ϵ', { s: 11 });
       return FK.fig(560, 196, 'VAE와 재매개변수화 기법', s,
-        R`인코더(모수 $\phi$)가 입력 $\mathbf x$에서 평균 $\boldsymbol\mu$와 표준편차 $\boldsymbol\sigma$(실제로는 $\ln\boldsymbol\sigma^2$)를 내고, 따로 뽑은 잡음 $\boldsymbol\epsilon$으로 $\mathbf z=\boldsymbol\mu+\boldsymbol\sigma\odot\boldsymbol\epsilon$을 만들어 디코더(모수 $\mathbf w$)에 넣습니다. 무작위성이 $\boldsymbol\epsilon$에만 있으므로 ‘기울기’ 화살표의 역전파가 디코더에서 $\mathbf z$를 거쳐 $\boldsymbol\mu$, $\boldsymbol\sigma$, 인코더까지 이어집니다(슬라이드 15, 20).`);
+        R`인코더(모수 $\boldsymbol\phi$)가 입력 $\mathbf x$에서 평균 $\boldsymbol\mu$와 분산 $\boldsymbol\sigma^2$(슬라이드 그림에서는 첨자를 붙인 $\boldsymbol\mu_i$, $\boldsymbol\sigma_i^2$; 실제 출력은 흔히 $\ln\boldsymbol\sigma^2$)을 내고, 따로 뽑은 잡음 $\boldsymbol\epsilon$으로 $\mathbf z=\boldsymbol\sigma\odot\boldsymbol\epsilon+\boldsymbol\mu$(슬라이드의 $z=\sigma\epsilon+\mu$)를 만들어 디코더(모수 $\mathbf w$)에 넣습니다. 무작위성이 $\boldsymbol\epsilon$에만 있으므로 ‘기울기’ 화살표의 역전파가 디코더에서 $\mathbf z$를 거쳐 $\boldsymbol\mu$, $\boldsymbol\sigma$, 인코더까지 이어집니다(슬라이드 15, 20).`);
     },
   });
 })();

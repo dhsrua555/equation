@@ -7,7 +7,7 @@ EM.proofs = EM.proofs || [];
     n: 19, part: 'G', title: '오토인코더와 변분 오토인코더', en: 'Autoencoders & Variational Autoencoders', ref: 'Bishop §19.1–19.2', plot: 'm19plot',
     fig: R`2차원 잠재 공간: 표준 정규 사전분포의 등고선(원) 위에 겹쳐 놓인 인코더 사후분포 $q(\mathbf z\mid\mathbf x)$의 타원들과, 그 중심을 잇는 보간 경로`,
     tagline: R`입력을 좁은 통로로 압축했다가 되살리는 망은 자료의 구조를 배웁니다. 코드를 점이 아니라 분포로 바꾸면, 그 망은 새 자료를 만들어 내는 생성 모델이 됩니다.`,
-    summary: R`오토인코더는 입력 자신을 목표 출력으로 삼아 재구성 오차 $E(\mathbf w)=\frac12\sum_n\lVert\mathbf y(\mathbf x_n,\mathbf w)-\mathbf x_n\rVert^2$를 줄이는 망입니다. 19.1절의 **결정론적 오토인코더**에서는 선형 오토인코더가 PCA와 같은 주부분공간을 배울 뿐이라는 사실에서 출발해, 비선형 층으로 휘어진 곡면을 배우는 깊은 오토인코더, 은닉 활성화에 $L_1$ 벌점을 주는 희소 오토인코더, 잡음을 걷어 내며 점수 $\nabla\ln p$를 배우는 디노이징 오토인코더(확산 모델의 전신), 패치의 75%를 가리고 맞히는 마스크 오토인코더를 봅니다. 19.2절에서는 코드가 한 점이라 잠재 공간에 빈 곳이 생기는 한계를 넘어, 인코더가 가우시안 분포를 내는 **변분 오토인코더**(VAE)를 만듭니다. 계산할 수 없는 가능도 $\int p(\mathbf x\mid\mathbf z,\mathbf w)p(\mathbf z)\,d\mathbf z$ 대신 증거 하한 $\mathcal L=\E_q[\ln p(\mathbf x\mid\mathbf z,\mathbf w)]-\KL(q\Vert p(\mathbf z))$를 최대화하고, 인코더 하나로 모든 표본의 사후분포를 근사하며(분할 상환 추론), $\mathbf z=\boldsymbol\mu+\boldsymbol\sigma\odot\boldsymbol\epsilon$으로 표본 추출을 미분 가능하게 바꿉니다(재매개변수화). 끝으로 가우시안 KL의 닫힌 형태로 손실을 계산하고, 사전분포에서 뽑은 $\mathbf z$를 디코딩해 새 자료를 만듭니다.`,
+    summary: R`오토인코더는 입력 자신을 목표 출력으로 삼아 재구성 오차 $E(\mathbf w)=\frac12\sum_n\lVert\mathbf y(\mathbf x_n,\mathbf w)-\mathbf x_n\rVert^2$를 줄이는 망입니다. 19.1절의 **결정론적 오토인코더**에서는 선형 오토인코더가 PCA와 같은 주부분공간을 배울 뿐이라는 사실에서 출발해, 비선형 층으로 휘어진 곡면을 배우는 깊은 오토인코더, 은닉 활성화에 $L_1$ 벌점을 주는 희소 오토인코더, 잡음을 걷어 내며 점수 $\nabla\ln p$를 배우는 디노이징 오토인코더(확산 모델의 전신), 패치의 75%를 가리고 맞히는 마스크 오토인코더를 봅니다. 19.2절에서는 코드가 한 점이라 잠재 공간에 빈 곳이 생기는 한계를 넘어, 인코더가 가우시안 분포를 내는 **변분 오토인코더**(VAE)를 만듭니다. 계산할 수 없는 가능도 $\int p(\mathbf x\mid\mathbf z,\mathbf w)p(\mathbf z)\,d\mathbf z$ 대신 증거 하한 $\mathcal L=\E_q[\ln p(\mathbf x\mid\mathbf z,\mathbf w)]-D_{\mathrm{KL}}(q\Vert p(\mathbf z))$를 최대화하고, 인코더 하나로 모든 표본의 사후분포를 근사하며(분할 상환 추론), $\mathbf z=\boldsymbol\sigma\odot\boldsymbol\epsilon+\boldsymbol\mu$로 표본 추출을 미분 가능하게 바꿉니다(재매개변수화). 끝으로 가우시안 KL의 닫힌 형태로 손실을 계산하고, 사전분포에서 뽑은 $\mathbf z$를 디코딩해 새 자료를 만듭니다.`,
     goals: [
       R`오토인코더의 구조(인코더·병목·디코더)와 재구성 오차를 쓰고, 선형 오토인코더가 PCA와 같은 주부분공간을 배우며 최소 오차가 $\frac N2\sum_{i>M}\lambda_i$임을 계산할 수 있다`,
       R`깊은 오토인코더를 두 사상 $\mathbf F_1,\mathbf F_2$로 보고, 디코더 출력이 이루는 곡면 $\mathcal S$로 비선형 차원 축소를 설명할 수 있다`,
@@ -15,7 +15,7 @@ EM.proofs = EM.proofs || [];
       R`디노이징 오토인코더의 오차와 두 잡음 모형을 쓰고, 최적 디노이저가 $\widetilde{\mathbf x}+\sigma^2\nabla\ln p_\sigma(\widetilde{\mathbf x})$임을 유도해 점수 매칭·확산 모델과 연결할 수 있다`,
       R`마스크 오토인코더의 인코더·디코더 역할, 높은 가리기 비율의 이유, 가린 패치에서만 계산하는 손실과 계산 절감을 설명할 수 있다`,
       R`결정론적 오토인코더가 생성 모델이 못 되는 이유와 $p(\mathbf x\mid\mathbf w)=\int p(\mathbf x\mid\mathbf z,\mathbf w)p(\mathbf z)\,d\mathbf z$가 계산 불가능한 이유를 말할 수 있다`,
-      R`ELBO 분해 $\ln p=\mathcal L+\KL(q\Vert p(\mathbf z\mid\mathbf x))$와 재구성−KL 형태를 유도하고, 작은 이산 예에서 수치로 확인할 수 있다`,
+      R`ELBO 분해 $\ln p=\mathcal L+D_{\mathrm{KL}}(q\Vert p(\mathbf z\mid\mathbf x))$와 재구성−KL 형태를 유도하고, 작은 이산 예에서 수치로 확인할 수 있다`,
       R`분할 상환 추론과 교재 그림 19.8의 교대 최적화를 설명하고, EM 알고리즘과의 차이를 말할 수 있다`,
       R`재매개변수화 기울기가 불편 추정량임을 보이고, 가우시안 KL $\frac12\sum_j(\mu_j^2+\sigma_j^2-\ln\sigma_j^2-1)$로 VAE 손실을 계산할 수 있다`,
     ],
@@ -284,13 +284,17 @@ $p(x\mid z)$는 $\lvert z-2\rvert>0.3$ (디코더 표준편차의 3배)이면 �
 $\ln p(\mathbf x)$는 직접 계산할 수 없지만, 그 **아래에 바닥**을 하나 깔 수는 있습니다. 바닥(ELBO)은 계산할 수 있고, 바닥을 밀어 올리면 천장(로그 가능도)이 함께 올라가거나 바닥과 천장 사이의 틈이 좁아집니다. 둘 다 우리가 원하는 일입니다.
 :::
 
-**유도.** 아무 분포 $q_\phi(\mathbf z\mid\mathbf x)$나 하나 고릅니다(추론 모델, 변분 모수 $\phi$). 슬라이드는 Kingma와 Welling(2019)의 표기를 따라 디코더 모수를 $\theta$로 씁니다(교재의 $\mathbf w$). $\ln p_\theta(\mathbf x)$는 $\mathbf z$와 무관하므로 $q_\phi$에 대한 기댓값을 취해도 그대로입니다.
-$$\begin{aligned}\ln p_\theta(\mathbf x)&=\E_{q_\phi(\mathbf z\mid\mathbf x)}\big[\ln p_\theta(\mathbf x)\big]\\&=\E_{q_\phi(\mathbf z\mid\mathbf x)}\Big[\ln\frac{p_\theta(\mathbf x,\mathbf z)}{p_\theta(\mathbf z\mid\mathbf x)}\Big]\\&=\E_{q_\phi(\mathbf z\mid\mathbf x)}\Big[\ln\frac{p_\theta(\mathbf x,\mathbf z)\,q_\phi(\mathbf z\mid\mathbf x)}{q_\phi(\mathbf z\mid\mathbf x)\,p_\theta(\mathbf z\mid\mathbf x)}\Big]\\&=\underbrace{\E_{q_\phi(\mathbf z\mid\mathbf x)}\Big[\ln\frac{p_\theta(\mathbf x,\mathbf z)}{q_\phi(\mathbf z\mid\mathbf x)}\Big]}_{=\mathcal L_{\theta,\phi}(\mathbf x)\ \text{(ELBO)}}+\underbrace{\E_{q_\phi(\mathbf z\mid\mathbf x)}\Big[\ln\frac{q_\phi(\mathbf z\mid\mathbf x)}{p_\theta(\mathbf z\mid\mathbf x)}\Big]}_{=\KL(q_\phi(\mathbf z\mid\mathbf x)\Vert p_\theta(\mathbf z\mid\mathbf x))}\end{aligned}$$
-둘째 줄은 곱의 규칙 $p_\theta(\mathbf x,\mathbf z)=p_\theta(\mathbf z\mid\mathbf x)\,p_\theta(\mathbf x)$, 셋째 줄은 분자와 분모에 같은 $q_\phi$를 곱한 것, 넷째 줄은 로그를 둘로 나눈 것입니다.
+**유도.** 인코더가 정하는 아무 분포 $q(\mathbf z\mid\mathbf x,\boldsymbol\phi)$나 하나 고릅니다(추론 모델, 변분 모수 $\boldsymbol\phi$). $\ln p(\mathbf x\mid\mathbf w)$는 $\mathbf z$와 무관하므로 $q$에 대한 기댓값을 취해도 그대로입니다. 아래 네 줄이 슬라이드 17의 식 (2.5)–(2.8)입니다.
+$$\begin{aligned}\ln p(\mathbf x\mid\mathbf w)&=\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}\big[\ln p(\mathbf x\mid\mathbf w)\big]\\&=\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}\Big[\ln\frac{p(\mathbf x,\mathbf z\mid\mathbf w)}{p(\mathbf z\mid\mathbf x,\mathbf w)}\Big]\\&=\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}\Big[\ln\frac{p(\mathbf x,\mathbf z\mid\mathbf w)\,q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)\,p(\mathbf z\mid\mathbf x,\mathbf w)}\Big]\\&=\underbrace{\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}\Big[\ln\frac{p(\mathbf x,\mathbf z\mid\mathbf w)}{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}\Big]}_{=\mathcal L(\mathbf w,\boldsymbol\phi)\ \text{(ELBO)}}+\underbrace{\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}\Big[\ln\frac{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}{p(\mathbf z\mid\mathbf x,\mathbf w)}\Big]}_{=D_{\mathrm{KL}}(q(\mathbf z\mid\mathbf x,\boldsymbol\phi)\Vert p(\mathbf z\mid\mathbf x,\mathbf w))}\end{aligned}$$
+둘째 줄은 곱의 규칙 $p(\mathbf x,\mathbf z\mid\mathbf w)=p(\mathbf z\mid\mathbf x,\mathbf w)\,p(\mathbf x\mid\mathbf w)$, 셋째 줄은 분자와 분모에 같은 $q$를 곱한 것, 넷째 줄은 로그를 둘로 나눈 것입니다.
+
+:::note 슬라이드 17의 표기
+슬라이드 17은 Kingma와 Welling(2019)의 유도를 그대로 옮겨 디코더 모수를 $\boldsymbol\theta$로, 로그를 $\log$로 씁니다: $p_{\boldsymbol\theta}(\mathbf x)$, $p_{\boldsymbol\theta}(\mathbf z\mid\mathbf x)$, $q_{\boldsymbol\phi}(\mathbf z\mid\mathbf x)$, ELBO $\mathcal L_{\boldsymbol\theta,\boldsymbol\phi}(\mathbf x)$. 이 단원은 나머지 슬라이드(15–16, 19–20)와 교재의 표기를 따라 $p_{\boldsymbol\theta}(\mathbf x)\to p(\mathbf x\mid\mathbf w)$, $q_{\boldsymbol\phi}(\mathbf z\mid\mathbf x)\to q(\mathbf z\mid\mathbf x,\boldsymbol\phi)$, $\mathcal L_{\boldsymbol\theta,\boldsymbol\phi}(\mathbf x)\to\mathcal L(\mathbf w,\boldsymbol\phi)$, $\log\to\ln$으로 씁니다. 식의 내용은 같습니다.
+:::
 
 :::key ELBO 분해
-$$\mathcal L(\mathbf w,\phi)=\ln p(\mathbf x\mid\mathbf w)-\KL\big(q(\mathbf z\mid\mathbf x,\phi)\,\Vert\,p(\mathbf z\mid\mathbf x,\mathbf w)\big)\le\ln p(\mathbf x\mid\mathbf w)$$
-$\mathcal L(\mathbf w,\phi)=\E_{q(\mathbf z\mid\mathbf x,\phi)}\big[\ln\{p(\mathbf x,\mathbf z\mid\mathbf w)/q(\mathbf z\mid\mathbf x,\phi)\}\big]$: 증거 하한(ELBO). KL 발산이 0 이상이므로 하한이고, 등호는 $q$가 참 사후분포와 같을 때만 성립한다.
+$$\mathcal L(\mathbf w,\boldsymbol\phi)=\ln p(\mathbf x\mid\mathbf w)-D_{\mathrm{KL}}\big(q(\mathbf z\mid\mathbf x,\boldsymbol\phi)\,\Vert\,p(\mathbf z\mid\mathbf x,\mathbf w)\big)\le\ln p(\mathbf x\mid\mathbf w)$$
+$\mathcal L(\mathbf w,\boldsymbol\phi)=\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}\big[\ln\{p(\mathbf x,\mathbf z\mid\mathbf w)/q(\mathbf z\mid\mathbf x,\boldsymbol\phi)\}\big]$: 증거 하한(ELBO). KL 발산이 0 이상이므로 하한이고, 등호는 $q$가 참 사후분포와 같을 때만 성립한다.
 :::
 
 KL 발산이 음이 아니므로 ELBO는 로그 가능도의 하한입니다[[ch05:2.5b|KL 발산의 비음성과 옌센 부등식.]]. 같은 부등식은 옌센 부등식으로 바로 얻을 수도 있습니다. $\ln$이 오목하므로
@@ -300,14 +304,19 @@ $$\ln p(\mathbf x)=\ln\int q(\mathbf z\mid\mathbf x)\frac{p(\mathbf x,\mathbf z)
 :::fig m19Gap
 :::
 
-**ELBO를 최대화하면 두 가지가 함께 좋아진다.** $\mathcal L=\ln p_\theta(\mathbf x)-\KL(q_\phi\Vert p_\theta(\mathbf z\mid\mathbf x))$를 $\theta$와 $\phi$에 대해 키우면
-1. 주변 가능도 $p_\theta(\mathbf x)$를 근사적으로 최대화한다. 생성 모델이 좋아진다.
-2. 근사 $q_\phi(\mathbf z\mid\mathbf x)$와 참 사후분포 $p_\theta(\mathbf z\mid\mathbf x)$의 KL 발산을 줄인다. 인코더가 좋아진다.
+**ELBO를 최대화하면 두 가지가 함께 좋아진다.** $\mathcal L(\mathbf w,\boldsymbol\phi)=\ln p(\mathbf x\mid\mathbf w)-D_{\mathrm{KL}}(q(\mathbf z\mid\mathbf x,\boldsymbol\phi)\Vert p(\mathbf z\mid\mathbf x,\mathbf w))$를 $\mathbf w$와 $\boldsymbol\phi$에 대해 함께 키우면
+1. 주변 가능도 $p(\mathbf x\mid\mathbf w)$를 근사적으로 최대화한다. 생성 모델이 좋아진다.
+2. 근사 $q(\mathbf z\mid\mathbf x,\boldsymbol\phi)$와 참 사후분포 $p(\mathbf z\mid\mathbf x,\mathbf w)$의 KL 발산을 줄인다. 인코더가 좋아진다.
+
+슬라이드 17 오른쪽의 그림이 이 구조를 한눈에 보여 줍니다. 자료 집합은 $\mathbf x$ 공간의 복잡한 모양 위에 놓여 있고, 인코더 $q(\mathbf z\mid\mathbf x,\boldsymbol\phi)$는 자료점 하나를 $\mathbf z$ 공간의 작은 분포로, 디코더 $p(\mathbf x\mid\mathbf z,\mathbf w)$는 $\mathbf z$ 공간의 점 하나를 $\mathbf x$ 공간의 작은 분포로 보냅니다. $\mathbf z$ 공간 전체에는 단순한 사전분포 $p(\mathbf z)$가 깔려 있습니다.
+
+:::fig m19Loop
+:::
 
 **재구성 항과 KL 항.** 실제로 계산할 때는 $p(\mathbf x,\mathbf z\mid\mathbf w)=p(\mathbf x\mid\mathbf z,\mathbf w)\,p(\mathbf z)$로 나눠 씁니다.
 
 :::key ELBO = 재구성 − KL
-$$\mathcal L(\mathbf w,\phi)=\underbrace{\E_{q(\mathbf z\mid\mathbf x,\phi)}\big[\ln p(\mathbf x\mid\mathbf z,\mathbf w)\big]}_{\text{재구성 항}}-\underbrace{\KL\big(q(\mathbf z\mid\mathbf x,\phi)\,\Vert\,p(\mathbf z)\big)}_{\text{사전분포 쪽으로 당기는 항}}$$
+$$\mathcal L(\mathbf w,\boldsymbol\phi)=\underbrace{\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}\big[\ln p(\mathbf x\mid\mathbf z,\mathbf w)\big]}_{\text{재구성 항}}-\underbrace{D_{\mathrm{KL}}\big(q(\mathbf z\mid\mathbf x,\boldsymbol\phi)\,\Vert\,p(\mathbf z)\big)}_{\text{사전분포 쪽으로 당기는 항}}$$
 첫 항: 인코딩한 $\mathbf z$에서 $\mathbf x$를 얼마나 잘 되살리나(오토인코더의 재구성 오차에 해당). 둘째 항: 인코더의 분포가 사전분포 $\N(\mathbf 0,\mathbf I)$에서 얼마나 벗어나나.
 :::
 
@@ -320,18 +329,18 @@ $$\mathcal L(\mathbf w,\phi)=\underbrace{\E_{q(\mathbf z\mid\mathbf x,\phi)}\big
 :::
 
 :::ex 예제 7 — 이산 잠재 변수로 분해식 확인하기
-$z\in\{1,2\}$, $p(z)=(0.5,\ 0.5)$, 관측한 $x$에 대해 $p(x\mid z)=(0.8,\ 0.2)$이다. $q(z)=(0.5,\ 0.5)$일 때 $\mathcal L$, $\ln p(x)$, $\KL(q\Vert p(z\mid x))$를 계산해 분해식을 확인하고, 재구성−KL 형태로도 구하세요.
+$z\in\{1,2\}$, $p(z)=(0.5,\ 0.5)$, 관측한 $x$에 대해 $p(x\mid z)=(0.8,\ 0.2)$이다. $q(z)=(0.5,\ 0.5)$일 때 $\mathcal L$, $\ln p(x)$, $D_{\mathrm{KL}}(q\Vert p(z\mid x))$를 계산해 분해식을 확인하고, 재구성−KL 형태로도 구하세요.
 ---
 결합 $p(x,z)=(0.4,\ 0.1)$, 증거 $p(x)=0.5$, 사후 $p(z\mid x)=(0.8,\ 0.2)$.
 $\mathcal L=0.5\ln\frac{0.4}{0.5}+0.5\ln\frac{0.1}{0.5}=0.5(-0.2231)+0.5(-1.6094)=-0.9163$.
-$\KL(q\Vert p(z\mid x))=0.5\ln\frac{0.5}{0.8}+0.5\ln\frac{0.5}{0.2}=0.5(-0.4700)+0.5(0.9163)=0.2231$.
+$D_{\mathrm{KL}}(q\Vert p(z\mid x))=0.5\ln\frac{0.5}{0.8}+0.5\ln\frac{0.5}{0.2}=0.5(-0.4700)+0.5(0.9163)=0.2231$.
 합 $-0.9163+0.2231=-0.6931=\ln0.5=\ln p(x)$. 맞습니다.
-재구성−KL: $\E_q[\ln p(x\mid z)]=0.5\ln0.8+0.5\ln0.2=-0.9163$, $q$가 사전분포와 같아 $\KL(q\Vert p(z))=0$이므로 $\mathcal L=-0.9163$. 같은 값입니다.
+재구성−KL: $\E_q[\ln p(x\mid z)]=0.5\ln0.8+0.5\ln0.2=-0.9163$, $q$가 사전분포와 같아 $D_{\mathrm{KL}}(q\Vert p(z))=0$이므로 $\mathcal L=-0.9163$. 같은 값입니다.
 $q$를 사후분포 $(0.8,\ 0.2)$로 바꾸면 틈이 0이 되어 $\mathcal L=\ln p(x)=-0.6931$입니다.
 :::
 
 :::warn KL의 방향과 하한의 뜻
-ELBO에 들어가는 것은 $\KL(q\Vert p)$, 곧 근사 분포 $q$에 대한 기댓값입니다($q$에서는 표본을 뽑을 수 있어 계산이 됨). 또 ELBO는 하한이므로, 두 모델의 ELBO를 비교하는 것은 로그 가능도가 아니라 하한을 비교하는 것입니다. 틈(KL)은 모델마다 다를 수 있습니다.
+ELBO에 들어가는 것은 $D_{\mathrm{KL}}(q\Vert p)$, 곧 근사 분포 $q$에 대한 기댓값입니다($q$에서는 표본을 뽑을 수 있어 계산이 됨). 또 ELBO는 하한이므로, 두 모델의 ELBO를 비교하는 것은 로그 가능도가 아니라 하한을 비교하는 것입니다. 틈(KL)은 모델마다 다를 수 있습니다.
 :::
 
 **의료 영상에서.** 정상 영상만으로 학습한 VAE는 병변이 있는 영상을 잘 재구성하지 못합니다. 그래서 재구성 오차가 크거나 ELBO가 낮은 영상을 이상(anomaly)으로 표시하는 비지도 이상 탐지에 쓰입니다.
@@ -344,8 +353,8 @@ ELBO에 들어가는 것은 $\KL(q\Vert p)$, 곧 근사 분포 $q$에 대한 기
 **분할 상환 추론.** ELBO를 최대화하려면 자료점 $\mathbf x_n$마다 근사 사후분포가 필요합니다. 고전적 변분 추론은 점마다 따로 변분 모수(예: $\boldsymbol\mu_n,\boldsymbol\sigma_n^2$)를 두고 최적화합니다. 그러면 모수가 자료 수에 비례해 늘고, 새 자료가 오면 다시 최적화해야 합니다. VAE는 대신 **인코더 신경망** 하나가 $\mathbf x$를 받아 분포의 모수를 내놓게 합니다.
 
 :::key 가우시안 인코더 (분할 상환 추론)
-$$q(\mathbf z\mid\mathbf x,\phi)=\prod_{j=1}^M\N\big(z_j\mid\mu_j(\mathbf x,\phi),\ \sigma_j^2(\mathbf x,\phi)\big)$$
-인코더 신경망(모수 $\phi$)이 입력 $\mathbf x$에서 평균 $\mu_j$와 분산 $\sigma_j^2$ (양수가 되도록 흔히 $\ln\sigma_j^2$)를 출력한다. 모든 자료점이 같은 $\phi$를 공유한다.
+$$q(\mathbf z\mid\mathbf x,\boldsymbol\phi)=\prod_{j=1}^M\N\big(z_j\mid\mu_j(\mathbf x,\boldsymbol\phi),\ \sigma_j^2(\mathbf x,\boldsymbol\phi)\big)$$
+인코더 신경망(모수 $\boldsymbol\phi$)이 입력 $\mathbf x$에서 평균 $\mu_j$와 분산 $\sigma_j^2$ (양수가 되도록 흔히 $\ln\sigma_j^2$)를 출력한다. 모든 자료점이 같은 $\boldsymbol\phi$를 공유한다.
 :::
 
 모든 표본이 같은 인코더를 쓰므로 학습 표본마다 따로 추론할 필요가 없고, 새 영상의 근사 사후분포도 순전파 한 번으로 얻습니다. 대가로, 인코더가 모든 $\mathbf x$에 대해 그 분포족 안의 최선의 $q$를 정확히 내놓지는 못해 하한이 조금 더 느슨해집니다.
@@ -356,37 +365,37 @@ MNIST 학습 영상 $N=60{,}000$장, 잠재 차원 $M=2$. 점마다 평균과 �
 점마다 $\boldsymbol\mu_n,\boldsymbol\sigma_n^2\in\mathbb R^M$이므로 $2MN=2\times2\times60{,}000=240{,}000$개이고, 자료가 늘면 함께 늡니다. 인코더의 크기는 자료 수와 무관하며, 학습에 없던 새 영상에도 바로 답합니다.
 :::
 
-**ELBO 최적화의 그림(교재 그림 19.8).** 디코더 모수 $\mathbf w$와 인코더 모수 $\phi$를 번갈아 개선한다고 생각하면 이해하기 쉽습니다.
-- (a) $\mathbf w=\mathbf w_0$를 고정하고 $\phi$를 최적화: $\ln p(\mathbf x\mid\mathbf w_0)$는 $\phi$와 무관하므로 그대로이고, $\mathcal L(\mathbf w_0,\phi_0)\to\mathcal L(\mathbf w_0,\phi_1)$로 하한이 올라간 만큼 KL 틈이 줄어듭니다.
-- (b) $\phi=\phi_1$을 고정하고 $\mathbf w$를 최적화: 하한 곡선 $\mathcal L(\mathbf w,\phi_1)$을 따라 $\mathbf w_0\to\mathbf w_1$로 올라갑니다.
+**ELBO 최적화의 그림(교재 그림 19.8).** 디코더 모수 $\mathbf w$와 인코더 모수 $\boldsymbol\phi$를 번갈아 개선한다고 생각하면 이해하기 쉽습니다.
+- (a) $\mathbf w=\mathbf w_0$를 고정하고 $\boldsymbol\phi$를 최적화: $\ln p(\mathbf x\mid\mathbf w_0)$는 $\boldsymbol\phi$와 무관하므로 그대로이고, $\mathcal L(\mathbf w_0,\boldsymbol\phi_0)\to\mathcal L(\mathbf w_0,\boldsymbol\phi_1)$로 하한이 올라간 만큼 KL 틈이 줄어듭니다.
+- (b) $\boldsymbol\phi=\boldsymbol\phi_1$을 고정하고 $\mathbf w$를 최적화: 하한 곡선 $\mathcal L(\mathbf w,\boldsymbol\phi_1)$을 따라 $\mathbf w_0\to\mathbf w_1$로 올라갑니다.
 
 :::fig m19ELBO
 :::
 
-ELBO 곡선은 로그 가능도 곡선보다 늘 조금 아래에 있습니다. 인코더 망이 참 사후분포를 정확히 맞추지 못하기 때문입니다. 실제 VAE는 두 단계를 번갈아 하지 않고 미니배치마다 $\mathbf w$와 $\phi$를 **함께** 경사 상승으로 갱신합니다.
+ELBO 곡선은 로그 가능도 곡선보다 늘 조금 아래에 있습니다. 인코더 망이 참 사후분포를 정확히 맞추지 못하기 때문입니다. 실제 VAE는 두 단계를 번갈아 하지 않고 미니배치마다 $\mathbf w$와 $\boldsymbol\phi$를 **함께** 경사 상승으로 갱신합니다.
 
 **EM 알고리즘과의 관계.** EM 알고리즘의 E 단계는 $q$를 참 사후분포 $p(\mathbf z\mid\mathbf x,\mathbf w_{\text{old}})$로 정확히 두어 틈을 0으로 만들고, M 단계는 그 하한을 $\mathbf w$에 대해 최대화합니다. E 단계에서 하한이 로그 가능도에 닿으므로 M 단계는 로그 가능도가 줄지 않음을 보장합니다. VAE는 사후분포를 계산할 수 없어 (a) 단계가 틈을 0으로 만들지 못하고, 그래서 이 보장도 없습니다.
 
 :::ex 예제 9 — 하한이 올라도 가능도는?
-어떤 $\mathbf x$에 대해 $\ln p(\mathbf x\mid\mathbf w_0)=-100$, $\mathcal L(\mathbf w_0,\phi_0)=-112$이다. $\phi$ 단계 뒤 $\mathcal L(\mathbf w_0,\phi_1)=-103$, 이어서 $\mathbf w$ 단계 뒤 $\mathcal L(\mathbf w_1,\phi_1)=-101$이 되었다. 각 단계의 KL 틈과 $\ln p(\mathbf x\mid\mathbf w_1)$에 대해 말할 수 있는 것은?
+어떤 $\mathbf x$에 대해 $\ln p(\mathbf x\mid\mathbf w_0)=-100$, $\mathcal L(\mathbf w_0,\boldsymbol\phi_0)=-112$이다. $\boldsymbol\phi$ 단계 뒤 $\mathcal L(\mathbf w_0,\boldsymbol\phi_1)=-103$, 이어서 $\mathbf w$ 단계 뒤 $\mathcal L(\mathbf w_1,\boldsymbol\phi_1)=-101$이 되었다. 각 단계의 KL 틈과 $\ln p(\mathbf x\mid\mathbf w_1)$에 대해 말할 수 있는 것은?
 ---
-처음 틈은 $-100-(-112)=12$. $\phi$ 단계 뒤에도 $\ln p$는 $-100$ 그대로이므로 틈은 $3$.
-$\mathbf w$ 단계 뒤에는 $\ln p(\mathbf x\mid\mathbf w_1)\ge\mathcal L(\mathbf w_1,\phi_1)=-101$만 압니다. $-100$보다 커졌다는 보장은 없습니다. 하한이 가능도에 닿아 있지 않았기 때문입니다(틈 3). EM이었다면 E 단계가 틈을 0으로 만들어 $\ln p(\mathbf x\mid\mathbf w_1)\ge\mathcal L(\mathbf w_1)\ge\mathcal L(\mathbf w_0)=\ln p(\mathbf x\mid\mathbf w_0)$가 보장됩니다.
+처음 틈은 $-100-(-112)=12$. $\boldsymbol\phi$ 단계 뒤에도 $\ln p$는 $-100$ 그대로이므로 틈은 $3$.
+$\mathbf w$ 단계 뒤에는 $\ln p(\mathbf x\mid\mathbf w_1)\ge\mathcal L(\mathbf w_1,\boldsymbol\phi_1)=-101$만 압니다. $-100$보다 커졌다는 보장은 없습니다. 하한이 가능도에 닿아 있지 않았기 때문입니다(틈 3). EM이었다면 E 단계가 틈을 0으로 만들어 $\ln p(\mathbf x\mid\mathbf w_1)\ge\mathcal L(\mathbf w_1)\ge\mathcal L(\mathbf w_0)=\ln p(\mathbf x\mid\mathbf w_0)$가 보장됩니다.
 :::
 ` },
       { k: '19.2d', label: '19.2.2', src: '슬라이드 15·20', title: '재매개변수화 기법', body: R`
 :::idea 쉽게 말하면
-기계 안에서 주사위를 굴리면 그 기계를 미분할 수 없습니다. 주사위를 기계 **밖**으로 꺼내 "주사위 눈 $\epsilon$을 받아 $\mu+\sigma\epsilon$을 계산하는 기계"로 바꾸면, 기계 자체는 평범한 미분 가능한 함수가 됩니다.
+기계 안에서 주사위를 굴리면 그 기계를 미분할 수 없습니다. 주사위를 기계 **밖**으로 꺼내 "주사위 눈 $\epsilon$을 받아 $\sigma\epsilon+\mu$를 계산하는 기계"로 바꾸면, 기계 자체는 평범한 미분 가능한 함수가 됩니다.
 :::
 
-**문제.** 디코더에 잠재 표현 $\mathbf z$를 넣으려면 새로 정의한 분포 $\mathbf z\sim\N(\boldsymbol\mu,\boldsymbol\Sigma)$에서 표본을 뽑아야 합니다. 그런데 표본 추출은 확률적이고 미분 불가능한 연산이라 **역전파를 막습니다**. 기울기가 무작위 노드를 거꾸로 지나갈 수 없습니다. 정확히 말하면, 재구성 항 $\E_{q_\phi}[f(\mathbf z)]$ ($f(\mathbf z)=\ln p(\mathbf x\mid\mathbf z,\mathbf w)$)에서 기댓값을 취하는 **분포 자체가** $\phi$에 의존하므로, 뽑은 표본에서 $f$를 미분하는 것만으로는 $\phi$에 대한 기울기가 나오지 않습니다.
+**문제.** 디코더에 잠재 표현 $\mathbf z$를 넣으려면 새로 정의한 분포 $\mathbf z\sim\N(\boldsymbol\mu,\boldsymbol\Sigma)$에서 표본을 뽑아야 합니다. 그런데 표본 추출은 확률적이고 미분 불가능한 연산이라 **역전파를 막습니다**. 기울기가 무작위 노드를 거꾸로 지나갈 수 없습니다. 정확히 말하면, 재구성 항 $\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}[f(\mathbf z)]$ ($f(\mathbf z)=\ln p(\mathbf x\mid\mathbf z,\mathbf w)$)에서 기댓값을 취하는 **분포 자체가** $\boldsymbol\phi$에 의존하므로, 뽑은 표본에서 $f$를 미분하는 것만으로는 $\boldsymbol\phi$에 대한 기울기가 나오지 않습니다.
 
 **해결.** 무작위성을 따로 떼어 냅니다. 표준 정규분포에서 잡음 벡터 $\boldsymbol\epsilon$을 뽑고, 인코더 출력으로 이를 이동·확대합니다.
 
 :::key 재매개변수화 기법
-$$\mathbf z=\boldsymbol\mu(\mathbf x,\phi)+\boldsymbol\sigma(\mathbf x,\phi)\odot\boldsymbol\epsilon,\qquad\boldsymbol\epsilon\sim\N(\mathbf 0,\mathbf I)$$
-$$\nabla_\phi\E_{q(\mathbf z\mid\mathbf x,\phi)}[f(\mathbf z)]=\E_{\boldsymbol\epsilon}\big[\nabla_\phi f(\boldsymbol\mu+\boldsymbol\sigma\odot\boldsymbol\epsilon)\big]\approx\frac1L\sum_{l=1}^L\nabla_\phi f\big(\boldsymbol\mu+\boldsymbol\sigma\odot\boldsymbol\epsilon^{(l)}\big)$$
-$\odot$: 성분별 곱(슬라이드의 $z=\sigma\epsilon+\mu$). 기댓값을 취하는 분포 $\N(\mathbf 0,\mathbf I)$가 $\phi$와 무관하므로 미분과 기댓값의 순서를 바꿀 수 있고, 표본 평균은 **불편** 추정량이다.
+$$\mathbf z=\boldsymbol\sigma(\mathbf x,\boldsymbol\phi)\odot\boldsymbol\epsilon+\boldsymbol\mu(\mathbf x,\boldsymbol\phi),\qquad\boldsymbol\epsilon\sim\N(\mathbf 0,\mathbf I)$$
+$$\nabla_{\boldsymbol\phi}\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}[f(\mathbf z)]=\E_{\boldsymbol\epsilon}\big[\nabla_{\boldsymbol\phi} f(\boldsymbol\sigma\odot\boldsymbol\epsilon+\boldsymbol\mu)\big]\approx\frac1L\sum_{l=1}^L\nabla_{\boldsymbol\phi} f\big(\boldsymbol\sigma\odot\boldsymbol\epsilon^{(l)}+\boldsymbol\mu\big)$$
+$\odot$: 성분별 곱(슬라이드의 $z=\sigma\epsilon+\mu$). 기댓값을 취하는 분포 $\N(\mathbf 0,\mathbf I)$가 $\boldsymbol\phi$와 무관하므로 미분과 기댓값의 순서를 바꿀 수 있고, 표본 평균은 **불편** 추정량이다.
 :::
 
 이제 $\boldsymbol\mu$와 $\boldsymbol\sigma$는 결정론적 경로에 있으므로 보통의 경사하강법(역전파)이 그대로 작동합니다. 연쇄 법칙에 새로 필요한 것은
@@ -400,12 +409,12 @@ $$\frac{\partial z_j}{\partial\mu_j}=1,\qquad\frac{\partial z_j}{\partial\sigma_
 $q=\N(\mu,\sigma^2)$, $f(z)=z^2$, $\mu=1$, $\sigma=0.5$이다. (1) $\E_q[f]$의 정확한 기울기와 (2) 잡음 표본 $\epsilon=0.4$ 하나로 구한 재매개변수화 기울기를 구하세요.
 ---
 (1) $\E[z^2]=\mu^2+\sigma^2$이므로 $\partial/\partial\mu=2\mu=2$, $\partial/\partial\sigma=2\sigma=1$.
-(2) $z=1+0.5\times0.4=1.2$. $f=(\mu+\sigma\epsilon)^2$을 미분하면 $\partial f/\partial\mu=2z=2.4$, $\partial f/\partial\sigma=2z\epsilon=0.96$.
-한 표본은 정답과 다르지만, 기댓값을 취하면 $\E[2(\mu+\sigma\epsilon)]=2\mu$, $\E[2(\mu+\sigma\epsilon)\epsilon]=2\mu\E[\epsilon]+2\sigma\E[\epsilon^2]=2\sigma$로 정확히 맞습니다(불편). 표본을 늘리면 평균이 정답으로 갑니다.
+(2) $z=1+0.5\times0.4=1.2$. $f=(\sigma\epsilon+\mu)^2$을 미분하면 $\partial f/\partial\mu=2z=2.4$, $\partial f/\partial\sigma=2z\epsilon=0.96$.
+한 표본은 정답과 다르지만, 기댓값을 취하면 $\E[2(\sigma\epsilon+\mu)]=2\mu$, $\E[2(\sigma\epsilon+\mu)\epsilon]=2\mu\E[\epsilon]+2\sigma\E[\epsilon^2]=2\sigma$로 정확히 맞습니다(불편). 표본을 늘리면 평균이 정답으로 갑니다.
 :::
 
 :::note 다른 방법: 점수 함수 추정량
-$\nabla_\phi\E_q[f]=\E_q\big[f(\mathbf z)\,\nabla_\phi\ln q(\mathbf z\mid\mathbf x,\phi)\big]$도 불편 추정량이지만(REINFORCE), $f$의 값 자체를 곱하므로 분산이 매우 커서 VAE에는 재매개변수화가 훨씬 효율적입니다. 재매개변수화는 $f$의 **기울기**를 쓰므로 $f$가 $\mathbf z$에 대해 미분 가능해야 합니다.
+$\nabla_{\boldsymbol\phi}\E_q[f]=\E_q\big[f(\mathbf z)\,\nabla_{\boldsymbol\phi}\ln q(\mathbf z\mid\mathbf x,\boldsymbol\phi)\big]$도 불편 추정량이지만(REINFORCE), $f$의 값 자체를 곱하므로 분산이 매우 커서 VAE에는 재매개변수화가 훨씬 효율적입니다. 재매개변수화는 $f$의 **기울기**를 쓰므로 $f$가 $\mathbf z$에 대해 미분 가능해야 합니다.
 :::
 
 :::warn 분산은 로그로 출력한다
@@ -420,21 +429,21 @@ $\nabla_\phi\E_q[f]=\E_q\big[f(\mathbf z)\,\nabla_\phi\ln q(\mathbf z\mid\mathbf
 **KL 항은 닫힌 형태.** 인코더 분포와 사전분포가 모두 가우시안이므로 KL 발산을 정확히 계산할 수 있습니다.
 
 :::key 가우시안 KL
-$$\KL\Big(\prod_{j=1}^M\N(z_j\mid\mu_j,\sigma_j^2)\ \Big\Vert\ \N(\mathbf z\mid\mathbf 0,\mathbf I)\Big)=\frac12\sum_{j=1}^M\big(\mu_j^2+\sigma_j^2-\ln\sigma_j^2-1\big)$$
+$$D_{\mathrm{KL}}\Big(\prod_{j=1}^M\N(z_j\mid\mu_j,\sigma_j^2)\ \Big\Vert\ \N(\mathbf z\mid\mathbf 0,\mathbf I)\Big)=\frac12\sum_{j=1}^M\big(\mu_j^2+\sigma_j^2-\ln\sigma_j^2-1\big)$$
 각 항은 $\mu_j=0$, $\sigma_j^2=1$일 때만 0이고 그 밖에서는 양수. $\mu_j^2$는 코드를 원점 쪽으로, $\sigma_j^2-\ln\sigma_j^2-1$은 분산을 1 쪽으로 당긴다($\sigma_j^2\to0$이면 $-\ln\sigma_j^2\to\infty$라 분포가 한 점으로 줄어드는 것을 막는다).
 :::
 
 **VAE의 손실.** 자료점 $\mathbf x_n$마다 음의 ELBO를 최소화합니다. 재구성 항은 재매개변수화한 표본 $L$개(흔히 $L=1$)로 어림합니다.
-$$-\mathcal L_n\approx-\frac1L\sum_{l=1}^L\ln p\big(\mathbf x_n\mid\mathbf z_n^{(l)},\mathbf w\big)+\frac12\sum_{j=1}^M\big(\mu_{nj}^2+\sigma_{nj}^2-\ln\sigma_{nj}^2-1\big),\qquad\mathbf z_n^{(l)}=\boldsymbol\mu_n+\boldsymbol\sigma_n\odot\boldsymbol\epsilon^{(l)}$$
+$$-\mathcal L_n\approx-\frac1L\sum_{l=1}^L\ln p\big(\mathbf x_n\mid\mathbf z_n^{(l)},\mathbf w\big)+\frac12\sum_{j=1}^M\big(\mu_{nj}^2+\sigma_{nj}^2-\ln\sigma_{nj}^2-1\big),\qquad\mathbf z_n^{(l)}=\boldsymbol\sigma_n\odot\boldsymbol\epsilon^{(l)}+\boldsymbol\mu_n$$
 디코더가 가우시안 $p(\mathbf x\mid\mathbf z,\mathbf w)=\N\big(\mathbf x\mid\mathbf y(\mathbf z,\mathbf w),\ s^2\mathbf I\big)$이면
 $$-\ln p(\mathbf x\mid\mathbf z,\mathbf w)=\frac1{2s^2}\big\lVert\mathbf x-\mathbf y(\mathbf z,\mathbf w)\big\rVert^2+\frac D2\ln(2\pi s^2)$$
 이라 재구성 항은 오토인코더의 제곱 재구성 오차와 같은 꼴입니다(이진 영상이면 베르누이 디코더로 교차 엔트로피). 결국 VAE의 손실은 **재구성 오차 + 잠재 코드에 대한 KL 규제**입니다.
 
 **학습 절차.** 미니배치의 $\mathbf x_n$마다
 1. 인코더로 $\boldsymbol\mu_n$과 $\ln\boldsymbol\sigma_n^2$를 계산한다.
-2. $\boldsymbol\epsilon\sim\N(\mathbf 0,\mathbf I)$을 뽑아 $\mathbf z_n=\boldsymbol\mu_n+\boldsymbol\sigma_n\odot\boldsymbol\epsilon$을 만든다.
+2. $\boldsymbol\epsilon\sim\N(\mathbf 0,\mathbf I)$을 뽑아 $\mathbf z_n=\boldsymbol\sigma_n\odot\boldsymbol\epsilon+\boldsymbol\mu_n$을 만든다.
 3. 디코더로 $\mathbf y(\mathbf z_n,\mathbf w)$를 계산하고 위의 $-\mathcal L_n$을 구한다.
-4. 역전파로 $\mathbf w$와 $\phi$의 기울기를 함께 구해 갱신한다.
+4. 역전파로 $\mathbf w$와 $\boldsymbol\phi$의 기울기를 함께 구해 갱신한다.
 
 **생성.** 학습 뒤에는 인코더를 쓰지 않습니다. $\mathbf z\sim\N(\mathbf 0,\mathbf I)$을 뽑아 디코더 출력 $\mathbf y(\mathbf z,\mathbf w)$를 새 표본으로 씁니다. KL 항 덕분에 학습 자료의 코드들이 사전분포 근처를 빈틈없이 채우므로, 사전분포에서 뽑은 $\mathbf z$가 빈 곳에 떨어질 일이 적습니다.
 
@@ -443,7 +452,7 @@ $$-\ln p(\mathbf x\mid\mathbf z,\mathbf w)=\frac1{2s^2}\big\lVert\mathbf x-\math
 ---
 1번 차원: $0.25+0.25-\ln0.25-1=-0.5+1.3863=0.8863$.
 2번 차원: $1+1-\ln1-1=1$ (분산은 이미 1이고 평균만 벗어남).
-$\KL=\frac12(0.8863+1)=0.9431$ nats.
+$D_{\mathrm{KL}}=\frac12(0.8863+1)=0.9431$ nats.
 :::
 
 :::warn 재구성과 KL의 균형
@@ -489,31 +498,31 @@ $$\nabla\ln p_\sigma(\widetilde{\mathbf x})=\frac{\nabla p_\sigma}{p_\sigma}=\fr
         choices: [R`디코더가 미분 불가능해서`, R`잠재 공간이 조각나 학습 코드가 없는 빈 곳이 많아, 무작위로 뽑은 $\mathbf z$를 디코딩하면 의미 없는 출력이 나오기 쉬워서`, R`인코더가 확률분포를 출력해서`, R`재구성 오차가 항상 0이어서`], ans: 1,
         sol: R`인코더는 입력마다 한 점만 찍으므로 코드 사이의 빈 곳은 학습 중 한 번도 디코딩되지 않습니다. 그곳에서 뽑은 $\mathbf z$의 출력은 보장이 없습니다. VAE는 코드를 분포로 바꾸고 KL 항으로 사전분포 근처를 채워 이를 해결합니다.` },
       { sec: '19.2b', type: 'num', lv: 2, q: R`$z\in\{1,2\}$, $p(z)=(0.5,\ 0.5)$, 관측한 $x$에 대해 $p(x\mid z)=(0.9,\ 0.3)$, 근사 분포 $q(z)=(0.6,\ 0.4)$일 때 틈 $\ln p(x)-\mathcal L$ (nats)은? (소수 넷째 자리)`, ans: '0.6*ln(0.8)+0.4*ln(1.6)', ansTex: R`0.6\ln0.8+0.4\ln1.6\approx0.0541`,
-        sol: R`$p(x,z)=(0.45,\ 0.15)$, $p(x)=0.6$, 사후 $p(z\mid x)=(0.75,\ 0.25)$. 틈은 $\KL(q\Vert p(z\mid x))=0.6\ln\frac{0.6}{0.75}+0.4\ln\frac{0.4}{0.25}=0.6\ln0.8+0.4\ln1.6=-0.1339+0.1880=0.0541$.
+        sol: R`$p(x,z)=(0.45,\ 0.15)$, $p(x)=0.6$, 사후 $p(z\mid x)=(0.75,\ 0.25)$. 틈은 $D_{\mathrm{KL}}(q\Vert p(z\mid x))=0.6\ln\frac{0.6}{0.75}+0.4\ln\frac{0.4}{0.25}=0.6\ln0.8+0.4\ln1.6=-0.1339+0.1880=0.0541$.
 확인: $\mathcal L=0.6\ln\frac{0.45}{0.6}+0.4\ln\frac{0.15}{0.4}=-0.5649$, $\ln0.6=-0.5108$, 차 $0.0541$.` },
-      { sec: '19.2b', type: 'open', lv: 3, proof: true, q: R`(1) 곱의 규칙만으로 $\ln p(\mathbf x)=\mathcal L+\KL\big(q(\mathbf z\mid\mathbf x)\Vert p(\mathbf z\mid\mathbf x)\big)$, $\mathcal L=\E_q[\ln\{p(\mathbf x,\mathbf z)/q(\mathbf z\mid\mathbf x)\}]$를 유도하고 (2) 옌센 부등식으로 $\mathcal L\le\ln p(\mathbf x)$를 따로 보이고 (3) $\mathcal L=\E_q[\ln p(\mathbf x\mid\mathbf z)]-\KL(q\Vert p(\mathbf z))$로 고쳐 쓴 뒤, 두 항 중 하나만 최대화하면 잠재 공간이 어떻게 되는지 설명하세요.`,
-        sol: R`(1) $\ln p(\mathbf x)=\E_q[\ln p(\mathbf x)]=\E_q\big[\ln\frac{p(\mathbf x,\mathbf z)}{p(\mathbf z\mid\mathbf x)}\big]=\E_q\big[\ln\frac{p(\mathbf x,\mathbf z)}{q(\mathbf z\mid\mathbf x)}\big]+\E_q\big[\ln\frac{q(\mathbf z\mid\mathbf x)}{p(\mathbf z\mid\mathbf x)}\big]=\mathcal L+\KL$.
+      { sec: '19.2b', type: 'open', lv: 3, proof: true, q: R`(1) 곱의 규칙만으로 $\ln p(\mathbf x)=\mathcal L+D_{\mathrm{KL}}\big(q(\mathbf z\mid\mathbf x)\Vert p(\mathbf z\mid\mathbf x)\big)$, $\mathcal L=\E_q[\ln\{p(\mathbf x,\mathbf z)/q(\mathbf z\mid\mathbf x)\}]$를 유도하고 (2) 옌센 부등식으로 $\mathcal L\le\ln p(\mathbf x)$를 따로 보이고 (3) $\mathcal L=\E_q[\ln p(\mathbf x\mid\mathbf z)]-D_{\mathrm{KL}}(q\Vert p(\mathbf z))$로 고쳐 쓴 뒤, 두 항 중 하나만 최대화하면 잠재 공간이 어떻게 되는지 설명하세요.`,
+        sol: R`(1) $\ln p(\mathbf x)=\E_q[\ln p(\mathbf x)]=\E_q\big[\ln\frac{p(\mathbf x,\mathbf z)}{p(\mathbf z\mid\mathbf x)}\big]=\E_q\big[\ln\frac{p(\mathbf x,\mathbf z)}{q(\mathbf z\mid\mathbf x)}\big]+\E_q\big[\ln\frac{q(\mathbf z\mid\mathbf x)}{p(\mathbf z\mid\mathbf x)}\big]=\mathcal L+D_{\mathrm{KL}}$.
 (2) $\ln$이 오목하므로 $\ln p(\mathbf x)=\ln\E_q\big[\frac{p(\mathbf x,\mathbf z)}{q(\mathbf z\mid\mathbf x)}\big]\ge\E_q\big[\ln\frac{p(\mathbf x,\mathbf z)}{q(\mathbf z\mid\mathbf x)}\big]=\mathcal L$. 등호는 비 $p(\mathbf x,\mathbf z)/q$가 $\mathbf z$에 대해 상수, 곧 $q=p(\mathbf z\mid\mathbf x)$일 때.
 (3) $\ln p(\mathbf x,\mathbf z)=\ln p(\mathbf x\mid\mathbf z)+\ln p(\mathbf z)$를 넣으면 $\mathcal L=\E_q[\ln p(\mathbf x\mid\mathbf z)]-\E_q\big[\ln\frac{q}{p(\mathbf z)}\big]$. 재구성 항만 키우면 $q$가 한 점으로 좁아져(분산 → 0) 결정론적 오토인코더처럼 덩어리 사이에 빈 곳이 생기고, KL 항만 줄이면 모든 $\mathbf x$에서 $q=p(\mathbf z)$가 되어 코드가 입력 정보를 잃고 한 구름에 뒤섞입니다. 둘을 함께 쓰면 덩어리가 사전분포 근처를 빈틈없이 채웁니다.`,
         rubric: R`- 곱의 규칙과 $q/q$ 곱하기로 분해식을 유도 (4점)\n- 옌센 부등식으로 하한을 보이고 등호 조건을 말함 (3점)\n- 재구성−KL 형태로 바꾸고 한 항만 쓸 때의 잠재 공간(빈 곳 / 뒤섞임)을 설명 (3점)` },
       { sec: '19.2c', type: 'num', lv: 2, q: R`학습 영상 $N=50{,}000$장, 잠재 차원 $M=16$일 때, 점마다 평균 벡터와 분산 벡터를 따로 두는 고전적 변분 추론의 변분 모수 수는?`, ans: '1600000', ansTex: R`2MN=1{,}600{,}000`,
         sol: R`점마다 $\boldsymbol\mu_n,\boldsymbol\sigma_n^2\in\mathbb R^{16}$이므로 $2\times16\times50{,}000=1{,}600{,}000$개. 분할 상환 추론은 이것을 크기가 고정된 인코더 하나로 바꾸고, 새 영상에도 순전파 한 번으로 답합니다.` },
-      { sec: '19.2c', type: 'mc', lv: 2, q: R`교재 그림 19.8처럼 디코더 모수 $\mathbf w$를 고정하고 인코더 모수 $\phi$만 개선했을 때 일어나는 일은?`,
-        choices: [R`$\ln p(\mathbf x\mid\mathbf w)$가 커진다`, R`$\ln p(\mathbf x\mid\mathbf w)$는 그대로이고, ELBO가 커진 만큼 $\KL(q\Vert p(\mathbf z\mid\mathbf x,\mathbf w))$가 줄어든다`, R`ELBO가 $\ln p(\mathbf x\mid\mathbf w)$보다 커질 수 있다`, R`KL 틈은 그대로이고 ELBO와 로그 가능도가 함께 커진다`], ans: 1,
-        sol: R`$\ln p(\mathbf x\mid\mathbf w)=\mathcal L(\mathbf w,\phi)+\KL$에서 왼쪽은 $\phi$와 무관합니다. 따라서 $\mathcal L$이 오른 만큼 KL이 줄고, KL $\ge0$이라 $\mathcal L$은 $\ln p$를 넘지 못합니다.` },
-      { sec: '19.2d', type: 'num', lv: 2, q: R`$q=\N(\mu,\sigma^2)$, $\mu=1$, $\sigma=0.5$, $f(z)=z^2$이다. 재매개변수화 $z=\mu+\sigma\epsilon$에서 잡음 표본 $\epsilon=-0.6$ 하나로 구한 $\partial f/\partial\sigma$는?`, ans: '-0.84', ansTex: R`2z\epsilon=-0.84`,
+      { sec: '19.2c', type: 'mc', lv: 2, q: R`교재 그림 19.8처럼 디코더 모수 $\mathbf w$를 고정하고 인코더 모수 $\boldsymbol\phi$만 개선했을 때 일어나는 일은?`,
+        choices: [R`$\ln p(\mathbf x\mid\mathbf w)$가 커진다`, R`$\ln p(\mathbf x\mid\mathbf w)$는 그대로이고, ELBO가 커진 만큼 $D_{\mathrm{KL}}(q\Vert p(\mathbf z\mid\mathbf x,\mathbf w))$가 줄어든다`, R`ELBO가 $\ln p(\mathbf x\mid\mathbf w)$보다 커질 수 있다`, R`KL 틈은 그대로이고 ELBO와 로그 가능도가 함께 커진다`], ans: 1,
+        sol: R`$\ln p(\mathbf x\mid\mathbf w)=\mathcal L(\mathbf w,\boldsymbol\phi)+D_{\mathrm{KL}}$에서 왼쪽은 $\boldsymbol\phi$와 무관합니다. 따라서 $\mathcal L$이 오른 만큼 KL이 줄고, KL $\ge0$이라 $\mathcal L$은 $\ln p$를 넘지 못합니다.` },
+      { sec: '19.2d', type: 'num', lv: 2, q: R`$q=\N(\mu,\sigma^2)$, $\mu=1$, $\sigma=0.5$, $f(z)=z^2$이다. 재매개변수화 $z=\sigma\epsilon+\mu$에서 잡음 표본 $\epsilon=-0.6$ 하나로 구한 $\partial f/\partial\sigma$는?`, ans: '-0.84', ansTex: R`2z\epsilon=-0.84`,
         sol: R`$z=1+0.5\times(-0.6)=0.7$, $\partial f/\partial\sigma=\frac{\partial f}{\partial z}\frac{\partial z}{\partial\sigma}=2z\cdot\epsilon=2(0.7)(-0.6)=-0.84$. 정확한 기울기는 $\partial(\mu^2+\sigma^2)/\partial\sigma=2\sigma=1$이고, 한 표본은 틀려도 평균은 이 값으로 갑니다(불편).` },
-      { sec: '19.2d', type: 'open', lv: 3, proof: true, q: R`(1) $\mathbf z\sim q_\phi(\mathbf z\mid\mathbf x)$를 직접 뽑으면 왜 역전파로 $\phi$에 대한 기울기를 얻을 수 없는지 설명하고 (2) $\mathbf z=\boldsymbol\mu_\phi+\boldsymbol\sigma_\phi\odot\boldsymbol\epsilon$ ($\boldsymbol\epsilon\sim\N(\mathbf 0,\mathbf I)$)로 쓰면 $\nabla_\phi\E_{q_\phi}[f(\mathbf z)]=\E_{\boldsymbol\epsilon}[\nabla_\phi f(\boldsymbol\mu_\phi+\boldsymbol\sigma_\phi\odot\boldsymbol\epsilon)]$가 되어 표본 평균이 불편 추정량임을 보이고 (3) $f(z)=z^2$, $q=\N(\mu,\sigma^2)$에서 확인하세요.`,
-        sol: R`(1) 뽑은 $\mathbf z$는 역전파에서 상수로 취급되어 $\nabla_\phi f(\mathbf z)=\mathbf 0$입니다. 그러나 참 기울기 $\nabla_\phi\int f(\mathbf z)q_\phi(\mathbf z)d\mathbf z=\int f(\mathbf z)\nabla_\phi q_\phi(\mathbf z)d\mathbf z$는 분포가 $\phi$에 의존해서 생기는 것이라 0이 아닙니다. 표본 추출 노드가 이 의존성을 끊습니다.
-(2) $z_j=\mu_j+\sigma_j\epsilon_j\sim\N(\mu_j,\sigma_j^2)$이므로 $\E_{q_\phi}[f(\mathbf z)]=\E_{\boldsymbol\epsilon}[f(\boldsymbol\mu_\phi+\boldsymbol\sigma_\phi\odot\boldsymbol\epsilon)]$. 이제 기댓값의 분포 $\N(\mathbf 0,\mathbf I)$가 $\phi$와 무관하므로 미분을 적분 안으로 넣어 $\E_{\boldsymbol\epsilon}[\nabla_\phi f(\cdot)]$. 각 표본의 기울기 $\sum_j\frac{\partial f}{\partial z_j}\big(\frac{\partial\mu_j}{\partial\phi}+\epsilon_j\frac{\partial\sigma_j}{\partial\phi}\big)$의 기댓값이 참 기울기이므로, 독립 표본 $L$개의 평균도 기댓값이 같습니다(분산은 $1/L$배).
-(3) $\E[z^2]=\mu^2+\sigma^2$, 참 기울기 $(2\mu,\ 2\sigma)$. 표본 기울기 $(2(\mu+\sigma\epsilon),\ 2(\mu+\sigma\epsilon)\epsilon)$의 기댓값은 $\E[\epsilon]=0$, $\E[\epsilon^2]=1$에서 $(2\mu,\ 2\sigma)$. 일치합니다.`,
-        rubric: R`- 표본을 상수로 보면 기울기가 0이 되지만 참 기울기는 분포의 $\phi$ 의존성에서 나온다는 설명 (3점)\n- 변수 변환으로 기댓값을 $\boldsymbol\epsilon$에 대한 것으로 바꾸고 미분과 기댓값을 교환해 불편성을 보임 (4점)\n- $f(z)=z^2$에서 두 기울기의 기댓값이 $(2\mu,2\sigma)$로 일치함을 계산 (3점)` },
-      { sec: '19.2e', type: 'num', lv: 2, q: R`인코더가 $\boldsymbol\mu=(1,\ 0)$, $\boldsymbol\sigma^2=(1,\ 0.5)$를 냈을 때 VAE 손실의 KL 항 $\KL\big(q\Vert\N(\mathbf 0,\mathbf I)\big)$ (nats)은? (소수 셋째 자리)`, ans: '(0.5+ln(2))/2', ansTex: R`\tfrac12(0.5+\ln2)\approx0.597`,
+      { sec: '19.2d', type: 'open', lv: 3, proof: true, q: R`(1) $\mathbf z\sim q(\mathbf z\mid\mathbf x,\boldsymbol\phi)$를 직접 뽑으면 왜 역전파로 $\boldsymbol\phi$에 대한 기울기를 얻을 수 없는지 설명하고 (2) $\mathbf z=\boldsymbol\sigma\odot\boldsymbol\epsilon+\boldsymbol\mu$ ($\boldsymbol\epsilon\sim\N(\mathbf 0,\mathbf I)$, $\boldsymbol\mu=\boldsymbol\mu(\mathbf x,\boldsymbol\phi)$, $\boldsymbol\sigma=\boldsymbol\sigma(\mathbf x,\boldsymbol\phi)$: 인코더 출력)로 쓰면 $\nabla_{\boldsymbol\phi}\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}[f(\mathbf z)]=\E_{\boldsymbol\epsilon}[\nabla_{\boldsymbol\phi} f(\boldsymbol\sigma\odot\boldsymbol\epsilon+\boldsymbol\mu)]$가 되어 표본 평균이 불편 추정량임을 보이고 (3) $f(z)=z^2$, $q=\N(\mu,\sigma^2)$에서 확인하세요.`,
+        sol: R`(1) 뽑은 $\mathbf z$는 역전파에서 상수로 취급되어 $\nabla_{\boldsymbol\phi} f(\mathbf z)=\mathbf 0$입니다. 그러나 참 기울기 $\nabla_{\boldsymbol\phi}\int f(\mathbf z)q(\mathbf z\mid\mathbf x,\boldsymbol\phi)d\mathbf z=\int f(\mathbf z)\nabla_{\boldsymbol\phi} q(\mathbf z\mid\mathbf x,\boldsymbol\phi)d\mathbf z$는 분포가 $\boldsymbol\phi$에 의존해서 생기는 것이라 0이 아닙니다. 표본 추출 노드가 이 의존성을 끊습니다.
+(2) $z_j=\sigma_j\epsilon_j+\mu_j\sim\N(\mu_j,\sigma_j^2)$이므로 $\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}[f(\mathbf z)]=\E_{\boldsymbol\epsilon}[f(\boldsymbol\sigma\odot\boldsymbol\epsilon+\boldsymbol\mu)]$. 이제 기댓값의 분포 $\N(\mathbf 0,\mathbf I)$가 $\boldsymbol\phi$와 무관하므로 미분을 적분 안으로 넣어 $\E_{\boldsymbol\epsilon}[\nabla_{\boldsymbol\phi} f(\cdot)]$. 각 표본의 기울기 $\sum_j\frac{\partial f}{\partial z_j}\big(\frac{\partial\mu_j}{\partial\boldsymbol\phi}+\epsilon_j\frac{\partial\sigma_j}{\partial\boldsymbol\phi}\big)$의 기댓값이 참 기울기이므로, 독립 표본 $L$개의 평균도 기댓값이 같습니다(분산은 $1/L$배).
+(3) $\E[z^2]=\mu^2+\sigma^2$, 참 기울기 $(2\mu,\ 2\sigma)$. 표본 기울기 $(2(\sigma\epsilon+\mu),\ 2(\sigma\epsilon+\mu)\epsilon)$의 기댓값은 $\E[\epsilon]=0$, $\E[\epsilon^2]=1$에서 $(2\mu,\ 2\sigma)$. 일치합니다.`,
+        rubric: R`- 표본을 상수로 보면 기울기가 0이 되지만 참 기울기는 분포의 $\boldsymbol\phi$ 의존성에서 나온다는 설명 (3점)\n- 변수 변환으로 기댓값을 $\boldsymbol\epsilon$에 대한 것으로 바꾸고 미분과 기댓값을 교환해 불편성을 보임 (4점)\n- $f(z)=z^2$에서 두 기울기의 기댓값이 $(2\mu,2\sigma)$로 일치함을 계산 (3점)` },
+      { sec: '19.2e', type: 'num', lv: 2, q: R`인코더가 $\boldsymbol\mu=(1,\ 0)$, $\boldsymbol\sigma^2=(1,\ 0.5)$를 냈을 때 VAE 손실의 KL 항 $D_{\mathrm{KL}}\big(q\Vert\N(\mathbf 0,\mathbf I)\big)$ (nats)은? (소수 셋째 자리)`, ans: '(0.5+ln(2))/2', ansTex: R`\tfrac12(0.5+\ln2)\approx0.597`,
         sol: R`1번 차원: $1+1-\ln1-1=1$. 2번 차원: $0+0.5-\ln0.5-1=-0.5+\ln2=0.1931$. 합의 절반 $\frac12(1.1931)=0.597$.` },
       { sec: '19.2e', type: 'open', lv: 2, q: R`가우시안 인코더와 가우시안 디코더 $p(\mathbf x\mid\mathbf z,\mathbf w)=\N(\mathbf x\mid\mathbf y(\mathbf z,\mathbf w),s^2\mathbf I)$를 쓰는 VAE에서, 자료점 하나에 대한 손실(음의 ELBO)을 재매개변수화 표본 하나로 쓰고, 학습 한 단계와 학습 뒤의 생성 절차를 순서대로 설명하세요.`,
-        sol: R`손실: $\mathbf z=\boldsymbol\mu(\mathbf x)+\boldsymbol\sigma(\mathbf x)\odot\boldsymbol\epsilon$, $\boldsymbol\epsilon\sim\N(\mathbf 0,\mathbf I)$로
+        sol: R`손실: $\mathbf z=\boldsymbol\sigma(\mathbf x)\odot\boldsymbol\epsilon+\boldsymbol\mu(\mathbf x)$, $\boldsymbol\epsilon\sim\N(\mathbf 0,\mathbf I)$로
 $$-\mathcal L\approx\frac1{2s^2}\lVert\mathbf x-\mathbf y(\mathbf z,\mathbf w)\rVert^2+\frac D2\ln(2\pi s^2)+\frac12\sum_j(\mu_j^2+\sigma_j^2-\ln\sigma_j^2-1).$$
-학습 한 단계: (1) 인코더로 $\boldsymbol\mu$와 $\ln\boldsymbol\sigma^2$ 계산 (2) $\boldsymbol\epsilon$을 뽑아 $\mathbf z$ 구성 (3) 디코더 출력과 손실 계산 (4) 역전파로 $\mathbf w$와 $\phi$를 함께 갱신. $\boldsymbol\epsilon$ 노드로는 기울기를 보내지 않습니다.
+학습 한 단계: (1) 인코더로 $\boldsymbol\mu$와 $\ln\boldsymbol\sigma^2$ 계산 (2) $\boldsymbol\epsilon$을 뽑아 $\mathbf z$ 구성 (3) 디코더 출력과 손실 계산 (4) 역전파로 $\mathbf w$와 $\boldsymbol\phi$를 함께 갱신. $\boldsymbol\epsilon$ 노드로는 기울기를 보내지 않습니다.
 생성: 인코더 없이 $\mathbf z\sim\N(\mathbf 0,\mathbf I)$를 뽑아 $\mathbf y(\mathbf z,\mathbf w)$를 출력합니다. KL 항이 코드들을 사전분포 근처로 모아 두었으므로 사전분포에서 뽑은 $\mathbf z$도 의미 있는 출력으로 디코딩됩니다.` },
     ],
   });
@@ -574,67 +583,67 @@ $$\nabla\ln p_\sigma(\widetilde{\mathbf x})=\frac{\E[\mathbf x\mid\widetilde{\ma
 
   { ch: 'ch19', id: 'm19-elbo', title: 'ELBO 분해와 옌센 부등식', keys: ['ELBO 분해'],
     tags: 'ELBO evidence lower bound KL divergence Jensen variational inference posterior EM 증거 하한 KL 발산 옌센 변분 추론 사후분포',
-    stmt: R`사후분포가 0이 아닌 곳에서 $q(\mathbf z)>0$인 아무 분포 $q$에 대해 $\ln p(\mathbf x\mid\mathbf w)=\mathcal L(q,\mathbf w)+\KL\big(q\Vert p(\mathbf z\mid\mathbf x,\mathbf w)\big)$, $\mathcal L=\E_q\big[\ln\{p(\mathbf x,\mathbf z\mid\mathbf w)/q(\mathbf z)\}\big]$이다. 따라서 $\mathcal L\le\ln p(\mathbf x\mid\mathbf w)$이고, 등호는 $q=p(\mathbf z\mid\mathbf x,\mathbf w)$일 때만 성립한다.`,
+    stmt: R`사후분포가 0이 아닌 곳에서 양수인 아무 분포 $q(\mathbf z\mid\mathbf x,\boldsymbol\phi)$ (아래에서는 줄여 $q(\mathbf z)$)에 대해 $\ln p(\mathbf x\mid\mathbf w)=\mathcal L(\mathbf w,\boldsymbol\phi)+D_{\mathrm{KL}}\big(q\Vert p(\mathbf z\mid\mathbf x,\mathbf w)\big)$, $\mathcal L(\mathbf w,\boldsymbol\phi)=\E_q\big[\ln\{p(\mathbf x,\mathbf z\mid\mathbf w)/q(\mathbf z)\}\big]$이다. 따라서 $\mathcal L\le\ln p(\mathbf x\mid\mathbf w)$이고, 등호는 $q=p(\mathbf z\mid\mathbf x,\mathbf w)$일 때만 성립한다.`,
     body: R`
 **분해.** 두 항을 더하면 로그 안의 $q$가 약분됩니다.
-$$\mathcal L+\KL=\E_q\Big[\ln\frac{p(\mathbf x,\mathbf z\mid\mathbf w)}{q(\mathbf z)}+\ln\frac{q(\mathbf z)}{p(\mathbf z\mid\mathbf x,\mathbf w)}\Big]=\E_q\Big[\ln\frac{p(\mathbf x,\mathbf z\mid\mathbf w)}{p(\mathbf z\mid\mathbf x,\mathbf w)}\Big]=\E_q\big[\ln p(\mathbf x\mid\mathbf w)\big]=\ln p(\mathbf x\mid\mathbf w).$$
+$$\mathcal L+D_{\mathrm{KL}}=\E_q\Big[\ln\frac{p(\mathbf x,\mathbf z\mid\mathbf w)}{q(\mathbf z)}+\ln\frac{q(\mathbf z)}{p(\mathbf z\mid\mathbf x,\mathbf w)}\Big]=\E_q\Big[\ln\frac{p(\mathbf x,\mathbf z\mid\mathbf w)}{p(\mathbf z\mid\mathbf x,\mathbf w)}\Big]=\E_q\big[\ln p(\mathbf x\mid\mathbf w)\big]=\ln p(\mathbf x\mid\mathbf w).$$
 셋째 등호는 곱의 규칙 $p(\mathbf x,\mathbf z\mid\mathbf w)=p(\mathbf z\mid\mathbf x,\mathbf w)p(\mathbf x\mid\mathbf w)$, 마지막은 $\ln p(\mathbf x\mid\mathbf w)$가 $\mathbf z$와 무관하고 $q$의 합이 1이기 때문입니다. 슬라이드의 유도(식 2.5–2.8)는 이것을 거꾸로 따라간 것입니다.
 
 **하한.** KL 발산은 0 이상이고 두 분포가 같을 때만 0이므로(5단원) $\mathcal L\le\ln p(\mathbf x\mid\mathbf w)$, 등호는 $q=p(\mathbf z\mid\mathbf x,\mathbf w)$일 때만입니다.
 
 **옌센 부등식으로 직접.** $r(\mathbf z)=p(\mathbf x,\mathbf z\mid\mathbf w)/q(\mathbf z)$라 두면 $\E_q[r]=\int p(\mathbf x,\mathbf z\mid\mathbf w)\,d\mathbf z=p(\mathbf x\mid\mathbf w)$. $\ln$이 오목하므로
 $$\ln p(\mathbf x\mid\mathbf w)=\ln\E_q[r]\ge\E_q[\ln r]=\mathcal L.$$
-옌센 부등식의 등호는 $r$이 $q$ 아래서 상수일 때, 곧 $q(\mathbf z)\propto p(\mathbf x,\mathbf z\mid\mathbf w)\propto p(\mathbf z\mid\mathbf x,\mathbf w)$일 때이므로 분해식의 등호 조건과 같습니다. 분해식은 옌센 부등식의 틈이 정확히 $\KL(q\Vert p(\mathbf z\mid\mathbf x,\mathbf w))$임을 알려 줍니다.
+옌센 부등식의 등호는 $r$이 $q$ 아래서 상수일 때, 곧 $q(\mathbf z)\propto p(\mathbf x,\mathbf z\mid\mathbf w)\propto p(\mathbf z\mid\mathbf x,\mathbf w)$일 때이므로 분해식의 등호 조건과 같습니다. 분해식은 옌센 부등식의 틈이 정확히 $D_{\mathrm{KL}}(q\Vert p(\mathbf z\mid\mathbf x,\mathbf w))$임을 알려 줍니다.
 
-**최적화에 주는 뜻.** $\mathbf w$를 고정하면 $\ln p(\mathbf x\mid\mathbf w)$는 상수이므로, $q$(인코더 모수 $\phi$)에 대한 $\mathcal L$의 최대화는 KL의 최소화와 같습니다. EM의 E 단계는 $q$를 사후분포로 두어 틈을 정확히 0으로 만드는 경우입니다.`,
-    note: R`$\KL(q\Vert p)$에서 기댓값은 $q$에 대해 취하므로, $q$에서 표본을 뽑을 수 있으면 몬테카를로로 계산됩니다. 반대 방향 $\KL(p\Vert q)$는 계산할 수 없는 사후분포에 대한 기댓값이라 쓰지 않습니다.` },
+**최적화에 주는 뜻.** $\mathbf w$를 고정하면 $\ln p(\mathbf x\mid\mathbf w)$는 상수이므로, $q$(인코더 모수 $\boldsymbol\phi$)에 대한 $\mathcal L$의 최대화는 KL의 최소화와 같습니다. EM의 E 단계는 $q$를 사후분포로 두어 틈을 정확히 0으로 만드는 경우입니다.`,
+    note: R`$D_{\mathrm{KL}}(q\Vert p)$에서 기댓값은 $q$에 대해 취하므로, $q$에서 표본을 뽑을 수 있으면 몬테카를로로 계산됩니다. 반대 방향 $D_{\mathrm{KL}}(p\Vert q)$는 계산할 수 없는 사후분포에 대한 기댓값이라 쓰지 않습니다.` },
 
   { ch: 'ch19', id: 'm19-elbo-rk', title: 'ELBO는 재구성 항에서 사전분포와의 KL을 뺀 것', keys: ['ELBO = 재구성 − KL'],
     tags: 'ELBO reconstruction term KL regularizer prior VAE loss Gaussian decoder 재구성 항 KL 규제 사전분포 VAE 손실',
-    stmt: R`$\mathcal L(\mathbf w,\phi)=\E_{q(\mathbf z\mid\mathbf x,\phi)}\big[\ln p(\mathbf x\mid\mathbf z,\mathbf w)\big]-\KL\big(q(\mathbf z\mid\mathbf x,\phi)\Vert p(\mathbf z)\big)$. 디코더가 $\N(\mathbf x\mid\mathbf y(\mathbf z,\mathbf w),s^2\mathbf I)$이면 재구성 항은 $-\frac1{2s^2}\E_q\lVert\mathbf x-\mathbf y(\mathbf z,\mathbf w)\rVert^2$에 상수를 더한 것이다.`,
+    stmt: R`$\mathcal L(\mathbf w,\boldsymbol\phi)=\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}\big[\ln p(\mathbf x\mid\mathbf z,\mathbf w)\big]-D_{\mathrm{KL}}\big(q(\mathbf z\mid\mathbf x,\boldsymbol\phi)\Vert p(\mathbf z)\big)$. 디코더가 $\N(\mathbf x\mid\mathbf y(\mathbf z,\mathbf w),s^2\mathbf I)$이면 재구성 항은 $-\frac1{2s^2}\E_q\lVert\mathbf x-\mathbf y(\mathbf z,\mathbf w)\rVert^2$에 상수를 더한 것이다.`,
     body: R`
 곱의 규칙 $p(\mathbf x,\mathbf z\mid\mathbf w)=p(\mathbf x\mid\mathbf z,\mathbf w)\,p(\mathbf z)$를 ELBO의 정의에 넣으면
-$$\mathcal L=\E_q\Big[\ln p(\mathbf x\mid\mathbf z,\mathbf w)+\ln\frac{p(\mathbf z)}{q(\mathbf z\mid\mathbf x,\phi)}\Big]=\E_q\big[\ln p(\mathbf x\mid\mathbf z,\mathbf w)\big]-\E_q\Big[\ln\frac{q(\mathbf z\mid\mathbf x,\phi)}{p(\mathbf z)}\Big],$$
-둘째 기댓값이 정의대로 $\KL(q\Vert p(\mathbf z))$입니다.
+$$\mathcal L=\E_q\Big[\ln p(\mathbf x\mid\mathbf z,\mathbf w)+\ln\frac{p(\mathbf z)}{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}\Big]=\E_q\big[\ln p(\mathbf x\mid\mathbf z,\mathbf w)\big]-\E_q\Big[\ln\frac{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}{p(\mathbf z)}\Big],$$
+둘째 기댓값이 정의대로 $D_{\mathrm{KL}}(q\Vert p(\mathbf z))$입니다.
 
 **가우시안 디코더.** $\ln\N(\mathbf x\mid\mathbf y,s^2\mathbf I)=-\frac1{2s^2}\lVert\mathbf x-\mathbf y\rVert^2-\frac D2\ln(2\pi s^2)$이므로 재구성 항은 제곱 재구성 오차의 기댓값에 $-\frac1{2s^2}$을 곱하고 상수를 더한 것입니다. $q$가 한 점 $\mathbf z=\mathbf F_1(\mathbf x)$에 몰리면 이것은 19.1절의 오토인코더 오차 그 자체입니다.
 
 **한 항만 남기면.**
 - 재구성 항만 최대화: $\E_q[\ln p(\mathbf x\mid\mathbf z)]\le\max_{\mathbf z}\ln p(\mathbf x\mid\mathbf z)$이고, $q$를 그 최대점에 몰수록(분산 → 0) 이 상한에 가까워집니다. 결정론적 오토인코더가 되어 코드 사이에 빈 곳이 남습니다.
-- KL 항만 최소화: $\KL(q\Vert p(\mathbf z))\ge0$은 모든 $\mathbf x$에서 $q(\mathbf z\mid\mathbf x)=p(\mathbf z)$일 때 0이 됩니다. 이때 코드는 $\mathbf x$와 무관해 정보를 전혀 담지 않습니다.
+- KL 항만 최소화: $D_{\mathrm{KL}}(q\Vert p(\mathbf z))\ge0$은 모든 $\mathbf x$에서 $q(\mathbf z\mid\mathbf x)=p(\mathbf z)$일 때 0이 됩니다. 이때 코드는 $\mathbf x$와 무관해 정보를 전혀 담지 않습니다.
 
 두 항을 함께 최대화하면 코드는 입력을 구별할 만큼 퍼져 있되 사전분포 근처에 모이고, 이것이 슬라이드 18의 세 그림의 차이입니다.`,
-    note: R`두 분해 $\ln p(\mathbf x)-\KL(q\Vert p(\mathbf z\mid\mathbf x))$와 $\E_q[\ln p(\mathbf x\mid\mathbf z)]-\KL(q\Vert p(\mathbf z))$는 같은 값입니다. 앞의 것은 하한의 뜻을, 뒤의 것은 계산 방법을 보여 줍니다.` },
+    note: R`두 분해 $\ln p(\mathbf x)-D_{\mathrm{KL}}(q\Vert p(\mathbf z\mid\mathbf x))$와 $\E_q[\ln p(\mathbf x\mid\mathbf z)]-D_{\mathrm{KL}}(q\Vert p(\mathbf z))$는 같은 값입니다. 앞의 것은 하한의 뜻을, 뒤의 것은 계산 방법을 보여 줍니다.` },
 
   { ch: 'ch19', id: 'm19-reparam', title: '재매개변수화 기울기는 불편 추정량이다', keys: ['재매개변수화 기법'],
     tags: 'reparameterization trick unbiased gradient Monte Carlo backpropagation VAE 재매개변수화 불편 기울기 몬테카를로 역전파',
-    stmt: R`$\boldsymbol\epsilon\sim\N(\mathbf 0,\mathbf I)$, $\mathbf z=\boldsymbol\mu_\phi+\boldsymbol\sigma_\phi\odot\boldsymbol\epsilon$이면 $\mathbf z\sim\N(\boldsymbol\mu_\phi,\operatorname{diag}\boldsymbol\sigma_\phi^2)$이고, $f$가 미분 가능하며 미분과 적분의 순서를 바꿀 수 있으면 $\nabla_\phi\E_{q_\phi}[f(\mathbf z)]=\E_{\boldsymbol\epsilon}\big[\nabla_\phi f(\boldsymbol\mu_\phi+\boldsymbol\sigma_\phi\odot\boldsymbol\epsilon)\big]$이다. 따라서 $\frac1L\sum_l\nabla_\phi f(\boldsymbol\mu_\phi+\boldsymbol\sigma_\phi\odot\boldsymbol\epsilon^{(l)})$는 불편 추정량이다.`,
+    stmt: R`$\boldsymbol\epsilon\sim\N(\mathbf 0,\mathbf I)$, $\boldsymbol\mu=\boldsymbol\mu(\mathbf x,\boldsymbol\phi)$, $\boldsymbol\sigma=\boldsymbol\sigma(\mathbf x,\boldsymbol\phi)$ (인코더 출력), $\mathbf z=\boldsymbol\sigma\odot\boldsymbol\epsilon+\boldsymbol\mu$이면 $\mathbf z\sim\N(\boldsymbol\mu,\operatorname{diag}\boldsymbol\sigma^2)$이고, $f$가 미분 가능하며 미분과 적분의 순서를 바꿀 수 있으면 $\nabla_{\boldsymbol\phi}\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}[f(\mathbf z)]=\E_{\boldsymbol\epsilon}\big[\nabla_{\boldsymbol\phi} f(\boldsymbol\sigma\odot\boldsymbol\epsilon+\boldsymbol\mu)\big]$이다. 따라서 $\frac1L\sum_l\nabla_{\boldsymbol\phi} f(\boldsymbol\sigma\odot\boldsymbol\epsilon^{(l)}+\boldsymbol\mu)$는 불편 추정량이다.`,
     body: R`
-**1. 분포.** $\epsilon_j$들이 독립인 표준 정규이므로 $z_j=\mu_j+\sigma_j\epsilon_j$는 서로 독립이고 $\E[z_j]=\mu_j$, $\operatorname{var}[z_j]=\sigma_j^2$인 가우시안입니다(가우시안의 일차 변환). 밀도의 변수변환 $q(\mathbf z)=\N(\boldsymbol\epsilon)\prod_j\sigma_j^{-1}$로 확인해도 같습니다.
+**1. 분포.** $\epsilon_j$들이 독립인 표준 정규이므로 $z_j=\sigma_j\epsilon_j+\mu_j$는 서로 독립이고 $\E[z_j]=\mu_j$, $\operatorname{var}[z_j]=\sigma_j^2$인 가우시안입니다(가우시안의 일차 변환). 밀도의 변수변환 $q(\mathbf z)=\N(\boldsymbol\epsilon)\prod_j\sigma_j^{-1}$로 확인해도 같습니다.
 
-**2. 기댓값 옮기기.** 같은 분포이므로 $\E_{q_\phi}[f(\mathbf z)]=\E_{\boldsymbol\epsilon}\big[f(\mathbf g_\phi(\boldsymbol\epsilon))\big]$, $\mathbf g_\phi(\boldsymbol\epsilon)=\boldsymbol\mu_\phi+\boldsymbol\sigma_\phi\odot\boldsymbol\epsilon$.
+**2. 기댓값 옮기기.** 같은 분포이므로 $\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}[f(\mathbf z)]=\E_{\boldsymbol\epsilon}\big[f(\mathbf g(\boldsymbol\epsilon,\boldsymbol\phi))\big]$, $\mathbf g(\boldsymbol\epsilon,\boldsymbol\phi)=\boldsymbol\sigma\odot\boldsymbol\epsilon+\boldsymbol\mu$.
 
-**3. 미분과 기댓값 교환.** 이제 적분의 가중치 $\N(\boldsymbol\epsilon\mid\mathbf 0,\mathbf I)$는 $\phi$와 무관하므로
-$$\nabla_\phi\int f(\mathbf g_\phi(\boldsymbol\epsilon))\N(\boldsymbol\epsilon)\,d\boldsymbol\epsilon=\int\nabla_\phi f(\mathbf g_\phi(\boldsymbol\epsilon))\,\N(\boldsymbol\epsilon)\,d\boldsymbol\epsilon=\E_{\boldsymbol\epsilon}\big[\nabla_\phi f(\mathbf g_\phi(\boldsymbol\epsilon))\big].$$
-연쇄 법칙으로 $\nabla_\phi f(\mathbf g_\phi(\boldsymbol\epsilon))=\sum_j\frac{\partial f}{\partial z_j}\Big(\frac{\partial\mu_j}{\partial\phi}+\epsilon_j\frac{\partial\sigma_j}{\partial\phi}\Big)$이고, 이것이 역전파가 계산하는 값입니다.
+**3. 미분과 기댓값 교환.** 이제 적분의 가중치 $\N(\boldsymbol\epsilon\mid\mathbf 0,\mathbf I)$는 $\boldsymbol\phi$와 무관하므로
+$$\nabla_{\boldsymbol\phi}\int f(\mathbf g(\boldsymbol\epsilon,\boldsymbol\phi))\N(\boldsymbol\epsilon)\,d\boldsymbol\epsilon=\int\nabla_{\boldsymbol\phi} f(\mathbf g(\boldsymbol\epsilon,\boldsymbol\phi))\,\N(\boldsymbol\epsilon)\,d\boldsymbol\epsilon=\E_{\boldsymbol\epsilon}\big[\nabla_{\boldsymbol\phi} f(\mathbf g(\boldsymbol\epsilon,\boldsymbol\phi))\big].$$
+연쇄 법칙으로 $\nabla_{\boldsymbol\phi} f(\mathbf g(\boldsymbol\epsilon,\boldsymbol\phi))=\sum_j\frac{\partial f}{\partial z_j}\Big(\frac{\partial\mu_j}{\partial\boldsymbol\phi}+\epsilon_j\frac{\partial\sigma_j}{\partial\boldsymbol\phi}\Big)$이고, 이것이 역전파가 계산하는 값입니다.
 
 **4. 불편성.** 표본 하나의 기울기의 기댓값이 참 기울기이므로, 독립 표본 $L$개의 평균도 기댓값이 참 기울기이고(불편) 분산은 $1/L$배입니다.
 
-**5. 직접 뽑으면 안 되는 이유.** $\mathbf z\sim q_\phi$를 뽑아 상수로 두면 $\nabla_\phi f(\mathbf z)=\mathbf 0$입니다. 그러나 참 기울기는 $\nabla_\phi\int f(\mathbf z)q_\phi(\mathbf z)d\mathbf z=\int f(\mathbf z)\nabla_\phi q_\phi(\mathbf z)d\mathbf z$로, 분포의 $\phi$ 의존성에서 나옵니다. 재매개변수화는 그 의존성을 $\mathbf g_\phi$ 안으로 옮겨 역전파가 볼 수 있게 합니다.
+**5. 직접 뽑으면 안 되는 이유.** $\mathbf z\sim q(\mathbf z\mid\mathbf x,\boldsymbol\phi)$를 뽑아 상수로 두면 $\nabla_{\boldsymbol\phi} f(\mathbf z)=\mathbf 0$입니다. 그러나 참 기울기는 $\nabla_{\boldsymbol\phi}\int f(\mathbf z)q(\mathbf z\mid\mathbf x,\boldsymbol\phi)d\mathbf z=\int f(\mathbf z)\nabla_{\boldsymbol\phi} q(\mathbf z\mid\mathbf x,\boldsymbol\phi)d\mathbf z$로, 분포의 $\boldsymbol\phi$ 의존성에서 나옵니다. 재매개변수화는 그 의존성을 $\mathbf g$ 안으로 옮겨 역전파가 볼 수 있게 합니다.
 
-**확인.** $f(z)=z^2$: 참 기울기 $\nabla_{(\mu,\sigma)}(\mu^2+\sigma^2)=(2\mu,2\sigma)$. 표본 기울기 $(2(\mu+\sigma\epsilon),\ 2(\mu+\sigma\epsilon)\epsilon)$의 기댓값은 $(2\mu,\ 2\mu\E[\epsilon]+2\sigma\E[\epsilon^2])=(2\mu,2\sigma)$.`,
-    note: R`점수 함수 추정량 $\E_q[f\,\nabla_\phi\ln q_\phi]$도 불편이지만 분산이 커서, 미분 가능한 연속 잠재 변수에는 재매개변수화가 선호됩니다.` },
+**확인.** $f(z)=z^2$: 참 기울기 $\nabla_{(\mu,\sigma)}(\mu^2+\sigma^2)=(2\mu,2\sigma)$. 표본 기울기 $(2(\sigma\epsilon+\mu),\ 2(\sigma\epsilon+\mu)\epsilon)$의 기댓값은 $(2\mu,\ 2\mu\E[\epsilon]+2\sigma\E[\epsilon^2])=(2\mu,2\sigma)$.`,
+    note: R`점수 함수 추정량 $\E_q[f\,\nabla_{\boldsymbol\phi}\ln q(\mathbf z\mid\mathbf x,\boldsymbol\phi)]$도 불편이지만 분산이 커서, 미분 가능한 연속 잠재 변수에는 재매개변수화가 선호됩니다.` },
 
   { ch: 'ch19', id: 'm19-gauss-kl', title: '대각 가우시안과 표준 정규분포의 KL 발산', keys: ['가우시안 KL'],
     tags: 'Gaussian KL divergence closed form VAE regularizer standard normal prior 가우시안 KL 발산 닫힌 형태 표준 정규 사전분포',
-    stmt: R`$\KL\big(\N(\mu,\sigma^2)\Vert\N(0,1)\big)=\frac12(\mu^2+\sigma^2-\ln\sigma^2-1)$이고, 성분이 독립인 대각 가우시안이면 성분별 값의 합이다. 각 항은 0 이상이며 $\mu=0$, $\sigma^2=1$일 때만 0이다.`,
+    stmt: R`$D_{\mathrm{KL}}\big(\N(\mu,\sigma^2)\Vert\N(0,1)\big)=\frac12(\mu^2+\sigma^2-\ln\sigma^2-1)$이고, 성분이 독립인 대각 가우시안이면 성분별 값의 합이다. 각 항은 0 이상이며 $\mu=0$, $\sigma^2=1$일 때만 0이다.`,
     body: R`
 **1차원.** $q=\N(\mu,\sigma^2)$, $p=\N(0,1)$이면
 $$\ln q(z)=-\tfrac12\ln(2\pi\sigma^2)-\frac{(z-\mu)^2}{2\sigma^2},\qquad\ln p(z)=-\tfrac12\ln(2\pi)-\frac{z^2}2.$$
 $q$ 아래에서 $\E[(z-\mu)^2]=\sigma^2$, $\E[z^2]=\mu^2+\sigma^2$이므로
-$$\KL(q\Vert p)=\E_q[\ln q-\ln p]=-\tfrac12\ln\sigma^2-\tfrac12+\tfrac12(\mu^2+\sigma^2)=\tfrac12\big(\mu^2+\sigma^2-\ln\sigma^2-1\big).$$
+$$D_{\mathrm{KL}}(q\Vert p)=\E_q[\ln q-\ln p]=-\tfrac12\ln\sigma^2-\tfrac12+\tfrac12(\mu^2+\sigma^2)=\tfrac12\big(\mu^2+\sigma^2-\ln\sigma^2-1\big).$$
 
-**대각 가우시안.** $q(\mathbf z)=\prod_jq_j(z_j)$, $p(\mathbf z)=\prod_jp_j(z_j)$이면 $\ln\frac{q}{p}=\sum_j\ln\frac{q_j(z_j)}{p_j(z_j)}$이고 각 항의 기댓값은 $z_j$의 주변분포에만 의존하므로 $\KL(q\Vert p)=\sum_j\KL(q_j\Vert p_j)$입니다.
+**대각 가우시안.** $q(\mathbf z)=\prod_jq_j(z_j)$, $p(\mathbf z)=\prod_jp_j(z_j)$이면 $\ln\frac{q}{p}=\sum_j\ln\frac{q_j(z_j)}{p_j(z_j)}$이고 각 항의 기댓값은 $z_j$의 주변분포에만 의존하므로 $D_{\mathrm{KL}}(q\Vert p)=\sum_jD_{\mathrm{KL}}(q_j\Vert p_j)$입니다.
 
 **비음성.** $\ln t\le t-1$ ($t>0$, 등호는 $t=1$)에서 $\sigma^2-\ln\sigma^2-1\ge0$이고 등호는 $\sigma^2=1$일 때. $\mu^2\ge0$은 $\mu=0$일 때만 0. 따라서 각 항은 0 이상이고 $\N(0,1)$과 같을 때만 0입니다.
 
