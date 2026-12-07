@@ -20,6 +20,19 @@
     const ex = x2 - 0.12 * (x2 - cx), ey = y2 - 0.12 * (y2 - cy);
     return FK.P(`M${x1},${y1} Q${cx},${cy} ${ex},${ey}`, cls) + FK.A(ex, ey, x2, y2, cls.split(' ')[0], 9);
   }
+  // grey image as one path per grey level, runs merged (MF.pix writes a rect per pixel: too big for five panels)
+  function gpix(x0, y0, cell, g, lv = 16) {
+    const by = {}, q = (v) => Math.round(Math.min(1, Math.max(0, v)) * (lv - 1));
+    g.forEach((row, i) => {
+      for (let j = 0; j < row.length;) {
+        let k = j + 1; while (k < row.length && q(row[k]) === q(row[j])) k++;
+        (by[q(row[j])] = by[q(row[j])] || []).push(`M${j} ${i}h${k - j}v1h${j - k}z`); j = k;
+      }
+    });
+    let s = `<g transform="translate(${x0},${y0}) scale(${cell})" shape-rendering="crispEdges">`;
+    for (const l in by) { const c = Math.round(255 * l / (lv - 1)); s += `<path style="fill:rgb(${c},${c},${c});stroke:none" d="${by[l].join('')}"/>`; }
+    return s + `</g><rect class="dm" x="${x0}" y="${y0}" width="${cell * g[0].length}" height="${cell * g.length}"/>`;
+  }
 
   window.SITE_FIGS = Object.assign(window.SITE_FIGS || {}, {
     // 20.1 the probabilistic graphical model of the diffusion process (slide 7)
@@ -43,20 +56,20 @@
       s += T(400, 70, '순방향 = 잡음 과정', { a: 'start', s: 11, c: 'rl' }) + T(400, 85, '= 인코더 (고정)', { a: 'start', s: 11, c: 'rl' });
       s += T(400, 196, '역방향 = 디코더', { a: 'start', s: 11, c: 'lb' }) + T(400, 211, '학습할 모델', { a: 'start', s: 11, c: 'lb' });
       return FK.fig(560, 236, '확산 과정의 확률 그래프 모형', s,
-        R`확산 과정의 그래프 모형(슬라이드 7). 실선 화살표의 마르코프 사슬 $q(\mathbf z_t|\mathbf z_{t-1})$이 영상 $\mathbf x$에 잡음을 조금씩 더하는 **순방향 과정(인코더)**이고, 아래의 $p(\mathbf z_{t-1}|\mathbf z_t,\mathbf w)$가 그 과정을 거꾸로 되돌리도록 **학습하는 디코더**입니다. 위의 점선 $q(\mathbf z_{t-1}|\mathbf z_t,\mathbf x)$는 깨끗한 영상 $\mathbf x$를 알 때의 역방향 분포로, 닫힌 꼴로 계산되어 학습 목표를 정해 줍니다.`);
+        R`확산 과정의 그래프 모형. 실선 화살표의 마르코프 사슬 $q(\mathbf z_t|\mathbf z_{t-1})$이 영상 $\mathbf x$에 잡음을 조금씩 더하는 **순방향 과정(인코더)**이고, 아래의 $p(\mathbf z_{t-1}|\mathbf z_t,\mathbf w)$가 그 과정을 거꾸로 되돌리도록 **학습하는 디코더**입니다. 위의 점선 $q(\mathbf z_{t-1}|\mathbf z_t,\mathbf x)$는 깨끗한 영상 $\mathbf x$를 알 때의 역방향 분포로, 닫힌 꼴로 계산되어 학습 목표를 정해 줍니다.`);
     },
 
     // 20.1.1 a phantom image noised by the diffusion kernel at several t (slides 3, 6)
     m20Strip() {
-      const n = 16, cell = 5.5, W = n * cell, gap = 22, x0 = 20, y0 = 26;
+      const n = 24, cell = 88 / 24, W = n * cell, gap = 22, x0 = 20, y0 = 26;
       const r = MF.rng(20);
       const img = [];
       for (let i = 0; i < n; i++) {
         const row = [];
         for (let j = 0; j < n; j++) {
-          const d = Math.hypot(i - 7.5, j - 7.5), l = Math.hypot(i - 6, j - 9.5);
-          let v = d < 6.2 ? 0.78 : 0.08;
-          if (l < 1.9) v = 0.32;
+          const d = Math.hypot(i - 11.5, j - 11.5), l = Math.hypot(i - 9.25, j - 14.5);
+          let v = d < 9.3 ? 0.78 : 0.08;
+          if (l < 2.85) v = 0.32;
           row.push(2 * v - 1);
         }
         img.push(row);
@@ -67,14 +80,14 @@
       steps.forEach(([t, a], k) => {
         const x = x0 + k * (W + gap);
         const g = img.map((row, i) => row.map((v, j) => (Math.sqrt(a) * v + Math.sqrt(1 - a) * eps[i][j] + 1) / 2));
-        s += MF.pix(x, y0, cell, g, { gray: true, max: 1 });
+        s += gpix(x, y0, cell, g);
         s += T(x + W / 2, y0 + W + 18, t ? `z_{${t}}` : 'x', { c: 'it' });
         s += T(x + W / 2, y0 + W + 34, t ? `α_t = ${a < 0.001 ? '0.00004' : a}` : 'α_0 = 1', { s: 11 });
         if (k < steps.length - 1) s += FK.A(x + W + 3, y0 + W / 2, x + W + gap - 3, y0 + W / 2, 'rx', 7);
       });
       s += T(280, 14, '순방향 확산: 같은 잡음 ε을 써서 z_t = √α_t x + √(1−α_t) ε', { s: 11, c: 'em' });
       return FK.fig(560, 166, '팬텀 영상에 확산 커널로 잡음을 더한 모습', s,
-        R`밝은 원판 안에 어두운 병변이 있는 $16\times16$ 팬텀 영상($[-1,1]$로 정규화)에 확산 커널 $\mathbf z_t=\sqrt{\alpha_t}\mathbf x+\sqrt{1-\alpha_t}\boldsymbol\epsilon$을 적용했습니다. $\alpha_t$는 DDPM의 선형 스케줄($\beta_1=10^{-4}$에서 $\beta_{1000}=0.02$까지, $T=1000$)의 값입니다. $t=250$에서 이미 병변이 흐려지고, $t=500$에서는 윤곽만 남으며, $t=1000$에서는 표준 가우시안 잡음과 구별되지 않습니다(슬라이드 3, 6의 고양이 영상 대신).`);
+        R`밝은 원판 안에 어두운 병변이 있는 $24\times24$ 팬텀 영상($[-1,1]$로 정규화)에 확산 커널 $\mathbf z_t=\sqrt{\alpha_t}\mathbf x+\sqrt{1-\alpha_t}\boldsymbol\epsilon$을 적용했습니다. $\alpha_t$는 DDPM의 선형 스케줄($\beta_1=10^{-4}$에서 $\beta_{1000}=0.02$까지, $T=1000$)의 값입니다. $t=250$에서 이미 병변이 흐려지고, $t=500$에서는 윤곽만 남으며, $t=1000$에서는 표준 가우시안 잡음과 구별되지 않습니다.`);
     },
 
     // 20.1.1 signal and noise coefficients of the linear DDPM schedule
@@ -110,7 +123,7 @@
           t: [[2.25, prior(1.7) + 0.24 * top, 'q(z_{t−1})', { a: 'start', s: 11, c: 'rl' }], [zm - 0.3, pm * 0.8, 'q(z_{t−1} | z_t)', { a: 'end', s: 11, c: 'lb' }], [3.15, 0.12 * top, 'z_{t−1}', { a: 'end', s: 11, c: 'it' }]] });
       });
       return FK.G2(560, 306, '노이즈 증분이 작아야 하는 이유', ps,
-        R`(왼쪽) 순방향 한 단계 $q(z_t|z_{t-1})$: 평균 $\sqrt{1-\beta_t}\,z_{t-1}$, 분산 $\beta_t$인 가우시안. (오른쪽) 봉우리가 셋인 $q(z_{t-1})$(주황)과 베이즈 정리 $q(z_{t-1}|z_t)\propto q(z_t|z_{t-1})q(z_{t-1})$로 구한 역방향 분포(파랑), $z_t=-1$. $\beta_t$가 크면 가능도가 넓어 역방향 분포가 여러 봉우리를 가지지만, $\beta_t$가 작으면 가능도가 좁아 $q(z_{t-1})$이 그 안에서 거의 일정하므로 역방향 분포가 가우시안 하나에 가깝습니다(슬라이드 13을 같은 방식으로 계산해 다시 그림).`);
+        R`(왼쪽) 순방향 한 단계 $q(z_t|z_{t-1})$: 평균 $\sqrt{1-\beta_t}\,z_{t-1}$, 분산 $\beta_t$인 가우시안. (오른쪽) 봉우리가 셋인 $q(z_{t-1})$(주황)과 베이즈 정리 $q(z_{t-1}|z_t)\propto q(z_t|z_{t-1})q(z_{t-1})$로 구한 역방향 분포(파랑), $z_t=-1$. $\beta_t$가 크면 가능도가 넓어 역방향 분포가 여러 봉우리를 가지지만, $\beta_t$가 작으면 가능도가 좁아 $q(z_{t-1})$이 그 안에서 거의 일정하므로 역방향 분포가 가우시안 하나에 가깝습니다.`);
     },
 
     // 20.2.4 one training step of a DDPM (slide 15)
@@ -129,7 +142,7 @@
       // optimizer feedback
       s += FK.P('M505,64 L505,40 L382,40', 'ld ds') + FK.A(382, 40, 382, 64, 'ld', 8) + T(444, 34, '옵티마이저 한 걸음 → w', { s: 11, c: 'lb' });
       return FK.fig(560, 186, 'DDPM 학습 한 단계의 자료 흐름', s,
-        R`DDPM 학습 알고리즘의 한 반복(슬라이드 15). 자료 $\mathbf x$, 시점 $t$, 잡음 $\boldsymbol\epsilon$을 뽑아 확산 커널로 $\mathbf z_t$를 바로 만들고, 망 $\mathbf g(\mathbf z_t,\mathbf w,t)$가 **더해진 잡음 전체** $\boldsymbol\epsilon$을 맞히도록 제곱오차를 줄입니다. $t$는 망의 입력으로도 들어가므로 한 망이 모든 단계를 맡습니다.`);
+        R`DDPM 학습 알고리즘의 한 반복. 자료 $\mathbf x$, 시점 $t$, 잡음 $\boldsymbol\epsilon$을 뽑아 확산 커널로 $\mathbf z_t$를 바로 만들고, 망 $\mathbf g(\mathbf z_t,\mathbf w,t)$가 **더해진 잡음 전체** $\boldsymbol\epsilon$을 맞히도록 제곱오차를 줄입니다. $t$는 망의 입력으로도 들어가므로 한 망이 모든 단계를 맡습니다.`);
     },
 
     // 20.2.5 DDPM sampling trajectories with the exact noise predictor of a 1-D mixture

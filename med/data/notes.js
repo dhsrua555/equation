@@ -515,7 +515,7 @@ $$\hat a_{ni}=\frac{a_{ni}-\mu}{\sqrt{\sigma^2+\delta}},\qquad \tilde a_{ni}=\ga
 - LoRA는 보통 어텐션 가중치에만 붙이고 MLP는 얼려 둡니다(내재 차원이 낮다는 관찰). 학습 모수를 많게는 약 1만분의 1로 줄입니다.
 - ViT의 2차원 편향은 패치 자르기뿐. CNN으로 토큰화하면(ResNet18) 화소보다 64배 적은 토큰. 음성은 멜 스펙트로그램을 패치로 잘라 같은 인코더에 넣습니다.
 - 텍스트 → 영상은 출력이 영상 토큰인 번역(인코더–디코더, Parti), 양방향 멀티모달은 언어 사전 + 영상 코드북을 이은 사전 하나(CM3Leon).
-- 벡터 양자화의 코드북은 자료보다 훨씬 작습니다($K\ll N$). 슬라이드 70의 'N≪K'는 거꾸로 쓴 것입니다.
+- 벡터 양자화의 코드북은 자료보다 훨씬 작습니다($K\ll N$). 강의 자료의 'N≪K'는 거꾸로 쓴 것입니다.
 - 서열 모델의 그래프: 단어 주머니는 간선이 없고, 완전 자기회귀는 앞의 모든 토큰에서 간선이 옵니다(정확하지만 표가 지수적으로 커짐). 트라이그램은 앞의 두 토큰만 보고, HMM은 잠재 사슬로 과거를 요약합니다.
 - 사람이 쓴 글은 확률 낮은 토큰도 자주 씁니다. 탐욕·빔 탐색은 반복에 빠지기 쉬워 top-K, top-p, 온도 표본 추출을 씁니다.
 - 문맥 임베딩: 셀프 어텐션을 거치면 같은 'bank'라도 문장에 따라 강·물 쪽이나 돈 쪽으로 옮겨 갑니다.
@@ -601,7 +601,7 @@ GAN은 잠재 변수 $\mathbf z\sim p(\mathbf z)$를 생성기 $\mathbf g(\mathb
 | LSGAN | $E_D=\tfrac12\E_{p_{\text{Data}}}[(d(\mathbf x)-1)^2]+\tfrac12\E_{p(\mathbf z)}[d(\mathbf g(\mathbf z))^2]$, $E_G=\tfrac12\E_{p(\mathbf z)}[(d(\mathbf g(\mathbf z))-1)^2]$ |
 | 비포화 손실 | 생성기가 $\frac1{N_{\text{synth}}}\sum_{n\in\text{synth}}\ln d(\mathbf g(\mathbf z_n,\mathbf w),\boldsymbol\phi)$를 최대화; 로짓 기울기 $d$ 대신 $1-d$ |
 | 와서스타인 거리 | $W_p(\mu_x,\nu_x)=\big(\inf_{\gamma\in\Pi(\mu_x,\nu_x)}\E_{(\mathbf x,\mathbf y)\sim\gamma}\lVert\mathbf x-\mathbf y\rVert^p\big)^{1/p}$; $\nu_x$가 $\mu_x$를 $\boldsymbol\theta$만큼 평행이동한 분포이면 $W_1(\mu_x,\nu_x)=\lVert\boldsymbol\theta\rVert$, 지지 집합이 겹치지 않을 때 JS는 $\ln2$ |
-| WGAN-GP(슬라이드) | $E_{\text{WGAN-GP}}(\mathbf w,\boldsymbol\phi)=-\frac1{N_{\text{real}}}\sum_{n\in\text{real}}\big[\ln d(\mathbf x_n,\boldsymbol\phi)-\eta(\lVert\nabla_{\mathbf x_n}d(\mathbf x_n,\boldsymbol\phi)\rVert^2-1)^2\big]+\frac1{N_{\text{synth}}}\sum_{n\in\text{synth}}\ln d(\mathbf g(\mathbf z_n,\mathbf w),\boldsymbol\phi)$ |
+| WGAN-GP(교재 표기) | $E_{\text{WGAN-GP}}(\mathbf w,\boldsymbol\phi)=-\frac1{N_{\text{real}}}\sum_{n\in\text{real}}\big[\ln d(\mathbf x_n,\boldsymbol\phi)-\eta(\lVert\nabla_{\mathbf x_n}d(\mathbf x_n,\boldsymbol\phi)\rVert^2-1)^2\big]+\frac1{N_{\text{synth}}}\sum_{n\in\text{synth}}\ln d(\mathbf g(\mathbf z_n,\mathbf w),\boldsymbol\phi)$ |
 | WGAN-GP(원 논문) | $\E_{p(\mathbf z)}[d(\mathbf g(\mathbf z,\mathbf w),\boldsymbol\phi)]-\E_{p_{\text{Data}}}[d(\mathbf x,\boldsymbol\phi)]+\eta\,\E_{\hat{\mathbf x}}[(\lVert\nabla_{\hat{\mathbf x}}d(\hat{\mathbf x},\boldsymbol\phi)\rVert-1)^2]$ (비평가가 최소화), $\hat{\mathbf x}=\epsilon\mathbf x+(1-\epsilon)\mathbf g(\mathbf z,\mathbf w)$ |
 | 전치 합성곱 | 출력 한 변 $(J-1)S+M-2P$; $M=S+2P$이면 $SJ$ ($4\to8\to16\to32\to64$) |
 | 조건부 배치 정규화 | $\operatorname{CBN}(h_i)=\gamma_i(\mathbf e)\frac{h_i-\mu_i}{\sqrt{\sigma_i^2+\epsilon}}+\beta_i(\mathbf e)$, $\mathbf e=[\mathbf z_k;\ \mathbf c]$ |
@@ -610,7 +610,7 @@ GAN은 잠재 변수 $\mathbf z\sim p(\mathbf z)$를 생성기 $\mathbf g(\mathb
 | 잠재 공간 | $\mathbf z(t)=(1-t)\mathbf z_a+t\,\mathbf z_b$, $\mathbf z_{\text{new}}=\bar{\mathbf z}_A-\bar{\mathbf z}_B+\bar{\mathbf z}_C$; 중점의 $\E\lVert\tfrac12(\mathbf z_a+\mathbf z_b)\rVert^2=D/2$ |
 
 - 판별기 출력은 “입력이 **훈련 자료에서 왔을** 확률”입니다(시그모이드 유닛 하나). 생성기에는 정답 영상이 없고, 가르치는 신호는 판별기를 거쳐 들어오는 기울기뿐입니다.
-- 슬라이드(교재)는 $E$(판별기 최소화, 생성기 최대화), 원 논문은 값 함수 $V=-E$로 $\min_G\max_DV$라 쓰고 최적 판별기에서의 값을 $C(G)=\max_DV(D,G)=-E(p_G,d^\star)$로 적습니다. 같은 게임이며, 이 노트는 슬라이드의 $d,\ \mathbf g,\ E$만 씁니다.
+- 교재는 $E$(판별기 최소화, 생성기 최대화), 원 논문은 값 함수 $V=-E$로 $\min_G\max_DV$라 쓰고 최적 판별기에서의 값을 $C(G)=\max_DV(D,G)=-E(p_G,d^\star)$로 적습니다. 같은 게임이며, 이 노트는 교재의 $d,\ \mathbf g,\ E$만 씁니다.
 - 조건부 GAN은 판별기에도 $\mathbf c$를 줘야 조건과 영상의 **짝**이 학습됩니다. 드문 병변 영상을 합성해 분류기의 학습 자료를 늘릴 때는 다양성을 따로 확인합니다.
 - 모드 붕괴: 판별기를 고정하면 $d$가 가장 큰 한 점에 몰아주는 것이 생성기의 최선입니다(숫자 ‘3’만 만드는 GAN). 판별기가 그 점을 낮추면 다른 한 모드로 옮겨 갈 뿐입니다.
 - 기울기 소실: 두 분포가 떨어져 있으면 최적 판별기가 사이에서 가파르게 1 → 0으로 떨어져 표본 근처의 $d$가 평평합니다. 처방은 판별기 $d(\mathbf x)$를 완만한 $\tilde d(\mathbf x)$로 바꾸는 평활화(LSGAN의 실숫값 출력과 제곱오차, 두 표본 모두에 가우시안을 더하는 인스턴스 잡음), 비포화 손실, 와서스타인 거리입니다.
@@ -670,7 +670,7 @@ GAN은 잠재 변수 $\mathbf z\sim p(\mathbf z)$를 생성기 $\mathbf g(\mathb
 - 야코비안의 방향. 공식의 $\mathbf J$는 **역변환** $\mathbf g$(자료 → 잠재)의 것이고 행렬식을 곱합니다. 생성 방향 $\partial\mathbf f/\partial\mathbf z$를 쓰면 나눠야 합니다: $\det(\partial\mathbf g/\partial\mathbf x)=1/\det(\partial\mathbf f/\partial\mathbf z)$.
 - 기호 $\mathbf g$의 두 뜻. 결합 흐름의 $\mathbf g(\mathbf z_A,\mathbf w)$는 조건자이고, 역변환 $\mathbf g=\mathbf f^{-1}$과 다른 함수입니다.
 - $\mu_i,\sigma_i$가 $x_i$ 자신이나 뒤의 변수에 조금이라도 의존하면 삼각 구조가 깨집니다. $\sigma_i$는 양수여야 하므로 $\sigma_i=\exp(\alpha_i)$로 둡니다.
-- 슬라이드의 $\mathbf z(T)=\int_0^T\mathbf f\,dt$에는 초기값 $\mathbf z(0)$이 빠져 있습니다. 수반 기울기 식의 마이너스는 적분을 $T$에서 0으로 거꾸로 쓸 때의 부호입니다($-\int_T^0=\int_0^T$).
+- 강의 자료의 $\mathbf z(T)=\int_0^T\mathbf f\,dt$에는 초기값 $\mathbf z(0)$이 빠져 있습니다. 수반 기울기 식의 마이너스는 적분을 $T$에서 0으로 거꾸로 쓸 때의 부호입니다($-\int_T^0=\int_0^T$).
 - 정확한 가능도가 곧 좋은 이상 탐지기는 아닙니다. CIFAR-10으로 학습한 흐름이 더 단순한 SVHN 영상에 더 높은 가능도를 주기도 합니다(Nalisnick 등 2019).
 - 흐름 정합은 가능도를 직접 최대화하지 않습니다. 그래도 학습 뒤에는 순간 변수변환 공식으로 정확한 가능도를 계산할 수 있습니다.
 :::
@@ -762,7 +762,7 @@ GAN은 잠재 변수 $\mathbf z\sim p(\mathbf z)$를 생성기 $\mathbf g(\mathb
 - $\mathbf g$가 맞히는 것은 그 단계에 새로 더한 잡음이 아니라 $\mathbf x$에서 $\mathbf z_t$까지 **누적된 잡음 전체**입니다(교재가 같은 기호 $\boldsymbol\epsilon_t$를 씀).
 - 학습의 $\boldsymbol\epsilon$(정답 잡음)과 생성의 $\boldsymbol\epsilon$(새로 더하는 잡음)은 다릅니다. 마지막이 아닌 단계에서 새 잡음을 빼먹으면 다양성이 사라지고 흐린 표본이 나옵니다.
 - 역방향 단계가 가우시안이라는 것은 $\beta_t$가 작을 때의 근사입니다. 단계를 확 줄이면 참 역방향 분포가 다봉이 됩니다.
-- 기호 $\mathcal L(\mathbf w)$의 두 뜻. ELBO의 $\mathcal L(\mathbf w)$는 **최대화할** 하한이고, 슬라이드 15가 같은 기호로 쓴 잡음 예측 손실 $\mathcal L(\mathbf w)$는 **최소화할** 제곱오차라 부호가 반대입니다.
+- 기호 $\mathcal L(\mathbf w)$의 두 뜻. ELBO의 $\mathcal L(\mathbf w)$는 **최대화할** 하한이고, DDPM 학습 알고리즘이 같은 기호로 쓰는 잡음 예측 손실 $\mathcal L(\mathbf w)$는 **최소화할** 제곱오차라 부호가 반대입니다.
 - ELBO 최대화는 가능도 최대화와 같지 않습니다. $q$가 고정이라 틈을 $q$ 쪽에서 줄일 수 없습니다. 유도 척도 $\lambda$도 클수록 좋은 것이 아닙니다(다양성 상실, 과포화).
 :::
 ` },
