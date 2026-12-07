@@ -24,6 +24,10 @@
       F: { name: '의료 영상 특강', en: 'Guest Lecture: CNNs in Medical Imaging', desc: '「CNN as a First Step to Medical AI」(2026-11-10 특강): PET·CT·MRI 영상, 알츠하이머 분류, 분할, 저선량 영상 복원과 생성까지 CNN으로 푸는 의료 영상 문제.' },
       G: { name: '생성 모델', en: 'Generative Models', desc: '적대적 생성 신경망과 CycleGAN, 정규화 흐름(결합·자기회귀·연속 흐름), 오토인코더와 변분 오토인코더, 확산 모델(순방향 인코더·역방향 디코더·점수 매칭·유도 확산)(교재 17–20장).' },
     },
+    ranges: [
+      { name: '중간고사 범위', en: 'Midterm', desc: '01–14단원 · 파트 A–D: 도입, 확률, 신경망과 학습, 합성곱 신경망(교재 1·2·6·7·8·9·10장).', parts: ['A', 'B', 'C', 'D'] },
+      { name: '기말고사 범위', en: 'Final', desc: '15–20단원 · 파트 E–G: 트랜스포머(교재 12장), CNN 의료 영상 특강, 생성 모델(교재 17–20장).', parts: ['E', 'F', 'G'] },
+    ],
     secSource: (sec) => [sec.p ? `Bishop p.${sec.p}` : '', sec.src || ''].filter(Boolean).join(' · '),
     about: '이재성 교수님의 「의료 인공지능 및 소프트웨어 시스템」(2026년 2학기) 강의 슬라이드와 교재 Bishop & Bishop, <em>Deep Learning: Foundations and Concepts</em>(2024)의 1·2·6·7·8·9·10·12·17·18·19·20장을 따라 정리한 시험 대비 노트입니다. 11월 10일 특강 「CNN as a First Step to Medical AI」는 16단원으로 따로 정리했습니다. 기말고사 범위는 15단원(트랜스포머)부터 20단원(확산 모델)까지입니다. 슬라이드의 수식은 모두 옮겨 유도까지 달았고, 슬라이드의 그래프와 도식은 새로 그렸습니다. 절마다 교재 쪽수를 적었고, 설명·예제·문제는 새로 썼습니다.',
     text: {
