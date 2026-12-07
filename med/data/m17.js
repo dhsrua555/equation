@@ -7,11 +7,11 @@ EM.proofs = EM.proofs || [];
     n: 17, part: 'G', title: '적대적 생성 신경망', en: 'Generative Adversarial Networks', ref: 'Bishop §17.1–17.2', plot: 'm17plot',
     fig: R`학습이 진행되며 한 봉우리였던 생성 분포가 두 봉우리의 데이터 밀도(강조선)에 겹쳐 가는 곡선족`,
     tagline: R`위조범(생성기)과 감별사(판별기)를 맞붙여, 밀도를 한 번도 쓰지 않고 자료 분포를 흉내 내는 표본 생성기를 얻습니다.`,
-    summary: R`적대적 생성 신경망(GAN)은 간단한 분포에서 뽑은 잠재 변수 $\mathbf z$를 깊은 망 $\mathbf g(\mathbf z,\mathbf w)$로 바꿔 새 표본을 만듭니다. 판별기 $d(\mathbf x,\boldsymbol\phi)$는 진짜와 합성 표본을 가리는 이진 분류기로 교차 엔트로피 $E_{\text{GAN}}$을 **최소화**하고, 생성기는 같은 오차를 **최대화**하며, 두 망을 번갈아 경사 갱신합니다. 판별기가 최적이면 $d^\star=p_{\text{Data}}/(p_{\text{Data}}+p_G)$이고 생성기의 목적은 $-\ln4+2\,\mathrm{JS}(p_{\text{Data}}\Vert p_G)$가 되어, $p_G=p_{\text{Data}}$에서 판별기가 어디서나 $1/2$을 내는 평형에 이릅니다. 조건 $\mathbf c$를 두 망에 함께 주면 조건부 GAN이 됩니다. 실제 학습은 어렵습니다. 생성기가 일부 모드만 만드는 모드 붕괴, 판별기가 너무 강할 때의 기울기 소실이 대표적이고, 판별기 평활화(LSGAN, 인스턴스 잡음), 포화하지 않는 생성기 손실, 흙 옮기는 거리로 바꾼 WGAN과 기울기 벌점(WGAN-GP)이 그 처방입니다. 영상에서는 전치 합성곱 생성기(DCGAN)와 7천만 모수의 BigGAN, 짝 없는 두 영역을 오가는 CycleGAN(순환 일관성, 의료 영상의 MR→CT 변환)을 보고, 끝으로 잠재 공간의 보간과 벡터 산술로 GAN이 배운 표현을 들여다봅니다.`,
+    summary: R`적대적 생성 신경망(GAN)은 간단한 분포에서 뽑은 잠재 변수 $\mathbf z$를 깊은 망 $\mathbf g(\mathbf z,\mathbf w)$로 바꿔 새 표본을 만듭니다. 판별기 $d(\mathbf x,\boldsymbol\phi)$는 진짜와 합성 표본을 가리는 이진 분류기로 교차 엔트로피 $E_{\text{GAN}}$을 **최소화**하고, 생성기는 같은 오차를 **최대화**하며, 두 망을 번갈아 경사 갱신합니다. 판별기가 최적이면 $d^\star=p_{\text{Data}}/(p_{\text{Data}}+p_G)$이고 오차는 $\ln4-2\,\mathrm{JS}(p_{\text{Data}}\Vert p_G)$가 되어, 이를 최대화하는 생성기는 JS 발산을 줄이며 $p_G=p_{\text{Data}}$에서 판별기가 어디서나 $1/2$을 내는 평형에 이릅니다. 조건 $\mathbf c$를 두 망에 함께 주면 조건부 GAN이 됩니다. 실제 학습은 어렵습니다. 생성기가 일부 모드만 만드는 모드 붕괴, 판별기가 너무 강할 때의 기울기 소실이 대표적이고, 판별기 평활화(LSGAN, 인스턴스 잡음), 포화하지 않는 생성기 손실, 흙 옮기는 거리로 바꾼 WGAN과 기울기 벌점(WGAN-GP)이 그 처방입니다. 영상에서는 전치 합성곱 생성기(DCGAN)와 7천만 모수의 BigGAN, 짝 없는 두 영역을 오가는 CycleGAN(순환 일관성, 의료 영상의 MR→CT 변환)을 보고, 끝으로 잠재 공간의 보간과 벡터 산술로 GAN이 배운 표현을 들여다봅니다.`,
     goals: [
       R`생성 모델 $p(\mathbf x\mid\mathbf w)$와 조건부 생성 모델 $p(\mathbf x\mid\mathbf c,\mathbf w)$, GAN의 잠재 변수·생성기·판별기의 역할과 영합 게임의 구조를 설명할 수 있다`,
-      R`판별기의 교차 엔트로피에서 $E_{\text{GAN}}$을 유도하고, 교대 갱신 $\Delta\boldsymbol\phi=-\lambda\nabla_{\boldsymbol\phi}E$, $\Delta\mathbf w=\lambda\nabla_{\mathbf w}E$를 작은 예에서 손으로 계산할 수 있다`,
-      R`최적 판별기 $d^\star=p_{\text{Data}}/(p_{\text{Data}}+p_G)$와 생성기 목적의 젠슨–섀넌 형태(최솟값 $-\ln4$, 평형에서 $d=1/2$)를 증명할 수 있다`,
+      R`판별기의 교차 엔트로피에서 $E_{\text{GAN}}$을 유도하고, 교대 갱신 $\Delta\boldsymbol\phi=-\lambda\nabla_{\boldsymbol\phi}E_n(\mathbf w,\boldsymbol\phi)$, $\Delta\mathbf w=\lambda\nabla_{\mathbf w}E_n(\mathbf w,\boldsymbol\phi)$를 작은 예에서 손으로 계산할 수 있다`,
+      R`최적 판별기 $d^\star=p_{\text{Data}}/(p_{\text{Data}}+p_G)$와 최적 판별기에서의 오차 $\ln4-2\,\mathrm{JS}$(최댓값 $\ln4$, 평형에서 $d=1/2$)를 증명할 수 있다`,
       R`조건부 GAN의 입력 구조와 오차 함수를 쓰고, 모드 붕괴가 고정된 판별기에 대한 생성기의 최선 응답임을 보일 수 있다`,
       R`판별기가 강할 때 기울기가 사라지는 이유를 로짓으로 계산하고, 판별기 평활화와 비포화 손실이 이를 어떻게 피하는지 설명할 수 있다`,
       R`와서스타인 거리의 정의와 평행이동 예에서 JS 발산과의 차이를 보이고, WGAN의 비평가·가중치 자르기·기울기 벌점을 설명할 수 있다`,
@@ -35,7 +35,7 @@ EM.proofs = EM.proofs || [];
 **GAN의 구성.** 적대적 생성 신경망(GAN, generative adversarial network; Goodfellow 외 2014)은 두 망으로 이루어집니다(슬라이드 4).
 - **잠재 변수**(latent variable) $\mathbf z$: 간단한 분포 $p(\mathbf z)$, 보통 가우시안 $\N(\mathbf z\mid\mathbf 0,\mathbf I)$에서 뽑습니다.
 - **생성기**(generator) $\mathbf x=\mathbf g(\mathbf z,\mathbf w)$: 깊은 신경망으로 무작위 잠재 변수를 그럴듯한 자료로 바꿉니다. $\mathbf z$가 $p(\mathbf z)$를 따르므로 생성된 $\mathbf x$도 어떤 분포 $p_G(\mathbf x)$를 따릅니다.
-- **판별기**(discriminator) $d(\mathbf x,\boldsymbol\phi)\in(0,1)$: 입력이 진짜 훈련 표본일 확률을 내는 이진 분류기로, 출력 $t$는 “진짜/합성”의 판정입니다.
+- **판별기**(discriminator) $d(\mathbf x,\boldsymbol\phi)\in(0,1)$: 입력이 진짜 훈련 표본일 확률을 내는 이진 분류기입니다. 그림의 $t$는 판별기가 맞혀야 할 이진 목표(진짜 $t=1$, 합성 $t=0$)입니다.
 
 :::fig m17Arch
 :::
@@ -79,7 +79,7 @@ $$E(p_G,d)=-\E_{\mathbf x\sim p_{\text{Data}}}[\ln d(\mathbf x)]-\E_{\mathbf x\s
 $\mathbf w$는 둘째 항에만 들어 있습니다. 생성기는 진짜 표본에 대한 판정을 바꿀 수 없고, 자기 표본에 대한 $d$를 키워 $-\ln(1-d)$를 크게 만드는 방법으로만 $E_{\text{GAN}}$을 키웁니다.
 
 :::warn 부호 관례: 교재의 E와 원 논문의 V
-Goodfellow 외(2014)는 값 함수 $V(D,G)=\E_{p_{\text{Data}}}[\ln D(\mathbf x)]+\E_{p(\mathbf z)}[\ln(1-D(G(\mathbf z)))]$를 쓰고 게임을 $\min_G\max_DV$로 적습니다. $V=-E$이므로 교재의 “판별기는 $E$를 최소화, 생성기는 $E$를 최대화”와 같은 말입니다. 문제를 풀 때는 어느 쪽 부호인지 먼저 확인하세요.
+Goodfellow 외(2014)는 값 함수 $V(D,G)=\E_{p_{\text{Data}}}[\ln D(\mathbf x)]+\E_{p(\mathbf z)}[\ln(1-D(G(\mathbf z)))]$를 쓰고 게임을 $\min_G\max_DV$로 적습니다. $V=-E$이므로 교재의 “판별기는 $E$를 최소화, 생성기는 $E$를 최대화”와 같은 말입니다. 논문에서는 최적 판별기에서의 값을 $C(G)=\max_DV(D,G)=-E(p_G,d^\star)$로 쓰지만, 이 단원은 슬라이드를 따라 $d,\ \mathbf g,\ E$만 씁니다. 문제를 풀 때는 어느 쪽 부호인지 먼저 확인하세요.
 :::
 
 **교대 학습.** 판별기는 분류 오차를 줄이고, 생성기는 그 오차를 키워 합성 표본을 점점 진짜와 구별하기 어렵게 만듭니다. 두 망을 역전파와 확률적 경사하강법으로 **번갈아** 갱신합니다(슬라이드 6). 미니배치(또는 표본 $n$)의 오차 $E_n(\mathbf w,\boldsymbol\phi)$로
@@ -136,9 +136,8 @@ KL과 달리 대칭이고, 한쪽 밀도가 0인 곳이 있어도 유한합니�
 
 :::key 젠슨–섀넌 형태의 생성기 목적
 최적 판별기를 넣으면
-$$E(p_G,d^\star)=\ln4-2\,\mathrm{JS}(p_{\text{Data}}\Vert p_G),$$
-$$C(G)\equiv\max_DV(D,G)=-\ln4+2\,\mathrm{JS}(p_{\text{Data}}\Vert p_G)\ge-\ln4.$$
-생성기는 $E$를 최대화(원 논문의 부호로는 $C$를 최소화)하므로 JS 발산을 줄인다. 최적은 $p_G=p_{\text{Data}}$에서만 이루어지고, 그때 $C=-\ln4$, $E=\ln4$, $d^\star(\mathbf x)=\tfrac12$이다.
+$$E(p_G,d^\star)=\ln4-2\,\mathrm{JS}(p_{\text{Data}}\Vert p_G)\le\ln4.$$
+생성기는 $E$를 최대화하므로 JS 발산을 줄인다. 최댓값 $\ln4$는 $p_G=p_{\text{Data}}$에서만 이루어지고, 그때 $d^\star(\mathbf x)=\tfrac12$이다.
 :::
 
 **평형.** 이것이 슬라이드 6의 “이상적인 평형”입니다. 생성 표본이 진짜와 구별되지 않으면 판별기는 진짜와 합성 표본 모두에 $p=0.5$를 줄 수밖에 없고, 그때 $E_{\text{GAN}}=-\ln\tfrac12-\ln\tfrac12=\ln4\approx1.386$입니다. 판별기는 동전 던지기보다 잘할 수 없고, 생성기도 더 속일 여지가 없습니다.
@@ -147,22 +146,22 @@ $$C(G)\equiv\max_DV(D,G)=-\ln4+2\,\mathrm{JS}(p_{\text{Data}}\Vert p_G)\ge-\ln4.
 :::
 
 :::ex 예제 4 — 가우시안 두 개의 최적 판별기
-$p_{\text{Data}}=\N(0,1)$, $p_G=\N(2,1)$일 때 $d^\star(x)$를 구하고 $x=0,1,2$에서 값을 구하세요. 수치 적분으로 $\mathrm{JS}=0.337$일 때 $C(G)$는?
+$p_{\text{Data}}=\N(0,1)$, $p_G=\N(2,1)$일 때 $d^\star(x)$를 구하고 $x=0,1,2$에서 값을 구하세요. 수치 적분으로 $\mathrm{JS}=0.337$일 때 $E(p_G,d^\star)$는?
 ---
 $a^\star=\ln p_{\text{Data}}-\ln p_G=-\tfrac12x^2+\tfrac12(x-2)^2=2-2x$이므로 $d^\star(x)=\sigma(2-2x)$. 분산이 같은 두 가우시안의 로그 비는 $x$의 일차식이라, 최적 판별기는 로지스틱 회귀와 같은 꼴입니다.
 $d^\star(0)=\sigma(2)=0.881$, $d^\star(1)=0.5$(두 밀도가 같은 점), $d^\star(2)=\sigma(-2)=0.119$.
-$C(G)=-\ln4+2(0.337)=-1.386+0.674=-0.713$. 생성기가 평균을 0으로 옮기면 $\mathrm{JS}=0$이 되어 $C=-\ln4$로 내려갑니다.
+$E(p_G,d^\star)=\ln4-2(0.337)=1.386-0.674=0.712$. 생성기가 평균을 0으로 옮기면 $\mathrm{JS}=0$이 되어 $E$가 최댓값 $\ln4$로 올라갑니다.
 :::
 
 :::fig m17Dstar
 :::
 
 :::ex 예제 5 — 이산 분포에서 확인
-세 칸 위의 분포 $p_{\text{Data}}=(\tfrac12,\tfrac12,0)$, $p_G=(0,\tfrac12,\tfrac12)$. 최적 판별기와 $V(d^\star,G)$, JS 발산을 구해 상자의 식을 확인하세요.
+세 칸 위의 분포 $p_{\text{Data}}=(\tfrac12,\tfrac12,0)$, $p_G=(0,\tfrac12,\tfrac12)$. 최적 판별기와 $E(p_G,d^\star)$, JS 발산을 구해 상자의 식을 확인하세요.
 ---
 $d^\star=(1,\ \tfrac12,\ 0)$: 자료만 있는 칸은 1, 둘 다 있는 칸은 1/2, 생성 분포만 있는 칸은 0.
-$$V(d^\star,G)=\tfrac12\ln1+\tfrac12\ln\tfrac12+\tfrac12\ln\big(1-\tfrac12\big)+\tfrac12\ln(1-0)=\ln\tfrac12=-0.693.$$
-$m=(\tfrac14,\tfrac12,\tfrac14)$이고 $\mathrm{KL}(p_{\text{Data}}\Vert m)=\tfrac12\ln2+\tfrac12\ln1=\tfrac12\ln2$, 대칭으로 $\mathrm{KL}(p_G\Vert m)=\tfrac12\ln2$이므로 $\mathrm{JS}=\tfrac12\ln2=0.347$. $-\ln4+2\cdot\tfrac12\ln2=-\ln2$로 일치합니다.
+$$E(p_G,d^\star)=-\Big\{\tfrac12\ln1+\tfrac12\ln\tfrac12+\tfrac12\ln\big(1-\tfrac12\big)+\tfrac12\ln(1-0)\Big\}=\ln2=0.693.$$
+$m=(\tfrac14,\tfrac12,\tfrac14)$이고 $\mathrm{KL}(p_{\text{Data}}\Vert m)=\tfrac12\ln2+\tfrac12\ln1=\tfrac12\ln2$, 대칭으로 $\mathrm{KL}(p_G\Vert m)=\tfrac12\ln2$이므로 $\mathrm{JS}=\tfrac12\ln2=0.347$. $\ln4-2\cdot\tfrac12\ln2=\ln2$로 일치합니다.
 :::
 
 **학습이 끝나면.** 판별기는 버리고 생성기만 남겨 무작위 $\mathbf z$를 그럴듯한 표본으로 바꾸는 데 씁니다. 슬라이드 7의 얼굴들(교재 그림 1.3)은 실제로 존재하지 않는 사람들로, 비지도 학습한 심층 생성 모델이 만든 것입니다.
@@ -239,7 +238,7 @@ $d$의 증가함수의 기댓값(예: 17.1f절의 $\E_{p_G}[\ln d]$)이면 모�
 :::fig m17Smooth
 :::
 
-**판별기를 매끄럽게.** 처방은 판별기 함수를 **평활화**해 기울기 소실을 막고 생성기가 더 많은 정보를 받게 하는 것입니다(슬라이드 10).
+**판별기를 매끄럽게.** 처방은 판별기 함수 $d(\mathbf x)$를 완만하게 바뀌는 $\tilde d(\mathbf x)$로 **평활화**해 기울기 소실을 막고 생성기가 더 많은 정보를 받게 하는 것입니다(슬라이드 10).
 - **최소제곱 GAN**(LSGAN, Mao 외 2017): 판별기의 확률 출력과 교차 엔트로피 대신 **실숫값 출력**과 **최소제곱 오차**를 씁니다. 목표를 진짜 1, 합성 0으로 두면
 $$E_D=\tfrac12\E_{p_{\text{Data}}}\big[(d(\mathbf x)-1)^2\big]+\tfrac12\E_{p(\mathbf z)}\big[d(\mathbf g(\mathbf z))^2\big],\qquad E_G=\tfrac12\E_{p(\mathbf z)}\big[(d(\mathbf g(\mathbf z))-1)^2\big].$$
 시그모이드로 눌리지 않으므로 목표에서 멀리 떨어진 합성 표본일수록 $(d-1)\nabla d$가 커서 오히려 강하게 밀립니다. (점마다 $\tfrac12p_{\text{Data}}(y-1)^2+\tfrac12p_Gy^2$을 최소화하면 $y=p_{\text{Data}}/(p_{\text{Data}}+p_G)$로, 최적점의 비율은 같습니다.)
@@ -251,7 +250,7 @@ $p_{\text{Data}}=\N(-1.5,\ 0.5^2)$, $p_G=\N(1.5,\ 0.5^2)$. (1) 최적 판별기�
 분산이 같은 두 가우시안의 로그 비는
 $$a^\star(x)=\frac{(x-\mu_G)^2-(x-\mu_D)^2}{2\sigma^2}=\frac{(\mu_D-\mu_G)(2x-\mu_D-\mu_G)}{2\sigma^2}.$$
 (1) $\sigma^2=0.25$: $a^\star=-12x$. $x=-1.5$에서 $a=18$, $d^\star=\sigma(18)\approx1-1.5\times10^{-8}$, $\lvert d^{\star\prime}\rvert=12\,\sigma(18)\{1-\sigma(18)\}=1.8\times10^{-7}$. 사실상 0이고, 합성 표본 $x=1.5$에서도 대칭으로 같습니다.
-(2) 잡음을 더하면 두 분포의 분산이 $0.25+1=1.25$가 되어 $\tilde a=-2.4x$. $x=-1.5$에서 $a=3.6$, $\lvert\tilde d'\rvert=2.4\,\sigma(3.6)\{1-\sigma(3.6)\}=0.062$. 기울기가 약 34만 배 커졌습니다.
+(2) 잡음을 더하면 두 분포의 분산이 $0.25+1=1.25$가 되어 평활화한 판별기 $\tilde d=\sigma(\tilde a)$의 로짓은 $\tilde a=-2.4x$. $x=-1.5$에서 $\tilde a=3.6$, $\lvert\tilde d'\rvert=2.4\,\sigma(3.6)\{1-\sigma(3.6)\}=0.062$. 기울기가 약 34만 배 커졌습니다.
 :::
 
 :::warn 평활화의 대가
@@ -302,11 +301,11 @@ $$\frac{\partial}{\partial a}\big[-\ln(1-\sigma(a))\big]=\sigma(a)=d,\qquad \fra
 **와서스타인 GAN(WGAN, Arjovsky 외 2017).** 원래의 적대적 목적을 **와서스타인 거리**(흙 옮기는 거리, Earth Mover's distance)로 바꿉니다. 이 거리는 생성 분포가 자료 분포와 얼마나 다른지를 직접 재고, 직관적으로는 생성 분포를 자료 분포로 **바꾸는 데 필요한 최소의 노력**이라 비슷함의 척도로 더 의미가 있습니다.
 
 :::key 와서스타인 거리
-두 분포 $\mu,\nu$의 $p$차 와서스타인 거리:
-$$W_p(\mu,\nu)=\Big(\inf_{\gamma\in\Pi(\mu,\nu)}\E_{(\mathbf x,\mathbf y)\sim\gamma}\lVert\mathbf x-\mathbf y\rVert^p\Big)^{1/p}$$
-$\Pi(\mu,\nu)$: 주변분포가 각각 $\mu,\nu$인 결합분포(수송 계획) 전체. $\gamma(\mathbf x,\mathbf y)$는 $\mathbf x$에서 $\mathbf y$로 옮기는 질량이다. $\nu$가 $\mu$를 $\boldsymbol\theta$만큼 평행이동한 분포이면
-$$W_1(\mu,\nu)=\lVert\boldsymbol\theta\rVert$$
-이지만, 두 분포의 지지 집합이 겹치지 않으면 거리와 무관하게 $\mathrm{JS}(\mu\Vert\nu)=\ln2$이다.
+두 분포 $\mu_x,\nu_x$의 $p$차 와서스타인 거리:
+$$W_p(\mu_x,\nu_x)=\Big(\inf_{\gamma\in\Pi(\mu_x,\nu_x)}\E_{(\mathbf x,\mathbf y)\sim\gamma}\lVert\mathbf x-\mathbf y\rVert^p\Big)^{1/p}$$
+$\Pi(\mu_x,\nu_x)$: 주변분포가 각각 $\mu_x,\nu_x$인 결합분포(수송 계획) 전체. $\gamma(\mathbf x,\mathbf y)$는 $\mathbf x$에서 $\mathbf y$로 옮기는 질량이다. $\nu_x$가 $\mu_x$를 $\boldsymbol\theta$만큼 평행이동한 분포이면
+$$W_1(\mu_x,\nu_x)=\lVert\boldsymbol\theta\rVert$$
+이지만, 두 분포의 지지 집합이 겹치지 않으면 거리와 무관하게 $\mathrm{JS}(\mu_x\Vert\nu_x)=\ln2$이다. (슬라이드 12의 그림은 같은 거리를 $W_p(\mu^x,\nu^x)$로 위첨자를 써서 적었습니다.)
 :::
 
 :::fig m17Wass
@@ -328,11 +327,11 @@ $\lVert f\rVert_L\le1$은 $\lvert f(\mathbf x)-f(\mathbf y)\rvert\le\lVert\mathb
 - **WGAN-GP**(Gulrajani 외 2017)는 자르기 대신 비평가의 기울기 노름을 1 가까이 두는 **기울기 벌점**(gradient penalty)을 오차에 더합니다.
 
 :::key WGAN-GP 오차 함수
-교재와 슬라이드의 식:
+슬라이드(교재)의 식(둘째 합의 괄호만 바로잡음, 아래 주의 참고):
 $$\begin{aligned}E_{\text{WGAN-GP}}(\mathbf w,\boldsymbol\phi)=&-\frac1{N_{\text{real}}}\sum_{n\in\text{real}}\Big[\ln d(\mathbf x_n,\boldsymbol\phi)-\eta\big(\lVert\nabla_{\mathbf x_n}d(\mathbf x_n,\boldsymbol\phi)\rVert^2-1\big)^2\Big]\\&+\frac1{N_{\text{synth}}}\sum_{n\in\text{synth}}\ln d(\mathbf g(\mathbf z_n,\mathbf w),\boldsymbol\phi)\end{aligned}$$
-$\eta>0$: 벌점의 세기. 비평가는 이것을 최소화하며 기울기 노름이 1에서 벗어나면 벌을 받고, 생성기는 최대화한다(합성 표본의 점수를 키운다). 원 논문의 형태는 로그 없이 실숫값 출력을 그대로 쓰고 벌점을 진짜·합성 표본 사이의 점에서 매긴다:
-$$L=\E_{p_G}[d(\tilde{\mathbf x})]-\E_{p_{\text{Data}}}[d(\mathbf x)]+\eta\,\E_{\hat{\mathbf x}}\big[(\lVert\nabla_{\hat{\mathbf x}}d(\hat{\mathbf x})\rVert-1)^2\big],$$
-$$\hat{\mathbf x}=\epsilon\mathbf x+(1-\epsilon)\tilde{\mathbf x},\qquad \epsilon\sim U(0,1).$$
+$\eta>0$: 벌점의 세기. 비평가는 이것을 최소화하며 기울기 노름이 1에서 벗어나면 벌을 받고, 생성기는 최대화한다(합성 표본의 점수를 키운다). 원 논문의 형태는 로그 없이 실숫값 출력을 그대로 쓰고 벌점을 진짜·합성 표본 사이의 점에서 매긴다(비평가가 최소화):
+$$\E_{\mathbf z\sim p(\mathbf z)}[d(\mathbf g(\mathbf z,\mathbf w),\boldsymbol\phi)]-\E_{\mathbf x\sim p_{\text{Data}}}[d(\mathbf x,\boldsymbol\phi)]+\eta\,\E_{\hat{\mathbf x}}\big[(\lVert\nabla_{\hat{\mathbf x}}d(\hat{\mathbf x},\boldsymbol\phi)\rVert-1)^2\big],$$
+$$\hat{\mathbf x}=\epsilon\mathbf x+(1-\epsilon)\mathbf g(\mathbf z,\mathbf w),\qquad \epsilon\sim U(0,1).$$
 :::
 
 기울기 노름을 **1 근처로** 두는 이유는, 1-립시츠 함수는 기울기 노름이 어디서나 1 이하이고 $W_1$의 최적 비평가는 짝지어 옮겨지는 점들을 잇는 선 위에서 기울기 노름이 정확히 1이기 때문입니다. 이 조정으로 학습이 안정되고, 생성기가 받는 기울기가 강해지며, 기울기 소실과 모드 붕괴가 줄어듭니다.
@@ -363,7 +362,12 @@ $\nabla_{\mathbf x}d=\mathbf a$로 어디서나 같고 $\lVert\mathbf a\rVert^2=
 :::fig m17Dcgan
 :::
 
-슬라이드 오른쪽의 그림은 $3\times3$ 필터, 출력 보폭 2의 전치 합성곱이 $2\times2$ 입력을 $5\times5$로 키우는 모습입니다: $(2-1)\cdot2+3=5$. 해상도를 정확히 두 배로 맞추려면 출력 양 끝을 잘라 내는 패딩을 함께 씁니다.
+슬라이드 오른쪽의 그림은 $3\times3$ 필터, 출력 보폭 2의 전치 합성곱이 $2\times2$ 입력을 $5\times5$로 키우는 모습입니다: $(2-1)\cdot2+3=5$. 입력 한 칸이 자기 값을 곱한 $3\times3$ 무늬를 출력에 찍고, 입력이 한 칸 갈 때 출력에서는 두 칸 가므로 무늬들이 가운데 행과 열에서 겹칩니다.
+
+:::fig tconv2d
+:::
+
+해상도를 정확히 두 배로 맞추려면 출력 양 끝을 잘라 내는 패딩을 함께 씁니다.
 
 :::key 패딩이 있는 전치 합성곱의 출력 크기
 한 변 $J$인 입력, $M\times M$ 필터, 출력 쪽 보폭 $S$, 출력 양 끝에서 잘라 내는 패딩 $P$이면
@@ -485,7 +489,7 @@ GAN의 목적 함수는 생성 분포가 자료 분포와 같기만 요구하고
       { sec: '17.1b', type: 'num', lv: 1, q: R`진짜 표본 두 개에 대한 판별기 출력이 $0.7,\ 0.9$, 합성 표본 두 개에 대한 출력이 $0.3,\ 0.6$일 때 $E_{\text{GAN}}$은? (소수 셋째 자리)`, ans: '0.8675', ansTex: R`\approx0.868`,
         sol: R`$E_{\text{GAN}}=-\tfrac12(\ln0.7+\ln0.9)-\tfrac12(\ln0.7+\ln0.4)=\tfrac12(0.357+0.105)+\tfrac12(0.357+0.916)=0.231+0.637=0.868$. 합성 표본의 항은 $\ln(1-d)$이므로 $1-0.3=0.7$, $1-0.6=0.4$를 씁니다.` },
       { sec: '17.1b', type: 'mc', lv: 2, q: R`GAN의 교대 갱신에 대한 설명으로 옳은 것은?`,
-        choices: [R`판별기와 생성기 모두 $E_{\text{GAN}}$을 경사 하강으로 줄인다`, R`판별기는 $\Delta\boldsymbol\phi=-\lambda\nabla_{\boldsymbol\phi}E$로 오차를 줄이고, 생성기는 $\Delta\mathbf w=\lambda\nabla_{\mathbf w}E$로 같은 오차를 키운다`, R`생성기를 갱신할 때 판별기의 모수도 같은 기울기로 함께 바꾼다`, R`생성기의 기울기는 진짜 표본에 대한 항에서 나온다`], ans: 1,
+        choices: [R`판별기와 생성기 모두 $E_{\text{GAN}}$을 경사 하강으로 줄인다`, R`판별기는 $\Delta\boldsymbol\phi=-\lambda\nabla_{\boldsymbol\phi}E_n(\mathbf w,\boldsymbol\phi)$로 오차를 줄이고, 생성기는 $\Delta\mathbf w=\lambda\nabla_{\mathbf w}E_n(\mathbf w,\boldsymbol\phi)$로 같은 오차를 키운다`, R`생성기를 갱신할 때 판별기의 모수도 같은 기울기로 함께 바꾼다`, R`생성기의 기울기는 진짜 표본에 대한 항에서 나온다`], ans: 1,
         sol: R`판별기는 경사 하강, 생성기는 경사 상승입니다. 생성기 갱신 때 기울기는 판별기를 거쳐 역전파되지만 판별기 모수는 고정합니다. $\mathbf w$는 합성 표본 항에만 들어 있어 진짜 표본 항의 기울기는 0입니다.` },
       { sec: '17.1c', type: 'num', lv: 1, q: R`어떤 점 $\mathbf x$에서 $p_{\text{Data}}(\mathbf x)=0.3$, $p_G(\mathbf x)=0.1$이다. 최적 판별기의 출력 $d^\star(\mathbf x)$는?`, ans: '0.75', ansTex: R`\tfrac{0.3}{0.3+0.1}=0.75`,
         sol: R`$d^\star=\dfrac{p_{\text{Data}}}{p_{\text{Data}}+p_G}=\dfrac{0.3}{0.4}=0.75$. 그 근처에 떨어지는 표본 4개 중 3개가 진짜라는 뜻입니다.` },
@@ -493,13 +497,13 @@ GAN의 목적 함수는 생성 분포가 자료 분포와 같기만 요구하고
         sol: R`$m=(\tfrac34,\tfrac14)$. $\mathrm{KL}(p_{\text{Data}}\Vert m)=\tfrac12\ln\frac{1/2}{3/4}+\tfrac12\ln\frac{1/2}{1/4}=\tfrac12\ln\tfrac23+\tfrac12\ln2=\tfrac12\ln\tfrac43$. $\mathrm{KL}(p_G\Vert m)=1\cdot\ln\frac1{3/4}=\ln\tfrac43$. $\mathrm{JS}=\tfrac12\big(\tfrac12\ln\tfrac43+\ln\tfrac43\big)=\tfrac34\ln\tfrac43=0.2158$.` },
       { sec: '17.1c', type: 'num', lv: 2, q: R`$p_{\text{Data}}=\N(0,1)$, $p_G=\N(2,1)$일 때 최적 판별기의 값 $d^\star(0.5)$는? (소수 셋째 자리)`, ans: '1/(1+e^(-1))', ansTex: R`\sigma(1)\approx0.731`,
         sol: R`$a^\star=\ln p_{\text{Data}}-\ln p_G=-\tfrac12x^2+\tfrac12(x-2)^2=2-2x$. $x=0.5$에서 $a^\star=1$, $d^\star=\sigma(1)=\frac1{1+e^{-1}}=0.731$.` },
-      { sec: '17.1c', type: 'open', lv: 3, proof: true, q: R`판별기가 임의의 함수를 표현할 수 있다고 하자. (1) 생성기를 고정했을 때 $E(p_G,d)=-\E_{p_{\text{Data}}}[\ln d]-\E_{p_G}[\ln(1-d)]$를 최소화하는 $d^\star$를 구하고, (2) $C(G)=-E(p_G,d^\star)=-\ln4+2\,\mathrm{JS}(p_{\text{Data}}\Vert p_G)$임을 보인 뒤, (3) $C(G)$의 최솟값과 그때의 $p_G$, $d^\star$를 구하세요.`,
+      { sec: '17.1c', type: 'open', lv: 3, proof: true, q: R`판별기가 임의의 함수를 표현할 수 있다고 하자. (1) 생성기를 고정했을 때 $E(p_G,d)=-\E_{p_{\text{Data}}}[\ln d]-\E_{p_G}[\ln(1-d)]$를 최소화하는 $d^\star$를 구하고, (2) $E(p_G,d^\star)=\ln4-2\,\mathrm{JS}(p_{\text{Data}}\Vert p_G)$임을 보인 뒤, (3) 생성기가 이를 최대화할 때의 최댓값과 그때의 $p_G$, $d^\star$를 구하세요.`,
         sol: R`
 (1) 적분을 점마다 최소화합니다. 점 $\mathbf x$에서 $a=p_{\text{Data}}(\mathbf x)$, $b=p_G(\mathbf x)$라 하면 $f(y)=-a\ln y-b\ln(1-y)$, $f'(y)=-\frac ay+\frac b{1-y}=0$에서 $y=\frac a{a+b}$. $f''(y)=\frac a{y^2}+\frac b{(1-y)^2}>0$이라 최솟점입니다. 따라서 $d^\star=\frac{p_{\text{Data}}}{p_{\text{Data}}+p_G}$.
 (2) $m=\tfrac12(p_{\text{Data}}+p_G)$로 두면 $d^\star=\frac{p_{\text{Data}}}{2m}$, $1-d^\star=\frac{p_G}{2m}$.
-$$C(G)=\E_{p_{\text{Data}}}\Big[\ln\frac{p_{\text{Data}}}{m}\Big]-\ln2+\E_{p_G}\Big[\ln\frac{p_G}{m}\Big]-\ln2=\mathrm{KL}(p_{\text{Data}}\Vert m)+\mathrm{KL}(p_G\Vert m)-\ln4=2\,\mathrm{JS}-\ln4.$$
-(3) $\mathrm{JS}\ge0$이고 두 KL이 모두 0일 때, 곧 $p_{\text{Data}}=m=p_G$일 때만 0입니다. 최솟값 $C=-\ln4$, 그때 $p_G=p_{\text{Data}}$, $d^\star=\tfrac12$ (판별기가 어디서나 반반).`,
-        rubric: R`점마다 최소화와 $d^\star$ 유도·이계도함수 확인(3점), $m$을 써서 두 KL과 $-\ln4$로 정리(4점), JS의 비음성과 등호 조건으로 최솟값 $-\ln4$, $p_G=p_{\text{Data}}$, $d^\star=1/2$(3점).` },
+$$E(p_G,d^\star)=-\E_{p_{\text{Data}}}\Big[\ln\frac{p_{\text{Data}}}{m}\Big]+\ln2-\E_{p_G}\Big[\ln\frac{p_G}{m}\Big]+\ln2=\ln4-\mathrm{KL}(p_{\text{Data}}\Vert m)-\mathrm{KL}(p_G\Vert m)=\ln4-2\,\mathrm{JS}.$$
+(3) $\mathrm{JS}\ge0$이고 두 KL이 모두 0일 때, 곧 $p_{\text{Data}}=m=p_G$일 때만 0입니다. 최댓값 $E=\ln4$, 그때 $p_G=p_{\text{Data}}$, $d^\star=\tfrac12$ (판별기가 어디서나 반반).`,
+        rubric: R`점마다 최소화와 $d^\star$ 유도·이계도함수 확인(3점), $m$을 써서 두 KL과 $-\ln4$로 정리(4점), JS의 비음성과 등호 조건으로 최댓값 $\ln4$, $p_G=p_{\text{Data}}$, $d^\star=1/2$(3점).` },
       { sec: '17.1d', type: 'num', lv: 2, q: R`$\mathbf z\in\mathbb R^{100}$에 5개 클래스의 원-핫 $\mathbf c$를 이어 붙여 $4\times4\times1024$ 특징 맵으로 투영하는 cGAN 생성기 첫 선형층의 가중치 수(편향 제외)는?`, ans: '1720320', ansTex: R`105\times16{,}384=1{,}720{,}320`,
         sol: R`입력 $100+5=105$차원, 출력 $4\cdot4\cdot1024=16{,}384$차원이므로 $105\times16{,}384=1{,}720{,}320$. 조건을 넣느라 늘어난 것은 $5\times16{,}384=81{,}920$개뿐입니다.` },
       { sec: '17.1d', type: 'mc', lv: 2, q: R`조건부 GAN에서 생성기에만 $\mathbf c$를 주고 판별기에는 주지 않으면 어떤 일이 생기는가?`,
@@ -517,10 +521,10 @@ $$C(G)=\E_{p_{\text{Data}}}\Big[\ln\frac{p_{\text{Data}}}{m}\Big]-\ln2+\E_{p_G}\
         sol: R`바뀌는 것은 생성기의 목적뿐입니다. 원래 목적의 로짓 기울기는 $d$라 $d\approx0$에서 포화하고, 수정 목적은 $1-d$라 포화하지 않습니다. 평형($p_G=p_{\text{Data}}$, $d=\tfrac12$)은 같습니다.` },
       { sec: '17.1g', type: 'num', lv: 2, q: R`1차원에서 진짜 표본 $\{0,1,5\}$와 생성 표본 $\{3,2,3\}$의 경험 분포 사이의 와서스타인 거리 $W_1$은?`, ans: '2', ansTex: R`W_1=2`,
         sol: R`정렬해 순서대로 짝지으면 $(0,2),(1,3),(5,3)$이므로 $W_1=\tfrac13(2+2+2)=2$. 두 집합은 겹치는 점이 없으므로 JS 발산은 $\ln2$로, 거리 정보를 주지 못합니다.` },
-      { sec: '17.1g', type: 'open', lv: 3, proof: true, q: R`(1) 점질량 $\delta_0$과 $\delta_\theta$ 사이의 JS 발산을 $\theta$의 함수로 구하고, (2) 1차원 분포 $\mu$와 그것을 $\theta$만큼 평행이동한 분포 $\nu$ 사이의 $W_1(\mu,\nu)=\lvert\theta\rvert$를 증명하세요. (3) 이 결과로 WGAN이 원래 GAN보다 생성기에 쓸모 있는 기울기를 주는 이유를 설명하세요.`,
+      { sec: '17.1g', type: 'open', lv: 3, proof: true, q: R`(1) 점질량 $\delta_0$과 $\delta_\theta$ 사이의 JS 발산을 $\theta$의 함수로 구하고, (2) 1차원 분포 $\mu_x$와 그것을 $\theta$만큼 평행이동한 분포 $\nu_x$ 사이의 $W_1(\mu_x,\nu_x)=\lvert\theta\rvert$를 증명하세요. (3) 이 결과로 WGAN이 원래 GAN보다 생성기에 쓸모 있는 기울기를 주는 이유를 설명하세요.`,
         sol: R`
 (1) $\theta\ne0$이면 두 질량이 겹치지 않아 $m=\tfrac12(\delta_0+\delta_\theta)$이고 $\mathrm{KL}(\delta_0\Vert m)=\ln\frac1{1/2}=\ln2$, 대칭으로 같으므로 $\mathrm{JS}=\ln2$. $\theta=0$이면 0. 곧 $\theta=0$에서만 불연속으로 떨어지고 그 밖에서는 상수라 $\theta$에 대한 기울기가 0입니다.
-(2) 위: $X\sim\mu$로 두고 $Y=X+\theta$인 결합 분포를 쓰면 $\E\lvert X-Y\rvert=\lvert\theta\rvert$이므로 $W_1\le\lvert\theta\rvert$. 아래: 주변분포가 $\mu,\nu$인 어떤 결합 분포든 $\E\lvert X-Y\rvert\ge\lvert\E[X-Y]\rvert=\lvert\E_\mu X-\E_\nu Y\rvert=\lvert\theta\rvert$ (옌센 부등식, 절댓값은 볼록). 따라서 $W_1=\lvert\theta\rvert$.
+(2) 위: $X\sim\mu_x$로 두고 $Y=X+\theta$인 결합 분포를 쓰면 $\E\lvert X-Y\rvert=\lvert\theta\rvert$이므로 $W_1\le\lvert\theta\rvert$. 아래: 주변분포가 $\mu_x,\nu_x$인 어떤 결합 분포든 $\E\lvert X-Y\rvert\ge\lvert\E[X-Y]\rvert=\lvert\E_{\mu_x}X-\E_{\nu_x}Y\rvert=\lvert\theta\rvert$ (옌센 부등식, 절댓값은 볼록). 따라서 $W_1=\lvert\theta\rvert$.
 (3) 생성 분포가 자료와 멀리 떨어져 있을 때 JS는 $\ln2$로 일정해 원래 GAN의 목적은 평평하지만, $W_1$은 거리에 비례해 줄어들므로 기울기 $\operatorname{sign}\theta$가 어디서나 생성기를 자료 쪽으로 밉니다. 실제로는 1-립시츠 비평가로 $W_1$을 근사하고, 가중치 자르기나 기울기 벌점으로 립시츠 조건을 지킵니다.`,
         rubric: R`JS가 $\theta\ne0$에서 $\ln2$로 일정함(3점), 평행이동 결합으로 상한과 옌센으로 하한을 보여 $W_1=\lvert\theta\rvert$(4점), 기울기 관점의 비교와 비평가·립시츠 조건 언급(3점).` },
       { sec: '17.2', type: 'num', lv: 2, q: R`DCGAN형 생성기에서 $16\times16\times512$를 $32\times32\times256$으로 바꾸는 전치 합성곱(필터 $4\times4$, 보폭 2, 패딩 1)의 가중치 수(편향 제외)는?`, ans: '2097152', ansTex: R`4\cdot4\cdot512\cdot256=2{,}097{,}152`,
@@ -575,21 +579,21 @@ $$d^\star(\mathbf x,\mathbf c)=\frac{p_{\text{Data}}(\mathbf x\mid\mathbf c)p(\m
 $p(\mathbf c)$가 약분되므로 조건마다 무조건부 결과와 같은 꼴이고, 다음 증명을 조건마다 적용하면 평형은 모든 $\mathbf c$에서 $p_G(\mathbf x\mid\mathbf c)=p_{\text{Data}}(\mathbf x\mid\mathbf c)$입니다.`,
     note: R`분산이 같은 두 가우시안이면 $\ln p_{\text{Data}}-\ln p_G$가 $\mathbf x$의 일차식이라 최적 판별기는 정확히 로지스틱 회귀입니다(예제 4). 판별기가 밀도 비를 배운다는 사실은 GAN 밖에서도 “분류로 밀도 비 추정하기”라는 기법으로 쓰입니다.` },
 
-  { ch: 'ch17', id: 'm17-js', title: '최적 판별기에서 생성기 목적은 −ln 4 + 2 JS', keys: ['젠슨–섀넌 형태의 생성기 목적'],
+  { ch: 'ch17', id: 'm17-js', title: '최적 판별기에서 오차는 ln 4 − 2 JS', keys: ['젠슨–섀넌 형태의 생성기 목적'],
     tags: 'Jensen-Shannon divergence GAN global optimum minus log 4 equilibrium 젠슨 섀넌 발산 전역 최적 평형',
-    stmt: R`$C(G)=-E(p_G,d^\star)=\E_{p_{\text{Data}}}[\ln d^\star]+\E_{p_G}[\ln(1-d^\star)]$은 $-\ln4+2\,\mathrm{JS}(p_{\text{Data}}\Vert p_G)$와 같다. $0\le\mathrm{JS}\le\ln2$이므로 $-\ln4\le C(G)\le0$이고, 최솟값 $-\ln4$는 $p_G=p_{\text{Data}}$일 때만 이루어지며 그때 $d^\star\equiv\tfrac12$이다.`,
+    stmt: R`$E(p_G,d^\star)=-\E_{p_{\text{Data}}}[\ln d^\star]-\E_{p_G}[\ln(1-d^\star)]$은 $\ln4-2\,\mathrm{JS}(p_{\text{Data}}\Vert p_G)$와 같다. $0\le\mathrm{JS}\le\ln2$이므로 $0\le E(p_G,d^\star)\le\ln4$이고, 최댓값 $\ln4$는 $p_G=p_{\text{Data}}$일 때만 이루어지며 그때 $d^\star\equiv\tfrac12$이다.`,
     body: R`
 **대입.** $m=\tfrac12(p_{\text{Data}}+p_G)$로 두면 $d^\star=\frac{p_{\text{Data}}}{2m}$, $1-d^\star=\frac{p_G}{2m}$입니다.
-$$C(G)=\int p_{\text{Data}}\ln\frac{p_{\text{Data}}}{2m}\,d\mathbf x+\int p_G\ln\frac{p_G}{2m}\,d\mathbf x.$$
+$$E(p_G,d^\star)=-\int p_{\text{Data}}\ln\frac{p_{\text{Data}}}{2m}\,d\mathbf x-\int p_G\ln\frac{p_G}{2m}\,d\mathbf x.$$
 $\ln\frac{p}{2m}=\ln\frac pm-\ln2$이고 $\int p_{\text{Data}}=\int p_G=1$이므로
-$$C(G)=\mathrm{KL}(p_{\text{Data}}\Vert m)+\mathrm{KL}(p_G\Vert m)-2\ln2=2\,\mathrm{JS}(p_{\text{Data}}\Vert p_G)-\ln4.$$
+$$E(p_G,d^\star)=2\ln2-\mathrm{KL}(p_{\text{Data}}\Vert m)-\mathrm{KL}(p_G\Vert m)=\ln4-2\,\mathrm{JS}(p_{\text{Data}}\Vert p_G).$$
 
-**하한.** KL 발산은 0 이상이고 두 분포가 같을 때만 0입니다. 따라서 $\mathrm{JS}\ge0$, 등호는 $p_{\text{Data}}=m$이고 $p_G=m$일 때, 곧 $p_G=p_{\text{Data}}$일 때뿐입니다. 이때 $C(G)=-\ln4$, $d^\star=\frac{p_{\text{Data}}}{2p_{\text{Data}}}=\tfrac12$.
+**최댓값.** KL 발산은 0 이상이고 두 분포가 같을 때만 0입니다. 따라서 $\mathrm{JS}\ge0$, 등호는 $p_{\text{Data}}=m$이고 $p_G=m$일 때, 곧 $p_G=p_{\text{Data}}$일 때뿐입니다. 이때 $E(p_G,d^\star)=\ln4$, $d^\star=\frac{p_{\text{Data}}}{2p_{\text{Data}}}=\tfrac12$.
 
-**상한.** $\frac{p}{m}=\frac{2p}{p+q}\le2$이므로 $\mathrm{KL}(p\Vert m)=\int p\ln\frac pm\le\int p\ln2=\ln2$. 두 KL이 모두 $\ln2$ 이하라 $\mathrm{JS}\le\ln2$, $C(G)\le0$. 등호는 두 분포의 지지 집합이 겹치지 않을 때($p_{\text{Data}}p_G=0$이 거의 어디서나)이며, 이때 $d^\star$는 자료 위에서 1, 생성 표본 위에서 0인 완벽한 판별기입니다.
+**최솟값.** $\frac{p}{m}=\frac{2p}{p+q}\le2$이므로 $\mathrm{KL}(p\Vert m)=\int p\ln\frac pm\le\int p\ln2=\ln2$. 두 KL이 모두 $\ln2$ 이하라 $\mathrm{JS}\le\ln2$, $E(p_G,d^\star)\ge0$. 등호는 두 분포의 지지 집합이 겹치지 않을 때($p_{\text{Data}}p_G=0$이 거의 어디서나)이며, 이때 $d^\star$는 자료 위에서 1, 생성 표본 위에서 0인 완벽한 판별기입니다.
 
-교재의 부호로는 $E(p_G,d^\star)=\ln4-2\,\mathrm{JS}\in[0,\ln4]$이고, 생성기는 이것을 최대화해 $p_G=p_{\text{Data}}$에서 $E=\ln4$에 이릅니다.`,
-    note: R`상한이 이루어지는 경우가 곧 17.1e절의 기울기 소실입니다. 지지 집합이 겹치지 않는 한 생성기를 조금 움직여도 $C(G)=0$이 그대로라, JS를 목적으로 쓰는 생성기는 방향을 잃습니다.` },
+생성기는 이것을 최대화하므로 $p_G=p_{\text{Data}}$에서 $E=\ln4$에 이릅니다.`,
+    note: R`최솟값 $0$이 이루어지는 경우가 곧 17.1e절의 기울기 소실입니다. 지지 집합이 겹치지 않는 한 생성기를 조금 움직여도 $E(p_G,d^\star)=0$이 그대로라, JS를 목적으로 쓰는 생성기는 방향을 잃습니다.` },
 
   { ch: 'ch17', id: 'm17-collapse', title: '고정된 판별기에 대한 최선 응답은 한 점으로의 붕괴', keys: ['고정된 판별기에 대한 생성기의 최선 응답'],
     tags: 'mode collapse best response fixed discriminator point mass 모드 붕괴 최선 응답 점질량',
@@ -622,20 +626,20 @@ $d$에 대한 기울기 $\frac1d$가 커지는 만큼 시그모이드의 작은 
 
   { ch: 'ch17', id: 'm17-wjs', title: '평행이동에서 W₁은 거리에 비례하고 JS는 ln 2로 포화한다', keys: ['와서스타인 거리'],
     tags: 'Wasserstein earth mover distance translation Jensen-Shannon disjoint support WGAN 와서스타인 흙 옮기는 거리 평행이동 지지 집합',
-    stmt: R`(1) 지지 집합이 겹치지 않는 두 분포 $p,q$에 대해 $\mathrm{JS}(p\Vert q)=\ln2$이다. (2) $X\sim\mu$이고 $\nu$가 $X+\boldsymbol\theta$의 분포이면 $W_1(\mu,\nu)=\lVert\boldsymbol\theta\rVert$이다.`,
+    stmt: R`(1) 지지 집합이 겹치지 않는 두 분포 $p,q$에 대해 $\mathrm{JS}(p\Vert q)=\ln2$이다. (2) $X\sim\mu_x$이고 $\nu_x$가 $X+\boldsymbol\theta$의 분포이면 $W_1(\mu_x,\nu_x)=\lVert\boldsymbol\theta\rVert$이다.`,
     body: R`
 **(1) JS.** 지지 집합이 겹치지 않으면 $p$의 지지 집합 위에서 $q=0$이라 $m=\tfrac12p$이고
 $$\mathrm{KL}(p\Vert m)=\int p\ln\frac{p}{p/2}\,d\mathbf x=\ln2.$$
 같은 이유로 $\mathrm{KL}(q\Vert m)=\ln2$이므로 $\mathrm{JS}=\tfrac12(\ln2+\ln2)=\ln2$. 두 분포가 얼마나 떨어져 있는지와 무관합니다. 예: $\delta_0$과 $\delta_\theta$는 $\theta\ne0$이면 $\mathrm{JS}=\ln2$, $\theta=0$이면 0.
 
-**(2) 상한.** $Y=X+\boldsymbol\theta$로 두면 $(X,Y)$의 주변분포는 $\mu,\nu$이므로 수송 계획의 하나이고, $\E\lVert X-Y\rVert=\lVert\boldsymbol\theta\rVert$. 하한(inf)은 이보다 작거나 같으므로 $W_1\le\lVert\boldsymbol\theta\rVert$.
+**(2) 상한.** $Y=X+\boldsymbol\theta$로 두면 $(X,Y)$의 주변분포는 $\mu_x,\nu_x$이므로 수송 계획의 하나이고, $\E\lVert X-Y\rVert=\lVert\boldsymbol\theta\rVert$. 하한(inf)은 이보다 작거나 같으므로 $W_1\le\lVert\boldsymbol\theta\rVert$.
 
-**(2) 하한.** 주변분포가 $\mu,\nu$인 어떤 결합분포 $\gamma$에 대해서도, 노름은 볼록함수이므로 옌센 부등식에서
-$$\E_\gamma\lVert X-Y\rVert\ge\lVert\E_\gamma[X-Y]\rVert=\lVert\E_\mu[X]-\E_\nu[Y]\rVert=\lVert\boldsymbol\theta\rVert.$$
-($\E_\nu[Y]=\E_\mu[X]+\boldsymbol\theta$.) 모든 $\gamma$에서 성립하므로 하한도 $\lVert\boldsymbol\theta\rVert$ 이상입니다. 두 부등식을 합치면 $W_1=\lVert\boldsymbol\theta\rVert$.
+**(2) 하한.** 주변분포가 $\mu_x,\nu_x$인 어떤 결합분포 $\gamma$에 대해서도, 노름은 볼록함수이므로 옌센 부등식에서
+$$\E_\gamma\lVert X-Y\rVert\ge\lVert\E_\gamma[X-Y]\rVert=\lVert\E_{\mu_x}[X]-\E_{\nu_x}[Y]\rVert=\lVert\boldsymbol\theta\rVert.$$
+($\E_{\nu_x}[Y]=\E_{\mu_x}[X]+\boldsymbol\theta$.) 모든 $\gamma$에서 성립하므로 하한도 $\lVert\boldsymbol\theta\rVert$ 이상입니다. 두 부등식을 합치면 $W_1=\lVert\boldsymbol\theta\rVert$.
 
 **뜻.** $\boldsymbol\theta$에 대한 기울기는 $\boldsymbol\theta/\lVert\boldsymbol\theta\rVert$로 $\boldsymbol\theta\ne\mathbf 0$인 모든 곳에서 크기가 1인 반면, JS는 $\boldsymbol\theta\ne\mathbf 0$에서 상수라 기울기가 0입니다. 생성 분포가 자료와 멀리 떨어진 학습 초기에 WGAN이 쓸모 있는 신호를 주는 이유입니다.`,
-    note: R`하한 논증은 평균의 차이 $\lVert\E_\mu X-\E_\nu Y\rVert$가 언제나 $W_1$의 하한이라는 일반적인 사실을 보여 줍니다. 평행이동에서는 이 하한이 정확히 이루어집니다.` },
+    note: R`하한 논증은 평균의 차이 $\lVert\E_{\mu_x}X-\E_{\nu_x}Y\rVert$가 언제나 $W_1$의 하한이라는 일반적인 사실을 보여 줍니다. 평행이동에서는 이 하한이 정확히 이루어집니다.` },
 
   { ch: 'ch17', id: 'm17-tsize', title: '패딩이 있는 전치 합성곱의 출력 크기', keys: ['패딩이 있는 전치 합성곱의 출력 크기'],
     tags: 'transpose convolution output size stride padding DCGAN upsampling 전치 합성곱 출력 크기 보폭 패딩 업샘플링',
