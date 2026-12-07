@@ -211,7 +211,10 @@ $\tilde x=2$이면 점수 $-1.6$, 출력 $y^\star=1.6$. 밀도가 높은 원점 
 :::fig m19MAE
 :::
 
-**80%를 가려도.** 슬라이드 11은 패치의 80%를 가린 입력, MAE의 재구성, 원본을 나란히 보여 줍니다(시계, 치타, 버스, 찬장). 재구성은 흐릿하지만 시계의 둥근 테두리와 바늘, 치타의 얼굴 윤곽, 버스의 창 배열처럼 장면의 구조는 제자리에 있습니다. 세부 질감은 놓쳐도 장면이 무엇인지는 이해하고 있다는 뜻입니다.
+**80%를 가려도.** 아래 그림은 패치의 80%를 가린 입력, MAE의 재구성, 원본을 나란히 놓은 것입니다. 재구성은 흐릿하지만 시계의 둥근 테두리와 바늘, 버스의 창 배열, 찬장의 선반, 얼룩무늬 동물의 얼굴 윤곽처럼 장면의 구조는 제자리에 있습니다. 세부 질감은 놓쳐도 장면이 무엇인지는 이해하고 있다는 뜻입니다.
+
+:::fig m19MaeDemo
+:::
 
 **가리는 비율.** 영상은 공간적 중복이 커서 이웃 패치로부터 보간만 해도 많이 맞힐 수 있습니다. 그래서 가리는 비율을 크게 해야 과제가 쉬워지지 않습니다.
 - BERT(언어): 토큰의 약 15%를 가린다[[ch15:12.3b|BERT의 마스크 언어 모델링.]].
@@ -284,12 +287,12 @@ $p(x\mid z)$는 $\lvert z-2\rvert>0.3$ (디코더 표준편차의 3배)이면 �
 $\ln p(\mathbf x)$는 직접 계산할 수 없지만, 그 **아래에 바닥**을 하나 깔 수는 있습니다. 바닥(ELBO)은 계산할 수 있고, 바닥을 밀어 올리면 천장(로그 가능도)이 함께 올라가거나 바닥과 천장 사이의 틈이 좁아집니다. 둘 다 우리가 원하는 일입니다.
 :::
 
-**유도.** 인코더가 정하는 아무 분포 $q(\mathbf z\mid\mathbf x,\boldsymbol\phi)$나 하나 고릅니다(추론 모델, 변분 모수 $\boldsymbol\phi$). $\ln p(\mathbf x\mid\mathbf w)$는 $\mathbf z$와 무관하므로 $q$에 대한 기댓값을 취해도 그대로입니다. 아래 네 줄이 슬라이드 17의 식 (2.5)–(2.8)입니다.
+**유도.** 인코더가 정하는 아무 분포 $q(\mathbf z\mid\mathbf x,\boldsymbol\phi)$나 하나 고릅니다(추론 모델, 변분 모수 $\boldsymbol\phi$). $\ln p(\mathbf x\mid\mathbf w)$는 $\mathbf z$와 무관하므로 $q$에 대한 기댓값을 취해도 그대로입니다. 아래 네 줄이 그 유도입니다.
 $$\begin{aligned}\ln p(\mathbf x\mid\mathbf w)&=\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}\big[\ln p(\mathbf x\mid\mathbf w)\big]\\&=\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}\Big[\ln\frac{p(\mathbf x,\mathbf z\mid\mathbf w)}{p(\mathbf z\mid\mathbf x,\mathbf w)}\Big]\\&=\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}\Big[\ln\frac{p(\mathbf x,\mathbf z\mid\mathbf w)\,q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)\,p(\mathbf z\mid\mathbf x,\mathbf w)}\Big]\\&=\underbrace{\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}\Big[\ln\frac{p(\mathbf x,\mathbf z\mid\mathbf w)}{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}\Big]}_{=\mathcal L(\mathbf w,\boldsymbol\phi)\ \text{(ELBO)}}+\underbrace{\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}\Big[\ln\frac{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}{p(\mathbf z\mid\mathbf x,\mathbf w)}\Big]}_{=D_{\mathrm{KL}}(q(\mathbf z\mid\mathbf x,\boldsymbol\phi)\Vert p(\mathbf z\mid\mathbf x,\mathbf w))}\end{aligned}$$
 둘째 줄은 곱의 규칙 $p(\mathbf x,\mathbf z\mid\mathbf w)=p(\mathbf z\mid\mathbf x,\mathbf w)\,p(\mathbf x\mid\mathbf w)$, 셋째 줄은 분자와 분모에 같은 $q$를 곱한 것, 넷째 줄은 로그를 둘로 나눈 것입니다.
 
-:::note 슬라이드 17의 표기
-슬라이드 17은 Kingma와 Welling(2019)의 유도를 그대로 옮겨 디코더 모수를 $\boldsymbol\theta$로, 로그를 $\log$로 씁니다: $p_{\boldsymbol\theta}(\mathbf x)$, $p_{\boldsymbol\theta}(\mathbf z\mid\mathbf x)$, $q_{\boldsymbol\phi}(\mathbf z\mid\mathbf x)$, ELBO $\mathcal L_{\boldsymbol\theta,\boldsymbol\phi}(\mathbf x)$. 이 단원은 나머지 슬라이드(15–16, 19–20)와 교재의 표기를 따라 $p_{\boldsymbol\theta}(\mathbf x)\to p(\mathbf x\mid\mathbf w)$, $q_{\boldsymbol\phi}(\mathbf z\mid\mathbf x)\to q(\mathbf z\mid\mathbf x,\boldsymbol\phi)$, $\mathcal L_{\boldsymbol\theta,\boldsymbol\phi}(\mathbf x)\to\mathcal L(\mathbf w,\boldsymbol\phi)$, $\log\to\ln$으로 씁니다. 식의 내용은 같습니다.
+:::note 다른 표기
+Kingma와 Welling(2019) 등 VAE 문헌은 디코더 모수를 $\boldsymbol\theta$로, 로그를 $\log$로 씁니다: $p_{\boldsymbol\theta}(\mathbf x)$, $p_{\boldsymbol\theta}(\mathbf z\mid\mathbf x)$, $q_{\boldsymbol\phi}(\mathbf z\mid\mathbf x)$, ELBO $\mathcal L_{\boldsymbol\theta,\boldsymbol\phi}(\mathbf x)$. 이 단원은 교재의 표기를 따라 $p_{\boldsymbol\theta}(\mathbf x)\to p(\mathbf x\mid\mathbf w)$, $q_{\boldsymbol\phi}(\mathbf z\mid\mathbf x)\to q(\mathbf z\mid\mathbf x,\boldsymbol\phi)$, $\mathcal L_{\boldsymbol\theta,\boldsymbol\phi}(\mathbf x)\to\mathcal L(\mathbf w,\boldsymbol\phi)$, $\log\to\ln$으로 씁니다. 식의 내용은 같습니다.
 :::
 
 :::key ELBO 분해
@@ -308,7 +311,7 @@ $$\ln p(\mathbf x)=\ln\int q(\mathbf z\mid\mathbf x)\frac{p(\mathbf x,\mathbf z)
 1. 주변 가능도 $p(\mathbf x\mid\mathbf w)$를 근사적으로 최대화한다. 생성 모델이 좋아진다.
 2. 근사 $q(\mathbf z\mid\mathbf x,\boldsymbol\phi)$와 참 사후분포 $p(\mathbf z\mid\mathbf x,\mathbf w)$의 KL 발산을 줄인다. 인코더가 좋아진다.
 
-슬라이드 17 오른쪽의 그림이 이 구조를 한눈에 보여 줍니다. 자료 집합은 $\mathbf x$ 공간의 복잡한 모양 위에 놓여 있고, 인코더 $q(\mathbf z\mid\mathbf x,\boldsymbol\phi)$는 자료점 하나를 $\mathbf z$ 공간의 작은 분포로, 디코더 $p(\mathbf x\mid\mathbf z,\mathbf w)$는 $\mathbf z$ 공간의 점 하나를 $\mathbf x$ 공간의 작은 분포로 보냅니다. $\mathbf z$ 공간 전체에는 단순한 사전분포 $p(\mathbf z)$가 깔려 있습니다.
+아래 그림이 이 구조를 한눈에 보여 줍니다. 자료 집합은 $\mathbf x$ 공간의 복잡한 모양 위에 놓여 있고, 인코더 $q(\mathbf z\mid\mathbf x,\boldsymbol\phi)$는 자료점 하나를 $\mathbf z$ 공간의 작은 분포로, 디코더 $p(\mathbf x\mid\mathbf z,\mathbf w)$는 $\mathbf z$ 공간의 점 하나를 $\mathbf x$ 공간의 작은 분포로 보냅니다. $\mathbf z$ 공간 전체에는 단순한 사전분포 $p(\mathbf z)$가 깔려 있습니다.
 
 :::fig m19Loop
 :::
@@ -320,7 +323,7 @@ $$\mathcal L(\mathbf w,\boldsymbol\phi)=\underbrace{\E_{q(\mathbf z\mid\mathbf x
 첫 항: 인코딩한 $\mathbf z$에서 $\mathbf x$를 얼마나 잘 되살리나(오토인코더의 재구성 오차에 해당). 둘째 항: 인코더의 분포가 사전분포 $\N(\mathbf 0,\mathbf I)$에서 얼마나 벗어나나.
 :::
 
-그래서 ELBO의 최대화는 **재구성 품질을 높이는 동시에 잠재 공간을 규제**합니다. 슬라이드 18의 MNIST(손글씨 숫자 0–9) 예가 두 항의 역할을 보여 줍니다.
+그래서 ELBO의 최대화는 **재구성 품질을 높이는 동시에 잠재 공간을 규제**합니다. MNIST(손글씨 숫자 0–9)의 2차원 잠재 공간을 보면 두 항의 역할이 드러납니다.
 - **재구성 손실만**: 숫자별 코드가 서로 떨어진 덩어리를 이루고, 덩어리 사이에 빈 곳이 많습니다. 결정론적 오토인코더와 같습니다.
 - **KL 발산만**: 모든 코드가 원점 근처 하나의 구름에 뒤섞여 숫자를 구별하지 못하고, 재구성도 되지 않습니다.
 - **둘 다**: 숫자별 덩어리가 유지되면서 서로 맞붙어 사전분포 근처를 빈틈없이 채웁니다. 덩어리 사이를 지나가면 한 숫자에서 다른 숫자로 매끄럽게 바뀝니다.
@@ -395,7 +398,7 @@ $\mathbf w$ 단계 뒤에는 $\ln p(\mathbf x\mid\mathbf w_1)\ge\mathcal L(\math
 :::key 재매개변수화 기법
 $$\mathbf z=\boldsymbol\sigma(\mathbf x,\boldsymbol\phi)\odot\boldsymbol\epsilon+\boldsymbol\mu(\mathbf x,\boldsymbol\phi),\qquad\boldsymbol\epsilon\sim\N(\mathbf 0,\mathbf I)$$
 $$\nabla_{\boldsymbol\phi}\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}[f(\mathbf z)]=\E_{\boldsymbol\epsilon}\big[\nabla_{\boldsymbol\phi} f(\boldsymbol\sigma\odot\boldsymbol\epsilon+\boldsymbol\mu)\big]\approx\frac1L\sum_{l=1}^L\nabla_{\boldsymbol\phi} f\big(\boldsymbol\sigma\odot\boldsymbol\epsilon^{(l)}+\boldsymbol\mu\big)$$
-$\odot$: 성분별 곱(슬라이드의 $z=\sigma\epsilon+\mu$). 기댓값을 취하는 분포 $\N(\mathbf 0,\mathbf I)$가 $\boldsymbol\phi$와 무관하므로 미분과 기댓값의 순서를 바꿀 수 있고, 표본 평균은 **불편** 추정량이다.
+$\odot$: 성분별 곱(한 성분만 쓰면 $z=\sigma\epsilon+\mu$). 기댓값을 취하는 분포 $\N(\mathbf 0,\mathbf I)$가 $\boldsymbol\phi$와 무관하므로 미분과 기댓값의 순서를 바꿀 수 있고, 표본 평균은 **불편** 추정량이다.
 :::
 
 이제 $\boldsymbol\mu$와 $\boldsymbol\sigma$는 결정론적 경로에 있으므로 보통의 경사하강법(역전파)이 그대로 작동합니다. 연쇄 법칙에 새로 필요한 것은
@@ -587,7 +590,7 @@ $$\nabla\ln p_\sigma(\widetilde{\mathbf x})=\frac{\E[\mathbf x\mid\widetilde{\ma
     body: R`
 **분해.** 두 항을 더하면 로그 안의 $q$가 약분됩니다.
 $$\mathcal L+D_{\mathrm{KL}}=\E_q\Big[\ln\frac{p(\mathbf x,\mathbf z\mid\mathbf w)}{q(\mathbf z)}+\ln\frac{q(\mathbf z)}{p(\mathbf z\mid\mathbf x,\mathbf w)}\Big]=\E_q\Big[\ln\frac{p(\mathbf x,\mathbf z\mid\mathbf w)}{p(\mathbf z\mid\mathbf x,\mathbf w)}\Big]=\E_q\big[\ln p(\mathbf x\mid\mathbf w)\big]=\ln p(\mathbf x\mid\mathbf w).$$
-셋째 등호는 곱의 규칙 $p(\mathbf x,\mathbf z\mid\mathbf w)=p(\mathbf z\mid\mathbf x,\mathbf w)p(\mathbf x\mid\mathbf w)$, 마지막은 $\ln p(\mathbf x\mid\mathbf w)$가 $\mathbf z$와 무관하고 $q$의 합이 1이기 때문입니다. 슬라이드의 유도(식 2.5–2.8)는 이것을 거꾸로 따라간 것입니다.
+셋째 등호는 곱의 규칙 $p(\mathbf x,\mathbf z\mid\mathbf w)=p(\mathbf z\mid\mathbf x,\mathbf w)p(\mathbf x\mid\mathbf w)$, 마지막은 $\ln p(\mathbf x\mid\mathbf w)$가 $\mathbf z$와 무관하고 $q$의 합이 1이기 때문입니다. 본문의 네 줄 유도는 이것을 거꾸로 따라간 것입니다.
 
 **하한.** KL 발산은 0 이상이고 두 분포가 같을 때만 0이므로(5단원) $\mathcal L\le\ln p(\mathbf x\mid\mathbf w)$, 등호는 $q=p(\mathbf z\mid\mathbf x,\mathbf w)$일 때만입니다.
 
@@ -612,7 +615,7 @@ $$\mathcal L=\E_q\Big[\ln p(\mathbf x\mid\mathbf z,\mathbf w)+\ln\frac{p(\mathbf
 - 재구성 항만 최대화: $\E_q[\ln p(\mathbf x\mid\mathbf z)]\le\max_{\mathbf z}\ln p(\mathbf x\mid\mathbf z)$이고, $q$를 그 최대점에 몰수록(분산 → 0) 이 상한에 가까워집니다. 결정론적 오토인코더가 되어 코드 사이에 빈 곳이 남습니다.
 - KL 항만 최소화: $D_{\mathrm{KL}}(q\Vert p(\mathbf z))\ge0$은 모든 $\mathbf x$에서 $q(\mathbf z\mid\mathbf x)=p(\mathbf z)$일 때 0이 됩니다. 이때 코드는 $\mathbf x$와 무관해 정보를 전혀 담지 않습니다.
 
-두 항을 함께 최대화하면 코드는 입력을 구별할 만큼 퍼져 있되 사전분포 근처에 모이고, 이것이 슬라이드 18의 세 그림의 차이입니다.`,
+두 항을 함께 최대화하면 코드는 입력을 구별할 만큼 퍼져 있되 사전분포 근처에 모이고, 이것이 MNIST 잠재 공간 그림에서 세 패널의 차이입니다.`,
     note: R`두 분해 $\ln p(\mathbf x)-D_{\mathrm{KL}}(q\Vert p(\mathbf z\mid\mathbf x))$와 $\E_q[\ln p(\mathbf x\mid\mathbf z)]-D_{\mathrm{KL}}(q\Vert p(\mathbf z))$는 같은 값입니다. 앞의 것은 하한의 뜻을, 뒤의 것은 계산 방법을 보여 줍니다.` },
 
   { ch: 'ch19', id: 'm19-reparam', title: '재매개변수화 기울기는 불편 추정량이다', keys: ['재매개변수화 기법'],

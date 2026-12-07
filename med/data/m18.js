@@ -36,7 +36,7 @@ window.EM = window.EM || { chapters: [], exams: [] };
 이름에서 “정규화”는 역변환 $\mathbf g$가 복잡한 데이터 분포를 정규(가우시안) 분포 꼴로 되돌린다는 뜻이고, “흐름”은 변환을 거듭하며 분포가 연속적으로 모양을 바꾸는 모습이 유체의 흐름 같다는 뜻입니다(다음 절 그림).
 
 ### 정규화 흐름의 장점
-1. **정확한 가능도.** 어떤 데이터 점이든 로그 가능도 $\ln p(\mathbf x)$를 **정확히** 계산합니다(슬라이드 3은 같은 양을 $\log p(x)$로 적었고, 이 단원은 슬라이드 5 이후의 수식처럼 자연로그 $\ln$으로 씁니다). 그래서 밀도 추정과 이상 탐지(anomaly detection)에 특히 강합니다. 변분 오토인코더(VAE)는 ELBO라는 하한으로만 근사하고[[ch19|오토인코더와 VAE는 19단원에서 다룹니다.]], GAN은 가능도를 아예 계산하지 못합니다[[ch17|GAN은 17단원에서 다룹니다.]].
+1. **정확한 가능도.** 어떤 데이터 점이든 로그 가능도 $\ln p(\mathbf x)$를 **정확히** 계산합니다(이 단원의 로그는 모두 자연로그 $\ln$입니다). 그래서 밀도 추정과 이상 탐지(anomaly detection)에 특히 강합니다. 변분 오토인코더(VAE)는 ELBO라는 하한으로만 근사하고[[ch19|오토인코더와 VAE는 19단원에서 다룹니다.]], GAN은 가능도를 아예 계산하지 못합니다[[ch17|GAN은 17단원에서 다룹니다.]].
 2. **안정적인 학습.** 불안정한 적대적 학습에 기대는 GAN과 달리 표준 **최대가능도 추정**(MLE)으로 학습하므로, 생성기가 데이터의 일부 모드만 만들어 내는 **모드 붕괴**(mode collapse)의 위험이 없습니다.
 3. **완전한 전단사.** 모든 변환이 엄밀히 가역이므로 깨끗한 영상 $\mathbf x$를 잠재 벡터 $\mathbf z$로 부호화했다가 **정보 손실 없이** 다시 $\mathbf x$로 복원할 수 있습니다.
 
@@ -230,7 +230,7 @@ $\mathbf z=(1,2)$이므로 $\ln p_{\mathbf x}=\ln\N(1\mid0,1)+\ln\N(2\mid0,1)-0.
 $$\ln\lvert\det\mathbf J\rvert=-\sum_{k=1}^K\sum_is_{k,i}.$$
 층 사이에 고정된 순열(성분 순서를 바꾸기)을 끼워 넣어도 되는데, 순열 행렬은 $\lvert\det\rvert=1$이라 로그 가능도에 아무것도 더하지 않습니다(보충: Glow는 이 순열을 학습 가능한 $1\times1$ 합성곱으로 바꿨습니다).
 
-아래 그림은 계수를 손으로 정한 아핀 결합층 네 개로 2차원 가우시안을 휘는 모습입니다. 등고선은 위의 공식으로 정확히 계산한 밀도입니다.
+아래 그림은 결합층 네 개를 번갈아 쌓아 2차원 가우시안을 맞물린 두 반달 모양의 분포로 바꾸는 모습입니다. 진하기는 위의 공식으로 정확히 계산한 밀도입니다. 앞의 두 층은 아핀 변환 대신 단조 증가 함수를 결합 함수로 쓰는데, 이런 일반적인 결합 함수는 바로 아래 결합 흐름에서 다룹니다.
 
 :::fig m18Warp
 :::
@@ -256,9 +256,9 @@ $\ln\lvert\det\mathbf J\rvert=-(0.3-0.1)-(0.2+0.4)=-0.2-0.6=-0.8$, $\lvert\det\m
 :::
 
 :::warn 기호 g의 두 가지 뜻, 그리고 “container”
-슬라이드 12의 $\mathbf g(\mathbf z_A,\mathbf w)$는 **조건자**이고, 앞 절의 역변환 $\mathbf g=\mathbf f^{-1}$과는 다른 함수입니다. 슬라이드와 교재가 같은 글자를 쓰므로 문맥으로 구별해야 합니다.
+결합 흐름의 $\mathbf g(\mathbf z_A,\mathbf w)$는 **조건자**이고, 앞 절의 역변환 $\mathbf g=\mathbf f^{-1}$과는 다른 함수입니다. 교재가 두 함수에 같은 글자를 쓰므로 문맥으로 구별해야 합니다.
 
-용어도 주의하세요. 슬라이드 12·16은 $\mathbf g$를 “container”라고 적었지만 교재(Bishop 18.1)의 용어는 **conditioner**(조건자), 곧 $\mathbf h$의 매개변수를 $\mathbf z_A$에 **조건부로** 정해 주는 함수라는 뜻입니다. 이 단원은 조건자로 씁니다.
+용어도 주의하세요. 강의 자료에서는 $\mathbf g$를 “container”라고 적지만 교재(Bishop 18.1)의 용어는 **conditioner**(조건자), 곧 $\mathbf h$의 매개변수를 $\mathbf z_A$에 **조건부로** 정해 주는 함수라는 뜻입니다. 이 단원은 조건자로 씁니다.
 :::
 ` },
       { k: '18.2', label: '18.2', title: '자기회귀 흐름: 연쇄 법칙과 삼각 야코비안', body: R`
@@ -305,7 +305,7 @@ $\mu_i,\sigma_i$가 $x_i$ 자신이나 뒤의 변수($x_{i+1},\dots$)에 조금�
 ### 가면 자기회귀 흐름(MAF)
 **MAF**(masked autoregressive flow)는 $x_i$의 변환 매개변수를 앞서 만든 **데이터 변수** $\mathbf x_{1:i-1}$로 정합니다.
 $$x_i=h\big(z_i,\ \mathbf g_i(\mathbf x_{1:i-1},\mathbf w_i)\big),\qquad z_i=h^{-1}\big(x_i,\ \mathbf g_i(\mathbf x_{1:i-1},\mathbf w_i)\big)$$
-$h$는 결합 함수, $\mathbf g_i$는 조건자(슬라이드의 “container”)입니다. 조건자는 하나의 심층 신경망에 **이진 가면**(binary mask)을 씌워 일부 가중치를 강제로 0으로 만들어, 출력 $i$가 입력 $x_1,\dots,x_{i-1}$에만 연결되게 합니다(자기회귀 제약).
+$h$는 결합 함수, $\mathbf g_i$는 조건자입니다. 조건자는 하나의 심층 신경망에 **이진 가면**(binary mask)을 씌워 일부 가중치를 강제로 0으로 만들어, 출력 $i$가 입력 $x_1,\dots,x_{i-1}$에만 연결되게 합니다(자기회귀 제약).
 - **생성(표본 추출): 순차적이고 느림.** $x_i$를 계산하려면 $x_1,\dots,x_{i-1}$이 먼저 있어야 하므로 신경망을 $D$번 차례로 계산합니다.
 - **학습의 가능도 평가(역계산): 병렬이고 빠름.** 데이터 $\mathbf x$는 통째로 주어져 있으므로 모든 $\mathbf g_i(\mathbf x_{1:i-1})$를 신경망 한 번으로 계산하고 모든 $z_i$를 동시에 구합니다.
 
@@ -365,8 +365,8 @@ $$\frac{d\mathbf z(t)}{dt}=\mathbf f(\mathbf z(t),\mathbf w),\qquad \mathbf z(T)
 
 망의 출력은 이 ODE를 적분해 얻습니다. 신경 ODE는 오일러 방법이나 룽게–쿠타 방법 같은 **적응형 수치 ODE 풀이기**로 적분하고, 이때 **함수 평가 횟수**(NFE)가 보통 신경망의 깊이를 대신합니다. 모든 시각에 같은 $\mathbf w$를 쓰므로 무한히 많은 “층”이 가중치를 공유하는 셈이고, 필요하면 $t$를 입력에 넣어 $\mathbf f(\mathbf z,t,\mathbf w)$로 시각마다 다른 변환을 하게 합니다.
 
-:::warn 슬라이드의 출력 식에는 초기값이 생략되어 있다
-슬라이드는 $\mathbf z(T)=\int_0^T\mathbf f(\mathbf z(t),\mathbf w)\,dt$로 적었지만, 적분은 변화량이므로 출력은 입력 $\mathbf z(0)$에 그것을 더한 $\mathbf z(0)+\int_0^T\mathbf f\,dt$입니다. 잔차 블록에서 $\mathbf z^{(t)}$를 더하는 항이 바로 이 초기값에 해당합니다.
+:::warn 출력 식에서 초기값을 빠뜨리지 말 것
+강의 자료에서는 출력을 $\mathbf z(T)=\int_0^T\mathbf f(\mathbf z(t),\mathbf w)\,dt$로 적지만, 적분은 변화량이므로 출력은 입력 $\mathbf z(0)$에 그것을 더한 $\mathbf z(0)+\int_0^T\mathbf f\,dt$입니다. 잔차 블록에서 $\mathbf z^{(t)}$를 더하는 항이 바로 이 초기값에 해당합니다.
 :::
 
 ### 층으로 된 신경망과 신경 ODE
@@ -416,8 +416,8 @@ $\nabla_{\mathbf z}\mathbf f$, $\nabla_{\mathbf w}\mathbf f$는 야코비안 행
 
 메모리는 깊이와 무관한 $O(1)$이지만, 역방향에서 $\mathbf z(t)$를 다시 적분하므로 수치 오차로 순방향 궤적을 정확히 되짚지 못할 수 있다는 단점이 있습니다.
 
-:::warn 슬라이드 식의 부호 읽기
-슬라이드(교재)는 $\nabla_{\mathbf w}L=-\int_0^T\mathbf a(t)^T\nabla_{\mathbf w}f\,dt$로 적었습니다. $0$에서 $T$로 적분하면 부호는 $+$이고, $-$는 원 논문(Chen 등 2018)처럼 적분을 $T$에서 $0$으로 **거꾸로** 쓸 때의 부호입니다: $-\int_T^0=\int_0^T$. 수반 방정식을 거꾸로 풀며 기울기를 누적한다는 뜻으로 읽으면 됩니다. 아래 예제에서 부호를 확인할 수 있습니다.
+:::warn 매개변수 기울기 식의 부호 읽기
+교재는 $\nabla_{\mathbf w}L=-\int_0^T\mathbf a(t)^T\nabla_{\mathbf w}f\,dt$로 적었습니다. $0$에서 $T$로 적분하면 부호는 $+$이고, $-$는 원 논문(Chen 등 2018)처럼 적분을 $T$에서 $0$으로 **거꾸로** 쓸 때의 부호입니다: $-\int_T^0=\int_0^T$. 수반 방정식을 거꾸로 풀며 기울기를 누적한다는 뜻으로 읽으면 됩니다. 아래 예제에서 부호를 확인할 수 있습니다.
 :::
 
 :::ex 예제 11 — 스칼라 ODE에서 수반 방법 확인
@@ -465,7 +465,7 @@ $$\ln p(z(T))=-\tfrac12\ln(2\pi)-aT-\frac{z(T)^2}{2e^{2aT}}=-\tfrac12\ln(2\pi)-\
 ### 흐름 정합
 연속 정규화 흐름의 학습 효율은 **흐름 정합**(flow matching)이라는 기법으로 크게 높일 수 있습니다. 흐름 정합은 정규화 흐름을 확산 모델[[ch20|확산 모델은 20단원에서 다룹니다.]][[@dnn:ch25|점수 기반 확산 모델.]]에 가깝게 만들고, 적분기를 통과하는 역전파가 필요 없어 메모리를 크게 줄이며, 추론이 빠르고 학습이 안정적입니다.
 
-슬라이드에는 이름과 그림만 있으므로 대표적인 형태를 보충합니다. 기저 표본 $\mathbf z$와 데이터 $\mathbf x$를 짝지어 직선 경로 $\mathbf x_t=(1-t)\mathbf z+t\mathbf x$로 잇고, 그 경로의 속도 $d\mathbf x_t/dt=\mathbf x-\mathbf z$를 신경망 속도장이 맞히도록 **회귀**합니다.
+대표적인 형태는 다음과 같습니다. 기저 표본 $\mathbf z$와 데이터 $\mathbf x$를 짝지어 직선 경로 $\mathbf x_t=(1-t)\mathbf z+t\mathbf x$로 잇고, 그 경로의 속도 $d\mathbf x_t/dt=\mathbf x-\mathbf z$를 신경망 속도장이 맞히도록 **회귀**합니다.
 
 :::def 흐름 정합 (보충)
 $$L(\mathbf w)=\E_{t\sim U(0,1),\ \mathbf z\sim p_{\mathbf z},\ \mathbf x\sim p_{\text{data}}}\Big[\big\lVert\mathbf f(\mathbf x_t,t,\mathbf w)-(\mathbf x-\mathbf z)\big\rVert^2\Big],\qquad \mathbf x_t=(1-t)\mathbf z+t\mathbf x$$
@@ -615,7 +615,7 @@ $$\mathbf g^C\big(\mathbf g^B\big(\mathbf g^A(\mathbf f^A(\mathbf f^B(\mathbf f^
 
 **연쇄 법칙.** $\mathbf u=\mathbf g^A(\mathbf x)$, $\mathbf v=\mathbf g^B(\mathbf u)$, $\mathbf z=\mathbf g^C(\mathbf v)$로 두면
 $$\frac{\partial z_i}{\partial x_j}=\sum_k\sum_l\frac{\partial z_i}{\partial v_k}\frac{\partial v_k}{\partial u_l}\frac{\partial u_l}{\partial x_j}=\sum_k\sum_lJ^C_{ik}J^B_{kl}J^A_{lj}=\big(\mathbf J^C\mathbf J^B\mathbf J^A\big)_{ij}.$$
-슬라이드의 식 $\sum_k\sum_l\frac{\partial g_i^C}{\partial g_k^B}\frac{\partial g_k^B}{\partial g_l^A}\frac{\partial g_l^A}{\partial x_j}$이 바로 이것입니다.
+도입에서 적은 성분 표기 $\sum_k\sum_l\frac{\partial g_i^C}{\partial g_k^B}\frac{\partial g_k^B}{\partial g_l^A}\frac{\partial g_l^A}{\partial x_j}$이 바로 이것입니다.
 
 **행렬식.** $\det(\mathbf P\mathbf Q)=\det\mathbf P\det\mathbf Q$를 두 번 쓰면 $\det\mathbf J=\det\mathbf J^C\det\mathbf J^B\det\mathbf J^A$. 절댓값의 로그를 취하면 곱이 합이 됩니다. 각 $\mathbf J^L$은 그 층의 입력(앞 층의 출력)에서 계산합니다.`,
     note: R`층이 $K$개로 늘어도 같은 논리로 $\ln\lvert\det\mathbf J\rvert=\sum_{k=1}^K\ln\lvert\det\mathbf J^{(k)}\rvert$입니다. 층마다 $O(D)$에 계산되면 전체도 $O(KD)$입니다.` },
@@ -671,7 +671,7 @@ $\varepsilon\to0$이면 $d\mathbf a/dt=-\mathbf a^T\nabla_{\mathbf z}\mathbf f$.
 
 **매개변수 기울기.** 오일러 망에서 $\mathbf w$는 모든 블록이 공유하므로, 전체 기울기는 블록마다 $\mathbf w$가 직접 기여하는 몫의 합입니다. 블록 $k$에서 $\mathbf z_{k+1}$이 $\mathbf w$에 직접 의존하는 몫은 $h\nabla_{\mathbf w}\mathbf f(\mathbf z_k)$이고 그 뒤로 $\mathbf a_{k+1}$을 곱해 $L$까지 전해지므로
 $$\nabla_{\mathbf w}L=\sum_{k=0}^{K-1}\mathbf a_{k+1}\,h\,\nabla_{\mathbf w}\mathbf f(\mathbf z_k,\mathbf w)\ \xrightarrow{\ h\to0\ }\ \int_0^T\mathbf a(t)^T\nabla_{\mathbf w}\mathbf f(\mathbf z(t),\mathbf w)\,dt.$$
-리만 합이 $0\to T$ 방향의 적분이 되므로 부호는 $+$이고, 적분 구간을 $T\to0$으로 쓰면 $-\int_T^0$입니다(슬라이드의 마이너스 부호).
+리만 합이 $0\to T$ 방향의 적분이 되므로 부호는 $+$이고, 적분 구간을 $T\to0$으로 쓰면 $-\int_T^0$입니다(교재 식의 마이너스 부호).
 
 **검산.** $f=wz$, $L=z(T)$이면 $a(t)=e^{w(T-t)}$, $\partial f/\partial w=z(0)e^{wt}$이고 $\int_0^Ta\,\partial f/\partial w\,dt=Tz(0)e^{wT}=\frac{d}{dw}\big(z(0)e^{wT}\big)$로 맞습니다.`,
     note: R`역방향 적분은 확장 상태 $(\mathbf z,\mathbf a,\mathbf G)$에 대해 $d\mathbf G/dt=-\mathbf a^T\nabla_{\mathbf w}\mathbf f$, $\mathbf G(T)=\mathbf 0$으로 두면 $\mathbf G(0)=\nabla_{\mathbf w}L$을 줍니다. 중간 상태를 저장하지 않으므로 메모리가 깊이와 무관합니다.` },
