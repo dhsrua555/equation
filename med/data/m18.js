@@ -19,7 +19,7 @@ window.EM = window.EM || { chapters: [], exams: [] };
     ],
     secTitles: { '18.0': '정규화 흐름이란', '18.0b': '변수변환·합성', '18.1': 'RealNVP 결합층', '18.1b': '삼각 야코비안', '18.1c': '겹층·결합 흐름', '18.2': '자기회귀 흐름', '18.2b': 'MAF·IAF', '18.3': '신경 ODE', '18.3b': '수반 방법', '18.3c': '연속 흐름·흐름 정합' },
     sections: [
-      { k: '18.0', label: '18 도입', src: '슬라이드 2–4', title: '정규화 흐름이란: 정확한 가능도와 두 가지 조건', body: R`
+      { k: '18.0', label: '18 도입', title: '정규화 흐름이란: 정확한 가능도와 두 가지 조건', body: R`
 :::idea 쉽게 말하면
 고른 반죽 한 덩이(가우시안)를 손으로 늘이고 비틀어 원하는 모양(데이터 분포)을 빚는다고 생각해 보세요. 찢거나 덧붙이지 않고 늘이고 비틀기만 하면, 어느 부분이 어디로 갔는지 언제든 되짚을 수 있고(가역), 늘어난 곳은 얇아지고 눌린 곳은 두꺼워진 정도를 정확히 잴 수 있습니다(야코비안). 정규화 흐름은 이 두 가지를 지키는 변환만으로 생성 모델을 만듭니다.
 :::
@@ -36,7 +36,7 @@ window.EM = window.EM || { chapters: [], exams: [] };
 이름에서 “정규화”는 역변환 $\mathbf g$가 복잡한 데이터 분포를 정규(가우시안) 분포 꼴로 되돌린다는 뜻이고, “흐름”은 변환을 거듭하며 분포가 연속적으로 모양을 바꾸는 모습이 유체의 흐름 같다는 뜻입니다(다음 절 그림).
 
 ### 정규화 흐름의 장점
-1. **정확한 가능도.** 어떤 데이터 점이든 로그 가능도 $\ln p(\mathbf x)$를 **정확히** 계산합니다(슬라이드 3은 같은 양을 $\log p(x)$로 적었고, 이 단원은 슬라이드 5 이후의 수식처럼 자연로그 $\ln$으로 씁니다). 그래서 밀도 추정과 이상 탐지(anomaly detection)에 특히 강합니다. 변분 오토인코더(VAE)는 ELBO라는 하한으로만 근사하고[[ch19|오토인코더와 VAE는 19단원에서 다룹니다.]], GAN은 가능도를 아예 계산하지 못합니다[[ch17|GAN은 17단원에서 다룹니다.]].
+1. **정확한 가능도.** 어떤 데이터 점이든 로그 가능도 $\ln p(\mathbf x)$를 **정확히** 계산합니다(이 단원의 로그는 모두 자연로그 $\ln$입니다). 그래서 밀도 추정과 이상 탐지(anomaly detection)에 특히 강합니다. 변분 오토인코더(VAE)는 ELBO라는 하한으로만 근사하고[[ch19|오토인코더와 VAE는 19단원에서 다룹니다.]], GAN은 가능도를 아예 계산하지 못합니다[[ch17|GAN은 17단원에서 다룹니다.]].
 2. **안정적인 학습.** 불안정한 적대적 학습에 기대는 GAN과 달리 표준 **최대가능도 추정**(MLE)으로 학습하므로, 생성기가 데이터의 일부 모드만 만들어 내는 **모드 붕괴**(mode collapse)의 위험이 없습니다.
 3. **완전한 전단사.** 모든 변환이 엄밀히 가역이므로 깨끗한 영상 $\mathbf x$를 잠재 벡터 $\mathbf z$로 부호화했다가 **정보 손실 없이** 다시 $\mathbf x$로 복원할 수 있습니다.
 
@@ -68,7 +68,7 @@ window.EM = window.EM || { chapters: [], exams: [] };
 정상 흉부 X선 영상만으로 흐름을 학습하고 $\ln p(\mathbf x)$가 낮은 영상을 이상으로 표시하는 방식은 자연스러워 보입니다. 그러나 흐름 모델은 학습에 쓰지 않은 **다른 종류의** 영상에 오히려 더 높은 가능도를 주기도 합니다(예: CIFAR-10으로 학습한 흐름이 더 단순한 SVHN 숫자 영상에 더 높은 가능도를 줌, Nalisnick 등 2019). 가능도가 배경의 매끄러움 같은 저수준 통계에 크게 좌우되기 때문이므로, 이상 탐지에 쓸 때는 가능도 비 같은 보정과 함께 검증해야 합니다.
 :::
 ` },
-      { k: '18.0b', label: '18 도입', src: '슬라이드 5–6', title: '변수변환 공식, 로그 가능도, 변환의 합성', body: R`
+      { k: '18.0b', label: '18 도입', title: '변수변환 공식, 로그 가능도, 변환의 합성', body: R`
 :::idea 쉽게 말하면
 확률은 물감의 양과 같습니다. 변환이 어떤 구간을 두 배로 늘리면 그 안의 물감 양은 그대로이니 색(밀도)은 절반으로 옅어집니다. 그래서 밀도를 옮길 때는 늘어난 비율, 곧 야코비안 행렬식만큼 나눠(데이터에서 잠재 공간으로 되짚는 방향에서는 곱해) 줘야 합니다.
 :::
@@ -128,7 +128,7 @@ $$\ln p_x=\ln\N(0\mid0,1)+\ln\tfrac12+\ln\tfrac1{\cosh1}=-0.9189-0.6931-0.4338=-
 공식의 $\mathbf J$는 **역변환** $\mathbf g$(데이터 → 잠재)의 야코비안이고 행렬식을 **곱합니다**. 생성 방향 $\mathbf f$의 야코비안 $\partial\mathbf f/\partial\mathbf z$를 쓴다면 행렬식으로 **나눠야** 합니다. 둘은 $\det(\partial\mathbf g/\partial\mathbf x)=1/\det(\partial\mathbf f/\partial\mathbf z)$로 이어집니다. 방향을 바꿔 쓰는 실수가 가장 흔합니다.
 :::
 ` },
-      { k: '18.1', label: '18.1', src: '슬라이드 7–9', title: '선형 흐름의 한계와 RealNVP 결합층', body: R`
+      { k: '18.1', label: '18.1', title: '선형 흐름의 한계와 RealNVP 결합층', body: R`
 :::idea 쉽게 말하면
 변수를 두 묶음으로 나누고, 한 묶음은 그대로 둔 채 그 값을 보고 다른 묶음을 늘이고 옮깁니다. 그대로 둔 묶음이 “열쇠”라서, 되돌릴 때 그 열쇠로 같은 배율과 이동을 다시 계산해 정확히 풀 수 있습니다. 열쇠를 해석하는 신경망은 아무리 복잡해도 상관없습니다.
 :::
@@ -177,7 +177,7 @@ $D=2$, $d=1$, $s(z_A)=z_A/2$, $b(z_A)=z_A^2$인 결합층에 $\mathbf z=(1,2)$�
 “역변환하려면 $\mathbf s$와 $\mathbf b$도 가역이어야 한다”는 오해가 흔합니다. 두 신경망은 순변환에서도 역변환에서도 **같은 입력 $\mathbf z_A=\mathbf x_A$에서 앞으로 한 번 계산될 뿐**입니다. 그래서 합성곱망이나 잔차망처럼 가역이 아닌 어떤 구조든 쓸 수 있습니다.
 :::
 ` },
-      { k: '18.1b', label: '18.1', src: '슬라이드 10', title: 'RealNVP의 야코비안: 삼각 행렬의 행렬식', body: R`
+      { k: '18.1b', label: '18.1', title: 'RealNVP의 야코비안: 삼각 행렬의 행렬식', body: R`
 :::idea 쉽게 말하면
 $\mathbf z_A$는 $\mathbf x_A$를 그대로 복사한 것이니 $\mathbf x_B$를 아무리 흔들어도 꿈쩍하지 않습니다. 그래서 야코비안의 오른쪽 위 블록이 통째로 0이 되어 행렬이 아래 삼각 모양이 되고, 행렬식은 대각선만 곱하면 끝납니다. 복잡한 신경망의 미분이 모인 왼쪽 아래 블록은 아예 계산할 필요가 없습니다.
 :::
@@ -216,7 +216,7 @@ $\mathbf z=(1,2)$이므로 $\ln p_{\mathbf x}=\ln\N(1\mid0,1)+\ln\N(2\mid0,1)-0.
 배율을 신경망 출력 $c(\mathbf z_A)$로 바로 쓰면 0이나 음수가 될 수 있어 역변환이 깨지거나 $\ln\lvert c\rvert$가 정의되지 않습니다. $\exp(\mathbf s)$는 늘 양수이고, 로그 행렬식이 신경망 출력의 단순한 합 $-\sum_is_i$가 되어 기울기도 안정적입니다. 실제 구현에서는 배율이 폭주하지 않게 $\mathbf s$의 크기를 $\tanh$ 등으로 제한하기도 합니다.
 :::
 ` },
-      { k: '18.1c', label: '18.1', src: '슬라이드 11–12', title: '겹층 구조와 일반 결합 흐름', body: R`
+      { k: '18.1c', label: '18.1', title: '겹층 구조와 일반 결합 흐름', body: R`
 :::idea 쉽게 말하면
 한 번은 왼손으로 오른쪽 반죽을 빚고, 다음에는 오른손으로 왼쪽 반죽을 빚습니다. 번갈아 하면 모든 부분이 빚어지고, 몇 번만 되풀이해도 꽤 복잡한 모양이 나옵니다.
 :::
@@ -230,7 +230,7 @@ $\mathbf z=(1,2)$이므로 $\ln p_{\mathbf x}=\ln\N(1\mid0,1)+\ln\N(2\mid0,1)-0.
 $$\ln\lvert\det\mathbf J\rvert=-\sum_{k=1}^K\sum_is_{k,i}.$$
 층 사이에 고정된 순열(성분 순서를 바꾸기)을 끼워 넣어도 되는데, 순열 행렬은 $\lvert\det\rvert=1$이라 로그 가능도에 아무것도 더하지 않습니다(보충: Glow는 이 순열을 학습 가능한 $1\times1$ 합성곱으로 바꿨습니다).
 
-아래 그림은 계수를 손으로 정한 아핀 결합층 네 개로 2차원 가우시안을 휘는 모습입니다. 등고선은 위의 공식으로 정확히 계산한 밀도입니다.
+아래 그림은 결합층 네 개를 번갈아 쌓아 2차원 가우시안을 맞물린 두 반달 모양의 분포로 바꾸는 모습입니다. 진하기는 위의 공식으로 정확히 계산한 밀도입니다. 앞의 두 층은 아핀 변환 대신 단조 증가 함수를 결합 함수로 쓰는데, 이런 일반적인 결합 함수는 바로 아래 결합 흐름에서 다룹니다.
 
 :::fig m18Warp
 :::
@@ -256,12 +256,12 @@ $\ln\lvert\det\mathbf J\rvert=-(0.3-0.1)-(0.2+0.4)=-0.2-0.6=-0.8$, $\lvert\det\m
 :::
 
 :::warn 기호 g의 두 가지 뜻, 그리고 “container”
-슬라이드 12의 $\mathbf g(\mathbf z_A,\mathbf w)$는 **조건자**이고, 앞 절의 역변환 $\mathbf g=\mathbf f^{-1}$과는 다른 함수입니다. 슬라이드와 교재가 같은 글자를 쓰므로 문맥으로 구별해야 합니다.
+결합 흐름의 $\mathbf g(\mathbf z_A,\mathbf w)$는 **조건자**이고, 앞 절의 역변환 $\mathbf g=\mathbf f^{-1}$과는 다른 함수입니다. 교재가 두 함수에 같은 글자를 쓰므로 문맥으로 구별해야 합니다.
 
-용어도 주의하세요. 슬라이드 12·16은 $\mathbf g$를 “container”라고 적었지만 교재(Bishop 18.1)의 용어는 **conditioner**(조건자), 곧 $\mathbf h$의 매개변수를 $\mathbf z_A$에 **조건부로** 정해 주는 함수라는 뜻입니다. 이 단원은 조건자로 씁니다.
+용어도 주의하세요. 강의 자료에서는 $\mathbf g$를 “container”라고 적지만 교재(Bishop 18.1)의 용어는 **conditioner**(조건자), 곧 $\mathbf h$의 매개변수를 $\mathbf z_A$에 **조건부로** 정해 주는 함수라는 뜻입니다. 이 단원은 조건자로 씁니다.
 :::
 ` },
-      { k: '18.2', label: '18.2', src: '슬라이드 13–15', title: '자기회귀 흐름: 연쇄 법칙과 삼각 야코비안', body: R`
+      { k: '18.2', label: '18.2', title: '자기회귀 흐름: 연쇄 법칙과 삼각 야코비안', body: R`
 :::idea 쉽게 말하면
 문장을 한 단어씩 써 내려가듯 변수를 하나씩 만듭니다. $i$번째 변수를 만들 때는 이미 만든 앞 변수들을 모두 참고해 평균과 폭을 정하고, 그 범위에서 잡음 하나를 늘이고 옮깁니다. 두 덩어리로 거칠게 나누던 결합층과 달리 변수 하나하나를 세밀하게 다룹니다.
 :::
@@ -297,7 +297,7 @@ $$\ln p=2\ln\N(1\mid0,1)+0.6931=2(-1.4189)+0.6931=-2.1447.$$
 $\mu_i,\sigma_i$가 $x_i$ 자신이나 뒤의 변수($x_{i+1},\dots$)에 조금이라도 의존하면 야코비안에 대각선 위의 원소가 생겨 행렬식을 대각 곱으로 구할 수 없고, 역변환도 차례로 풀리지 않습니다. 또 $\sigma_i$는 반드시 양수여야 하므로 보통 $\sigma_i=\exp(\alpha_i)$로 둡니다.
 :::
 ` },
-      { k: '18.2b', label: '18.2', src: '슬라이드 16–17', title: 'MAF와 IAF: 빠른 밀도 평가와 빠른 생성', body: R`
+      { k: '18.2b', label: '18.2', title: 'MAF와 IAF: 빠른 밀도 평가와 빠른 생성', body: R`
 :::idea 쉽게 말하면
 자기회귀 흐름에서 “앞의 것”을 무엇으로 보느냐가 둘을 가릅니다. 이미 만든 **출력** $x$를 보면(MAF) 주어진 데이터를 채점하기는 쉽지만 만들 때는 한 줄씩 써야 하고, 미리 뽑아 둔 **잡음** $z$를 보면(IAF) 한 번에 만들 수 있지만 남이 준 데이터를 채점할 때는 한 줄씩 거꾸로 풀어야 합니다.
 :::
@@ -305,7 +305,7 @@ $\mu_i,\sigma_i$가 $x_i$ 자신이나 뒤의 변수($x_{i+1},\dots$)에 조금�
 ### 가면 자기회귀 흐름(MAF)
 **MAF**(masked autoregressive flow)는 $x_i$의 변환 매개변수를 앞서 만든 **데이터 변수** $\mathbf x_{1:i-1}$로 정합니다.
 $$x_i=h\big(z_i,\ \mathbf g_i(\mathbf x_{1:i-1},\mathbf w_i)\big),\qquad z_i=h^{-1}\big(x_i,\ \mathbf g_i(\mathbf x_{1:i-1},\mathbf w_i)\big)$$
-$h$는 결합 함수, $\mathbf g_i$는 조건자(슬라이드의 “container”)입니다. 조건자는 하나의 심층 신경망에 **이진 가면**(binary mask)을 씌워 일부 가중치를 강제로 0으로 만들어, 출력 $i$가 입력 $x_1,\dots,x_{i-1}$에만 연결되게 합니다(자기회귀 제약).
+$h$는 결합 함수, $\mathbf g_i$는 조건자입니다. 조건자는 하나의 심층 신경망에 **이진 가면**(binary mask)을 씌워 일부 가중치를 강제로 0으로 만들어, 출력 $i$가 입력 $x_1,\dots,x_{i-1}$에만 연결되게 합니다(자기회귀 제약).
 - **생성(표본 추출): 순차적이고 느림.** $x_i$를 계산하려면 $x_1,\dots,x_{i-1}$이 먼저 있어야 하므로 신경망을 $D$번 차례로 계산합니다.
 - **학습의 가능도 평가(역계산): 병렬이고 빠름.** 데이터 $\mathbf x$는 통째로 주어져 있으므로 모든 $\mathbf g_i(\mathbf x_{1:i-1})$를 신경망 한 번으로 계산하고 모든 $z_i$를 동시에 구합니다.
 
@@ -349,7 +349,7 @@ IAF: (1) $\mathbf z$를 한 번에 뽑으므로 1번, (2) $z_i$마다 앞의 $z$
 IAF가 느린 것은 **외부에서 주어진** $\mathbf x$의 밀도입니다. 자기가 $\mathbf z$에서 만든 표본이라면 $\mathbf z$와 조건자 출력을 이미 알고 있어 $\ln p(\mathbf x)=\ln p_{\mathbf z}(\mathbf z)-\sum_i\ln\lvert\partial h/\partial z_i\rvert$를 한 번에 계산합니다. 그래서 IAF는 VAE의 사후분포 근사나 증류의 학생처럼 “자기 표본만 채점하면 되는” 자리에 쓰입니다.
 :::
 ` },
-      { k: '18.3', label: '18.3–18.3.1', src: '슬라이드 18–20', title: '신경 상미분방정식: 무한히 깊은 잔차 신경망', body: R`
+      { k: '18.3', label: '18.3–18.3.1', title: '신경 상미분방정식: 무한히 깊은 잔차 신경망', body: R`
 :::idea 쉽게 말하면
 잔차 신경망은 “현재 상태에 조금씩 고칠 양을 더하는” 일을 층마다 반복합니다. 층을 무한히 잘게 쪼개면 이 덧셈은 상태가 시간에 따라 연속적으로 흘러가는 미분방정식이 됩니다. 그러면 층의 개수 대신 “얼마나 정밀하게 적분할지”가 깊이 노릇을 합니다.
 :::
@@ -365,8 +365,8 @@ $$\frac{d\mathbf z(t)}{dt}=\mathbf f(\mathbf z(t),\mathbf w),\qquad \mathbf z(T)
 
 망의 출력은 이 ODE를 적분해 얻습니다. 신경 ODE는 오일러 방법이나 룽게–쿠타 방법 같은 **적응형 수치 ODE 풀이기**로 적분하고, 이때 **함수 평가 횟수**(NFE)가 보통 신경망의 깊이를 대신합니다. 모든 시각에 같은 $\mathbf w$를 쓰므로 무한히 많은 “층”이 가중치를 공유하는 셈이고, 필요하면 $t$를 입력에 넣어 $\mathbf f(\mathbf z,t,\mathbf w)$로 시각마다 다른 변환을 하게 합니다.
 
-:::warn 슬라이드의 출력 식에는 초기값이 생략되어 있다
-슬라이드는 $\mathbf z(T)=\int_0^T\mathbf f(\mathbf z(t),\mathbf w)\,dt$로 적었지만, 적분은 변화량이므로 출력은 입력 $\mathbf z(0)$에 그것을 더한 $\mathbf z(0)+\int_0^T\mathbf f\,dt$입니다. 잔차 블록에서 $\mathbf z^{(t)}$를 더하는 항이 바로 이 초기값에 해당합니다.
+:::warn 출력 식에서 초기값을 빠뜨리지 말 것
+강의 자료에서는 출력을 $\mathbf z(T)=\int_0^T\mathbf f(\mathbf z(t),\mathbf w)\,dt$로 적지만, 적분은 변화량이므로 출력은 입력 $\mathbf z(0)$에 그것을 더한 $\mathbf z(0)+\int_0^T\mathbf f\,dt$입니다. 잔차 블록에서 $\mathbf z^{(t)}$를 더하는 항이 바로 이 초기값에 해당합니다.
 :::
 
 ### 층으로 된 신경망과 신경 ODE
@@ -390,7 +390,7 @@ $dz/dt=-z$, $z(0)=1$을 $t=0$에서 $1$까지 적분합니다. 정확한 값과,
 평가 횟수를 늘릴수록 정확해집니다. 잔차 블록 하나($h=1$)는 이 ODE를 아주 거칠게 푼 것이고, 적응형 풀이기는 원하는 정확도에 맞춰 평가 횟수, 곧 “깊이”를 스스로 정합니다.
 :::
 ` },
-      { k: '18.3b', label: '18.3.2', src: '슬라이드 21', title: '수반 방법: 연속 시간의 역전파', body: R`
+      { k: '18.3b', label: '18.3.2', title: '수반 방법: 연속 시간의 역전파', body: R`
 :::idea 쉽게 말하면
 보통의 역전파는 앞으로 가며 지나온 모든 층의 값을 적어 두었다가 거꾸로 되짚습니다. 수반 방법은 중간값을 적어 두지 않고, 끝 상태에서 출발해 ODE를 **시간을 거꾸로** 다시 풀며 기울기를 함께 실어 나릅니다. 그래서 메모리가 깊이(함수 평가 횟수)와 무관해집니다.
 :::
@@ -416,8 +416,8 @@ $\nabla_{\mathbf z}\mathbf f$, $\nabla_{\mathbf w}\mathbf f$는 야코비안 행
 
 메모리는 깊이와 무관한 $O(1)$이지만, 역방향에서 $\mathbf z(t)$를 다시 적분하므로 수치 오차로 순방향 궤적을 정확히 되짚지 못할 수 있다는 단점이 있습니다.
 
-:::warn 슬라이드 식의 부호 읽기
-슬라이드(교재)는 $\nabla_{\mathbf w}L=-\int_0^T\mathbf a(t)^T\nabla_{\mathbf w}f\,dt$로 적었습니다. $0$에서 $T$로 적분하면 부호는 $+$이고, $-$는 원 논문(Chen 등 2018)처럼 적분을 $T$에서 $0$으로 **거꾸로** 쓸 때의 부호입니다: $-\int_T^0=\int_0^T$. 수반 방정식을 거꾸로 풀며 기울기를 누적한다는 뜻으로 읽으면 됩니다. 아래 예제에서 부호를 확인할 수 있습니다.
+:::warn 매개변수 기울기 식의 부호 읽기
+교재는 $\nabla_{\mathbf w}L=-\int_0^T\mathbf a(t)^T\nabla_{\mathbf w}f\,dt$로 적었습니다. $0$에서 $T$로 적분하면 부호는 $+$이고, $-$는 원 논문(Chen 등 2018)처럼 적분을 $T$에서 $0$으로 **거꾸로** 쓸 때의 부호입니다: $-\int_T^0=\int_0^T$. 수반 방정식을 거꾸로 풀며 기울기를 누적한다는 뜻으로 읽으면 됩니다. 아래 예제에서 부호를 확인할 수 있습니다.
 :::
 
 :::ex 예제 11 — 스칼라 ODE에서 수반 방법 확인
@@ -429,7 +429,7 @@ $$\frac{dL}{dw}=\int_0^2a(t)\,z(t)\,dt=\int_0^2e^{w(T-t)}e^{wt}\,dt=\int_0^2e^{1
 두 값이 같고, $0\to T$ 적분의 부호는 $+$입니다.
 :::
 ` },
-      { k: '18.3c', label: '18.3.3', src: '슬라이드 22–23', title: '신경 ODE 흐름과 흐름 정합', body: R`
+      { k: '18.3c', label: '18.3.3', title: '신경 ODE 흐름과 흐름 정합', body: R`
 :::idea 쉽게 말하면
 이산 흐름이 반죽을 몇 번 “접는” 것이라면, 연속 흐름은 반죽을 천천히 “흘려” 모양을 바꿉니다. 지점마다 속도만 정해 주면 되고, 흐름이 한곳으로 모이면 그곳의 밀도가 짙어지고 퍼지면 옅어집니다. 그 짙어지는 빠르기가 바로 속도장의 발산, 곧 야코비안의 대각합입니다.
 :::
@@ -465,7 +465,7 @@ $$\ln p(z(T))=-\tfrac12\ln(2\pi)-aT-\frac{z(T)^2}{2e^{2aT}}=-\tfrac12\ln(2\pi)-\
 ### 흐름 정합
 연속 정규화 흐름의 학습 효율은 **흐름 정합**(flow matching)이라는 기법으로 크게 높일 수 있습니다. 흐름 정합은 정규화 흐름을 확산 모델[[ch20|확산 모델은 20단원에서 다룹니다.]][[@dnn:ch25|점수 기반 확산 모델.]]에 가깝게 만들고, 적분기를 통과하는 역전파가 필요 없어 메모리를 크게 줄이며, 추론이 빠르고 학습이 안정적입니다.
 
-슬라이드에는 이름과 그림만 있으므로 대표적인 형태를 보충합니다. 기저 표본 $\mathbf z$와 데이터 $\mathbf x$를 짝지어 직선 경로 $\mathbf x_t=(1-t)\mathbf z+t\mathbf x$로 잇고, 그 경로의 속도 $d\mathbf x_t/dt=\mathbf x-\mathbf z$를 신경망 속도장이 맞히도록 **회귀**합니다.
+대표적인 형태는 다음과 같습니다. 기저 표본 $\mathbf z$와 데이터 $\mathbf x$를 짝지어 직선 경로 $\mathbf x_t=(1-t)\mathbf z+t\mathbf x$로 잇고, 그 경로의 속도 $d\mathbf x_t/dt=\mathbf x-\mathbf z$를 신경망 속도장이 맞히도록 **회귀**합니다.
 
 :::def 흐름 정합 (보충)
 $$L(\mathbf w)=\E_{t\sim U(0,1),\ \mathbf z\sim p_{\mathbf z},\ \mathbf x\sim p_{\text{data}}}\Big[\big\lVert\mathbf f(\mathbf x_t,t,\mathbf w)-(\mathbf x-\mathbf z)\big\rVert^2\Big],\qquad \mathbf x_t=(1-t)\mathbf z+t\mathbf x$$
@@ -615,7 +615,7 @@ $$\mathbf g^C\big(\mathbf g^B\big(\mathbf g^A(\mathbf f^A(\mathbf f^B(\mathbf f^
 
 **연쇄 법칙.** $\mathbf u=\mathbf g^A(\mathbf x)$, $\mathbf v=\mathbf g^B(\mathbf u)$, $\mathbf z=\mathbf g^C(\mathbf v)$로 두면
 $$\frac{\partial z_i}{\partial x_j}=\sum_k\sum_l\frac{\partial z_i}{\partial v_k}\frac{\partial v_k}{\partial u_l}\frac{\partial u_l}{\partial x_j}=\sum_k\sum_lJ^C_{ik}J^B_{kl}J^A_{lj}=\big(\mathbf J^C\mathbf J^B\mathbf J^A\big)_{ij}.$$
-슬라이드의 식 $\sum_k\sum_l\frac{\partial g_i^C}{\partial g_k^B}\frac{\partial g_k^B}{\partial g_l^A}\frac{\partial g_l^A}{\partial x_j}$이 바로 이것입니다.
+도입에서 적은 성분 표기 $\sum_k\sum_l\frac{\partial g_i^C}{\partial g_k^B}\frac{\partial g_k^B}{\partial g_l^A}\frac{\partial g_l^A}{\partial x_j}$이 바로 이것입니다.
 
 **행렬식.** $\det(\mathbf P\mathbf Q)=\det\mathbf P\det\mathbf Q$를 두 번 쓰면 $\det\mathbf J=\det\mathbf J^C\det\mathbf J^B\det\mathbf J^A$. 절댓값의 로그를 취하면 곱이 합이 됩니다. 각 $\mathbf J^L$은 그 층의 입력(앞 층의 출력)에서 계산합니다.`,
     note: R`층이 $K$개로 늘어도 같은 논리로 $\ln\lvert\det\mathbf J\rvert=\sum_{k=1}^K\ln\lvert\det\mathbf J^{(k)}\rvert$입니다. 층마다 $O(D)$에 계산되면 전체도 $O(KD)$입니다.` },
@@ -671,7 +671,7 @@ $\varepsilon\to0$이면 $d\mathbf a/dt=-\mathbf a^T\nabla_{\mathbf z}\mathbf f$.
 
 **매개변수 기울기.** 오일러 망에서 $\mathbf w$는 모든 블록이 공유하므로, 전체 기울기는 블록마다 $\mathbf w$가 직접 기여하는 몫의 합입니다. 블록 $k$에서 $\mathbf z_{k+1}$이 $\mathbf w$에 직접 의존하는 몫은 $h\nabla_{\mathbf w}\mathbf f(\mathbf z_k)$이고 그 뒤로 $\mathbf a_{k+1}$을 곱해 $L$까지 전해지므로
 $$\nabla_{\mathbf w}L=\sum_{k=0}^{K-1}\mathbf a_{k+1}\,h\,\nabla_{\mathbf w}\mathbf f(\mathbf z_k,\mathbf w)\ \xrightarrow{\ h\to0\ }\ \int_0^T\mathbf a(t)^T\nabla_{\mathbf w}\mathbf f(\mathbf z(t),\mathbf w)\,dt.$$
-리만 합이 $0\to T$ 방향의 적분이 되므로 부호는 $+$이고, 적분 구간을 $T\to0$으로 쓰면 $-\int_T^0$입니다(슬라이드의 마이너스 부호).
+리만 합이 $0\to T$ 방향의 적분이 되므로 부호는 $+$이고, 적분 구간을 $T\to0$으로 쓰면 $-\int_T^0$입니다(교재 식의 마이너스 부호).
 
 **검산.** $f=wz$, $L=z(T)$이면 $a(t)=e^{w(T-t)}$, $\partial f/\partial w=z(0)e^{wt}$이고 $\int_0^Ta\,\partial f/\partial w\,dt=Tz(0)e^{wT}=\frac{d}{dw}\big(z(0)e^{wT}\big)$로 맞습니다.`,
     note: R`역방향 적분은 확장 상태 $(\mathbf z,\mathbf a,\mathbf G)$에 대해 $d\mathbf G/dt=-\mathbf a^T\nabla_{\mathbf w}\mathbf f$, $\mathbf G(T)=\mathbf 0$으로 두면 $\mathbf G(0)=\nabla_{\mathbf w}L$을 줍니다. 중간 상태를 저장하지 않으므로 메모리가 깊이와 무관합니다.` },

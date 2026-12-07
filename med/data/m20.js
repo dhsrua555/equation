@@ -21,7 +21,7 @@ EM.proofs = EM.proofs || [];
     ],
     secTitles: { '20.0': '도입', '20.1': '순방향 한 단계', '20.1b': '확산 커널', '20.1c': '조건부 역방향 분포', '20.2': '역방향 디코더', '20.2b': 'ELBO', '20.2c': '잡음 예측·학습', '20.2d': '표본 생성', '20.3': '점수 매칭', '20.4': '유도 확산' },
     sections: [
-      { k: '20.0', label: '20 도입', src: '슬라이드 2–4', title: '잠재 변수 생성 모델과 확산 모델', body: R`
+      { k: '20.0', label: '20 도입', title: '잠재 변수 생성 모델과 확산 모델', body: R`
 :::idea 쉽게 말하면
 물에 떨어뜨린 잉크 한 방울은 시간이 지나면 고르게 퍼져 원래 모양을 알아볼 수 없게 됩니다. 확산 모델은 영상에 아주 작은 가우시안 잡음을 수백에서 수천 번 더해 완전한 잡음으로 만드는 과정을 미리 정해 두고, 신경망에게 그 과정을 **한 걸음씩 거꾸로** 되돌리는 법을 가르칩니다. 다 배우고 나면 순수한 잡음에서 출발해 잡음을 한 겹씩 걷어내 새 영상을 만듭니다.
 :::
@@ -38,7 +38,7 @@ EM.proofs = EM.proofs || [];
 앞의 세 모델은 17–19단원에서 다룹니다[[ch17|적대적 생성 신경망.]][[ch18|정규화 흐름.]][[ch19|오토인코더와 VAE, ELBO.]].
 
 **확산 모델.** 정식 이름은 잡음 제거 확산 확률 모델(denoising diffusion probabilistic model, DDPM)이고, 흔히 확산 모델(diffusion model)이라 부릅니다. 점진적인 잡음 추가 과정을 거꾸로 되돌리는 법을 배워 새 자료를 만듭니다.
-- **학습**: 훈련 영상에 가우시안 잡음을 점점 더해 순수한 잡음으로 망가뜨리고($\mathbf x\to\mathbf z_1\to\mathbf z_2\to\dots\to\mathbf z_T$, 20.1절의 그림), 망은 망가진 영상에서 원래 영상 쪽으로 되돌리는 법을 배웁니다.
+- **학습**: 훈련 영상에 가우시안 잡음을 점점 더해 순수한 잡음으로 망가뜨리고($\mathbf x\to\mathbf z_1\to\mathbf z_2\to\dots\to\mathbf z_T$, 20.1.1절의 그림), 망은 망가진 영상에서 원래 영상 쪽으로 되돌리는 법을 배웁니다.
 - **생성**: 학습이 끝나면 가우시안 잡음에서 출발해 **반복해서** 잡음을 걷어내 사실적인 표본을 만듭니다.
 
 **VAE와의 관계.** 확산 모델은 잠재 변수 $\mathbf z_1,\dots,\mathbf z_T$가 층층이 쌓인 **계층적 VAE**(hierarchical VAE)로 해석할 수 있습니다. 다른 점은 둘입니다.
@@ -65,7 +65,7 @@ U-Net 한 번 통과에 20 ms가 걸리는 망으로 $T=1000$단계 DDPM 표본 
 VAE의 $\mathbf z$는 보통 $\mathbf x$보다 훨씬 작은 요약이지만, 확산 모델의 $\mathbf z_t$는 $\mathbf x$와 같은 크기의 “잡음 섞인 영상”입니다. 차원을 줄이는 이점이 없어 영상이 클수록 계산이 많아집니다. 이 부담을 줄이려고 오토인코더의 작은 잠재 공간에서 확산을 돌리는 **잠재 확산**이 나왔습니다(20.4절).
 :::
 ` },
-      { k: '20.1', label: '20.1', src: '슬라이드 5–7', title: '순방향 인코더: 잡음을 한 단계씩 더하기', body: R`
+      { k: '20.1', label: '20.1', title: '순방향 인코더: 잡음을 한 단계씩 더하기', body: R`
 :::idea 쉽게 말하면
 한 단계마다 영상을 원점 쪽으로 아주 조금($\sqrt{1-\beta_t}$배) 줄이고, 줄인 만큼의 잡음을 섞습니다. 줄이기와 섞기의 균형이 맞아 값의 퍼짐(분산)은 그대로이면서, 원래 영상의 몫은 점점 줄고 잡음의 몫은 점점 커집니다.
 :::
@@ -92,7 +92,7 @@ $\operatorname{var}[z_{t-1}]=1$이면 $\operatorname{var}[z_t]=1$입니다. 자�
 :::fig m20Chain
 :::
 
-**그래프 모형의 세 분포.** 위 그림(슬라이드 7)에는 이 단원에서 다룰 분포 셋이 모두 나옵니다.
+**그래프 모형의 세 분포.** 위 그림에는 이 단원에서 다룰 분포 셋이 모두 나옵니다.
 - $q(\mathbf z_t|\mathbf z_{t-1})$: **순방향 분포**, 잡음 과정, 곧 **인코더**. 위에서 정의했고 고정되어 있습니다.
 - $q(\mathbf z_{t-1}|\mathbf z_t,\mathbf x)$: 깨끗한 영상 $\mathbf x$를 알 때의 **조건부 역방향 분포**. 닫힌 꼴로 계산되고(20.1.2절), **학습 절차를 정하는 데** 핵심입니다.
 - $p(\mathbf z_{t-1}|\mathbf z_t,\mathbf w)$: 잡음 과정을 되돌리는 **역방향 분포**, 곧 **디코더**. 모수 $\mathbf w$의 신경망으로 나타내며, **우리가 학습하려는 모델**입니다(20.2절).
@@ -114,7 +114,7 @@ $$z_1=\sqrt{0.96}\times0.6+\sqrt{0.04}\times1.5=0.9798\times0.6+0.2\times1.5=0.5
 $\beta_t$는 잡음의 **분산**이고, 표본을 만드는 식에 곱해지는 것은 표준편차 $\sqrt{\beta_t}$입니다. $q(\mathbf z_t|\mathbf z_{t-1})$의 공분산 자리에는 $\beta_t\mathbf I$를, 표본식에는 $\sqrt{\beta_t}\,\boldsymbol\epsilon_t$를 씁니다. 평균도 $\mathbf z_{t-1}$이 아니라 $\sqrt{1-\beta_t}\,\mathbf z_{t-1}$입니다.
 :::
 ` },
-      { k: '20.1b', label: '20.1.1', src: '슬라이드 8', title: '확산 커널: 임의의 시점으로 한 번에 건너뛰기', body: R`
+      { k: '20.1b', label: '20.1.1', title: '확산 커널: 임의의 시점으로 한 번에 건너뛰기', body: R`
 :::idea 쉽게 말하면
 가우시안 잡음을 여러 번 나눠 더해도, 알맞은 크기의 가우시안 잡음을 한 번에 더한 것과 분포가 같습니다. 그래서 $\mathbf z_{500}$이 필요하면 500단계를 다 밟지 않고 $\mathbf x$에서 바로 건너뛸 수 있습니다.
 :::
@@ -162,11 +162,11 @@ $\mathrm{SNR}_{250}=0.524/0.476=1.10$, $\mathrm{SNR}_{500}=0.0786/0.9214=0.085$,
 $\sum_{\tau=1}^{1000}\beta_\tau=1000\times\frac{10^{-4}+0.02}2=10.05$이므로 $e^{-10.05}=4.3\times10^{-5}$로, 위의 부등식대로 실제 값 $4.0\times10^{-5}$보다 조금 큽니다. $\sqrt{\alpha_{1000}}=0.0064$라 $\mathbf z_{1000}$에 남은 $\mathbf x$의 몫은 0.6 % 정도입니다.
 :::
 
-:::warn 슬라이드의 $\alpha_t$는 누적곱이다
-슬라이드와 Bishop은 **누적곱** $\prod_{\tau\le t}(1-\beta_\tau)$를 $\alpha_t$라 씁니다. DDPM 원 논문(Ho 등, 2020)과 많은 구현은 한 단계 값 $1-\beta_t$를 $\alpha_t$로, 누적곱을 $\bar\alpha_t$로 씁니다. 같은 식이 슬라이드에서는 $\mathbf z_t=\sqrt{\alpha_t}\mathbf x+\sqrt{1-\alpha_t}\boldsymbol\epsilon$, 논문에서는 $\mathbf z_t=\sqrt{\bar\alpha_t}\mathbf x+\sqrt{1-\bar\alpha_t}\boldsymbol\epsilon$이므로, 다른 자료와 섞어 볼 때 기호를 꼭 맞추세요. 이 단원은 슬라이드 기호를 따릅니다[[@dnn:ch26|심층 신경망 26단원: DDPM의 forward 과정, 학습과 샘플링.]].
+:::warn 이 단원의 $\alpha_t$는 누적곱이다
+이 단원과 Bishop은 **누적곱** $\prod_{\tau\le t}(1-\beta_\tau)$를 $\alpha_t$라 씁니다. DDPM 원 논문(Ho 등, 2020)과 많은 구현은 한 단계 값 $1-\beta_t$를 $\alpha_t$로, 누적곱을 $\bar\alpha_t$로 씁니다. 같은 식이 이 단원에서는 $\mathbf z_t=\sqrt{\alpha_t}\mathbf x+\sqrt{1-\alpha_t}\boldsymbol\epsilon$, 논문에서는 $\mathbf z_t=\sqrt{\bar\alpha_t}\mathbf x+\sqrt{1-\bar\alpha_t}\boldsymbol\epsilon$이므로, 다른 자료와 섞어 볼 때 기호를 꼭 맞추세요. 이 단원은 Bishop의 기호를 따릅니다[[@dnn:ch26|심층 신경망 26단원: DDPM의 forward 과정, 학습과 샘플링.]].
 :::
 ` },
-      { k: '20.1c', label: '20.1.2', src: '슬라이드 9–10', title: '조건부 분포: 원본을 알 때의 역방향 한 단계', body: R`
+      { k: '20.1c', label: '20.1.2', title: '조건부 분포: 원본을 알 때의 역방향 한 단계', body: R`
 :::idea 쉽게 말하면
 잡음 섞인 영상 $\mathbf z_t$만 보고 한 단계 덜 망가진 $\mathbf z_{t-1}$을 맞히기는 어렵습니다. 원래 영상이 무엇이었을지 모든 가능성을 따져야 하기 때문입니다. 그런데 정답 영상 $\mathbf x$를 옆에 놓고 보면 문제가 쉬워집니다. $\mathbf z_{t-1}$은 “$\mathbf z_t$와 $\mathbf x$ 사이 어딘가”에 있고, 그 위치와 퍼짐을 공식으로 정확히 구할 수 있습니다.
 :::
@@ -211,7 +211,7 @@ $z_1$은 $z_2=0.5$와 $\sqrt{\alpha_1}\,x=0.949$ 사이, 정답 쪽에 더 가�
 $q(\mathbf z_{t-1}|\mathbf z_t,\mathbf x)$는 정답 $\mathbf x$가 있어야 계산됩니다. 새 영상을 **생성할 때는 $\mathbf x$가 바로 우리가 모르는 것**이므로 이 분포로는 생성할 수 없습니다. 이 분포는 학습 때 망이 흉내 낼 “정답 역방향 단계”를 정해 주고, 생성에는 학습한 $p(\mathbf z_{t-1}|\mathbf z_t,\mathbf w)$를 씁니다. 이 다루기 쉬운 가우시안 꼴이 역방향 잡음 제거 과정을 학습하는 이론적 토대입니다.
 :::
 ` },
-      { k: '20.2', label: '20.2', src: '슬라이드 11–14', title: '역방향 디코더: 학습하는 생성 모델', body: R`
+      { k: '20.2', label: '20.2', title: '역방향 디코더: 학습하는 생성 모델', body: R`
 :::idea 쉽게 말하면
 조건부 역방향 분포는 정답 $\mathbf x$를 알아야 쓸 수 있었습니다. 디코더는 정답 없이 $\mathbf z_t$만 보고 “한 단계 전은 대략 여기”라고 답하는 신경망입니다. 한 걸음이 충분히 작으면 그 답은 가우시안 하나로 충분하므로, 망은 그 가우시안의 평균만 맞히면 됩니다.
 :::
@@ -251,12 +251,12 @@ $\sqrt{0.6/0.4}=1.22$, $\sqrt{0.05/0.95}=0.229$, $\sqrt{10^{-4}/0.9999}=0.0100$.
 $p(\mathbf z_{t-1}|\mathbf z_t,\mathbf w)$가 가우시안이라는 것 자체가 “$\beta_t$가 작다”는 가정 위의 근사입니다. $\beta_t$를 키워 단계 수를 확 줄이면 참 역방향 분포가 다봉이 되어 가우시안 디코더로는 표현할 수 없습니다. 단계를 줄이는 빠른 표본 생성법들은 이 문제를 다른 방법으로 우회합니다.
 :::
 ` },
-      { k: '20.2b', label: '20.2.1–20.2.3', src: '보충 — 슬라이드 15의 손실을 교재대로 유도', title: '디코더의 학습: ELBO와 그 다시 쓰기', body: R`
+      { k: '20.2b', label: '20.2.1–20.2.3', src: '보충 · 교재 20.2.1–20.2.3', title: '디코더의 학습: ELBO와 그 다시 쓰기', body: R`
 :::idea 쉽게 말하면
 가능도 $p(\mathbf x|\mathbf w)$는 $T$겹의 고차원 적분이라 직접 최대화할 수 없으므로, VAE처럼 하한(ELBO)을 대신 최대화합니다. 인코더가 고정된 가우시안이라 하한이 “단계마다 학습한 역방향 가우시안이 정답 역방향 가우시안 $q(\mathbf z_{t-1}|\mathbf z_t,\mathbf x)$와 얼마나 가까운가”의 합으로 깔끔하게 정리됩니다.
 :::
 
-슬라이드는 학습 알고리즘(다음 절)만 보여 주므로, 그 손실이 어디서 나오는지 교재 20.2.1–20.2.3절을 따라 유도합니다.
+다음 절의 학습 알고리즘이 줄이는 손실이 어디서 나오는지 교재 20.2.1–20.2.3절을 따라 유도합니다.
 
 **가능도.** 디코더의 결합분포에서 잠재 변수를 모두 적분하면
 $$p(\mathbf x|\mathbf w)=\int\!\cdots\!\int p(\mathbf x,\mathbf z_1,\dots,\mathbf z_T|\mathbf w)\,\mathrm d\mathbf z_1\cdots\mathrm d\mathbf z_T$$
@@ -301,7 +301,7 @@ $$\ln\frac{p(\mathbf z_1|\mathbf z_2,\mathbf w)}{q(\mathbf z_1|\mathbf z_2,\math
 $\mathcal L(\mathbf w)$를 키우는 것은 하한을 키우는 것입니다. 간격은 $\KL\big(q(\mathbf z|\mathbf x)\Vert p(\mathbf z|\mathbf x,\mathbf w)\big)$이고, VAE와 달리 $q$가 고정이라 이 간격을 $q$ 쪽에서 줄일 수는 없습니다. 디코더가 순방향 과정의 참 역방향을 잘 배울수록 간격이 작아집니다.
 :::
 ` },
-      { k: '20.2c', label: '20.2.4', src: '슬라이드 15 · 유도는 교재 20.2.4로 보충', title: '잡음 예측과 DDPM 학습 알고리즘', body: R`
+      { k: '20.2c', label: '20.2.4', src: '유도는 교재 20.2.4 보충', title: '잡음 예측과 DDPM 학습 알고리즘', body: R`
 :::idea 쉽게 말하면
 “한 단계 전 영상의 평균”을 맞히는 대신 “이 영상에 섞인 잡음”을 맞히게 합니다. 두 문제는 수학적으로 같지만, 잡음은 어느 시점에서나 평균 0, 분산 1로 크기가 같아 신경망이 배우기 훨씬 쉽습니다.
 :::
@@ -322,11 +322,11 @@ $$\mathcal L(\mathbf w)=\sum_{t=1}^T\big\lVert\mathbf g\big(\sqrt{\alpha_t}\,\ma
 ELBO의 단계 $t$ 항은 $-\frac{\beta_t}{2(1-\alpha_t)(1-\beta_t)}\lVert\mathbf g-\boldsymbol\epsilon_t\rVert^2+\text{const}$이고, 그 가중치를 버린 것이 이 손실이다(DDPM). 망 $\mathbf g$는 $\mathbf x$에서 $\mathbf z_t$를 만들 때 더해진 **잡음 전체** $\boldsymbol\epsilon_t$를 예측한다.
 :::
 
-슬라이드 15는 이 손실에 ELBO와 같은 기호 $\mathcal L(\mathbf w)$를 씁니다. 20.2.1–20.2.3절의 $\mathcal L(\mathbf w)$는 **최대화할** 하한이고, 여기의 $\mathcal L(\mathbf w)$는 **최소화할** 제곱오차이므로 부호가 반대입니다. 문맥으로 구분하세요.
+아래 학습 알고리즘은 이 손실에도 ELBO와 같은 기호 $\mathcal L(\mathbf w)$를 씁니다. 20.2.1–20.2.3절의 $\mathcal L(\mathbf w)$는 **최대화할** 하한이고, 여기의 $\mathcal L(\mathbf w)$는 **최소화할** 제곱오차이므로 부호가 반대입니다. 문맥으로 구분하세요.
 
 **가중치를 버리는 이유.** 가중치 $\frac{\beta_t}{2(1-\alpha_t)(1-\beta_t)}$는 $t$에 따라 크게 달라, 잡음이 아주 적은 작은 $t$의 쉬운 항을 지나치게 강조합니다. 가중치를 모두 1로 두면 잡음이 많은 어려운 단계에 상대적으로 더 힘을 주게 되고, 실험적으로 표본 품질이 더 좋았습니다(Ho 등, 2020). 엄밀한 ELBO는 아니지만, 각 항의 최적해(참 잡음의 조건부 기댓값)는 가중치와 무관하므로 망이 충분히 표현력 있으면 같은 답을 향합니다.
 
-**학습 알고리즘(슬라이드 15).** 입력은 훈련 자료 $\mathcal D=\{\mathbf x_n\}$과 잡음 스케줄 $\{\beta_1,\dots,\beta_T\}$, 출력은 망의 모수 $\mathbf w$입니다.
+**학습 알고리즘.** 입력은 훈련 자료 $\mathcal D=\{\mathbf x_n\}$과 잡음 스케줄 $\{\beta_1,\dots,\beta_T\}$, 출력은 망의 모수 $\mathbf w$입니다.
 1. $t=1,\dots,T$에 대해 베타로부터 알파를 계산한다: $\alpha_t\leftarrow\prod_{\tau=1}^t(1-\beta_\tau)$.
 2. 자료점 하나를 뽑는다: $\mathbf x\sim\mathcal D$.
 3. 마르코프 사슬 위의 시점 하나를 고르게 뽑는다: $t\sim\{1,\dots,T\}$.
@@ -357,15 +357,15 @@ $$\hat x=\frac{z_t-\sqrt{1-\alpha_t}\,g}{\sqrt{\alpha_t}}=\frac{0.2-0.6\times(-0
 :::
 
 :::warn $\mathbf g$가 맞히는 것은 그 단계의 잡음이 아니다
-$\mathbf g(\mathbf z_t,\mathbf w,t)$의 목표 $\boldsymbol\epsilon_t$는 확산 커널의 잡음, 곧 $\mathbf x$에서 $\mathbf z_t$까지 **누적된 잡음 전체**입니다. 순방향 한 단계식 $\mathbf z_t=\sqrt{1-\beta_t}\,\mathbf z_{t-1}+\sqrt{\beta_t}\,\boldsymbol\epsilon_t$에서 그 단계에 새로 더한 잡음과는 다릅니다. 슬라이드 6과 8(그리고 교재)이 두 식에 같은 기호 $\boldsymbol\epsilon_t$를 써서 헷갈리기 쉽습니다.
+$\mathbf g(\mathbf z_t,\mathbf w,t)$의 목표 $\boldsymbol\epsilon_t$는 확산 커널의 잡음, 곧 $\mathbf x$에서 $\mathbf z_t$까지 **누적된 잡음 전체**입니다. 순방향 한 단계식 $\mathbf z_t=\sqrt{1-\beta_t}\,\mathbf z_{t-1}+\sqrt{\beta_t}\,\boldsymbol\epsilon_t$에서 그 단계에 새로 더한 잡음과는 다릅니다. 교재 표기는 두 식에 같은 기호 $\boldsymbol\epsilon_t$를 써서 헷갈리기 쉽습니다.
 :::
 ` },
-      { k: '20.2d', label: '20.2.5', src: '슬라이드 16–17', title: '새 표본 생성하기', body: R`
+      { k: '20.2d', label: '20.2.5', title: '새 표본 생성하기', body: R`
 :::idea 쉽게 말하면
 학습한 망은 “지금 영상에 섞인 잡음은 이것”이라고 알려 줍니다. 그 잡음 중 한 단계 몫을 빼서 영상을 조금 깨끗하게 하고, 다음 단계가 너무 확정적이지 않도록 작은 잡음을 새로 섞습니다. 이것을 $T$번 되풀이합니다.
 :::
 
-**표본 생성 알고리즘(슬라이드 16).** 입력은 학습한 잡음 제거 망 $\mathbf g(\mathbf z,\mathbf w,t)$와 잡음 스케줄 $\{\beta_1,\dots,\beta_T\}$, 출력은 자료 공간의 표본 벡터 $\mathbf x$입니다.
+**표본 생성 알고리즘.** 입력은 학습한 잡음 제거 망 $\mathbf g(\mathbf z,\mathbf w,t)$와 잡음 스케줄 $\{\beta_1,\dots,\beta_T\}$, 출력은 자료 공간의 표본 벡터 $\mathbf x$입니다.
 1. 마지막 잠재 공간에서 뽑는다: $\mathbf z_T\sim\N(\mathbf z|\mathbf 0,\mathbf I)$.
 2. $t=T,T-1,\dots,2$에 대해 알파 $\alpha_t\leftarrow\prod_{\tau=1}^t(1-\beta_\tau)$를 계산하고, 망의 출력으로 $\boldsymbol\mu(\mathbf z_t,\mathbf w,t)$를 계산한다.
 3. 같은 $t$에서 잡음 벡터 $\boldsymbol\epsilon\sim\N(\boldsymbol\epsilon|\mathbf 0,\mathbf I)$를 뽑아 크기를 맞춰 더한다: $\mathbf z_{t-1}\leftarrow\boldsymbol\mu(\mathbf z_t,\mathbf w,t)+\sqrt{\beta_t}\,\boldsymbol\epsilon$.
@@ -394,19 +394,19 @@ $z_{t-1}=1.1893+\sqrt{0.02}\times(-0.5)=1.1893-0.0707=1.1186$.
 :::
 
 :::warn 마지막 단계의 시점 인수는 1이다
-슬라이드 16의 마지막 줄은 $\mathbf g(\mathbf z_1,\mathbf w,t)$로 적혀 있지만, 반복문이 끝난 뒤의 이 단계는 $\mathbf z_1$에서 $\mathbf x$로 가는 $t=1$ 단계이므로 망에 넣는 시점도 1이어야 합니다: $\mathbf x=\frac1{\sqrt{1-\beta_1}}\big\{\mathbf z_1-\frac{\beta_1}{\sqrt{1-\alpha_1}}\mathbf g(\mathbf z_1,\mathbf w,1)\big\}=\boldsymbol\mu(\mathbf z_1,\mathbf w,1)$. 반복문 변수 $t$는 마지막에 2이므로 그대로 넣으면 다른 잡음 수준의 예측을 쓰게 됩니다.
+강의 자료에서는 이 마지막 줄을 $\mathbf g(\mathbf z_1,\mathbf w,t)$로 적지만, 반복문이 끝난 뒤의 이 단계는 $\mathbf z_1$에서 $\mathbf x$로 가는 $t=1$ 단계이므로 망에 넣는 시점도 1이어야 합니다: $\mathbf x=\frac1{\sqrt{1-\beta_1}}\big\{\mathbf z_1-\frac{\beta_1}{\sqrt{1-\alpha_1}}\mathbf g(\mathbf z_1,\mathbf w,1)\big\}=\boldsymbol\mu(\mathbf z_1,\mathbf w,1)$. 반복문 변수 $t$는 마지막에 2이므로 그대로 넣으면 다른 잡음 수준의 예측을 쓰게 됩니다.
 :::
 
 :::warn 학습과 생성의 $\boldsymbol\epsilon$은 다르다
 학습 때의 $\boldsymbol\epsilon$은 $\mathbf z_t$를 만든 **정답 잡음**(망이 맞힐 목표)이고, 생성 때의 $\boldsymbol\epsilon$은 역방향 분포에서 표본을 뽑으려고 **새로 더하는 잡음**입니다. 생성 단계에서 망의 출력 $\mathbf g$를 더하거나, 마지막이 아닌 단계에서 새 잡음을 빼먹고 $\boldsymbol\mu$만 이어 가면 분산이 줄어 다양성이 사라지고 흐린 표본이 나오기 쉽습니다.
 :::
 ` },
-      { k: '20.3', label: '20.3–20.3.4', src: '보충 — 교재 20.3 (슬라이드에 없음)', title: '점수 매칭: 잡음 예측의 또 다른 얼굴', body: R`
+      { k: '20.3', label: '20.3–20.3.4', src: '보충 · 교재 20.3', title: '점수 매칭: 잡음 예측의 또 다른 얼굴', body: R`
 :::idea 쉽게 말하면
 어떤 점에서 로그 밀도가 가장 가파르게 커지는 방향을 가리키는 화살표를 **점수**(score)라 합니다. 잡음 섞인 영상에 “섞인 잡음”을 알면 그 반대 방향이 곧 깨끗한 영상 쪽, 밀도가 높은 쪽이므로, 잡음 예측 망은 사실 점수를 배우고 있는 것입니다.
 :::
 
-슬라이드는 20.2절에서 끝나지만, 교재의 남은 두 절은 확산 모델을 보는 다른 시각과 실제 응용의 핵심이라 짧게 정리합니다.
+마지막 두 절은 확산 모델을 보는 다른 시각(점수 매칭)과 실제 응용의 핵심(유도 확산)을 짧게 정리합니다.
 
 **점수 함수.** 밀도 $p(\mathbf x)$의 점수 함수(score function)는 로그 밀도의 $\mathbf x$에 대한 기울기입니다.
 $$\mathbf s(\mathbf x)=\nabla_{\mathbf x}\ln p(\mathbf x).$$
@@ -451,7 +451,7 @@ $$\mathrm d\mathbf z=\big[\mathbf f(\mathbf z,t)-g(t)^2\nabla_{\mathbf z}\ln p_t
 손실의 목표 $\nabla\ln q(\mathbf z_t|\mathbf x)$는 $\mathbf x$마다 다르지만, 같은 $\mathbf z_t$가 여러 $\mathbf x$에서 나올 수 있으므로 망이 실제로 배우는 최적해는 그 평균, 곧 주변분포의 점수 $\nabla\ln q(\mathbf z_t)$입니다(증명). 망은 조건부 점수를 정답으로 외우는 것이 아닙니다.
 :::
 ` },
-      { k: '20.4', label: '20.4–20.4.2', src: '보충 — 교재 20.4 (슬라이드에 없음)', title: '유도 확산: 조건을 주어 생성하기', body: R`
+      { k: '20.4', label: '20.4–20.4.2', src: '보충 · 교재 20.4', title: '유도 확산: 조건을 주어 생성하기', body: R`
 :::idea 쉽게 말하면
 아무 흉부 X선 영상이 아니라 “폐렴이 있는 흉부 X선 영상”을 만들고 싶을 때, 생성 경로를 그 조건 쪽으로 슬쩍 밀어 주는 것이 유도(guidance)입니다. 미는 힘의 세기 $\lambda$를 키우면 조건에 더 충실해지지만 다양성은 줄어듭니다.
 :::
@@ -509,7 +509,7 @@ $\lambda$를 키우면 조건에 충실하고 선명한 표본이 나오지만, 
       { sec: '20.0', type: 'mc', lv: 1, q: R`확산 모델을 계층적 VAE로 볼 때 옳은 설명은?`,
         choices: [R`인코더와 디코더를 함께 학습한다`, R`인코더는 순방향 잡음 과정으로 고정되어 있고 디코더만 학습한다`, R`잠재 변수 $\mathbf z_t$의 차원이 자료 $\mathbf x$보다 훨씬 작다`, R`디코더는 고정되어 있고 인코더만 학습한다`], ans: 1,
         sol: R`인코더 $q(\mathbf z_1,\dots,\mathbf z_T|\mathbf x)$는 잡음 스케줄로 정해진 고정된 과정이고, 학습하는 것은 역방향 디코더 $p(\mathbf z_{t-1}|\mathbf z_t,\mathbf w)$뿐입니다. 잠재 변수는 자료와 차원이 같습니다.` },
-      { sec: '20.0', type: 'mc', lv: 1, q: R`확산 모델의 가장 큰 한계로 슬라이드가 든 것은?`,
+      { sec: '20.0', type: 'mc', lv: 1, q: R`확산 모델의 가장 큰 한계로 꼽히는 것은?`,
         choices: [R`학습이 불안정하다`, R`모드 붕괴가 잦다`, R`생성할 때 잡음 제거 단계를 차례로 많이 밟아 망을 여러 번 통과시켜야 하므로 계산이 비싸다`, R`영상 품질이 GAN보다 낮다`], ans: 2,
         sol: R`학습 안정성, 모드 붕괴 없음, GAN 이상의 품질은 장점입니다. 한계는 $T$번(예: 1000번)의 순차적 망 통과가 필요한 느린 생성입니다.` },
       { sec: '20.1', type: 'num', lv: 1, q: R`화소 값 $x=2$에 $\beta_1=0.1$로 순방향 첫 단계를 적용한다. 뽑힌 잡음이 $\epsilon_1=0.5$일 때 $z_1$은? (소수 셋째 자리)`, ans: 'sqrt(0.9)*2+sqrt(0.1)*0.5', ansTex: R`\sqrt{0.9}\cdot2+\sqrt{0.1}\cdot0.5\approx2.055`,
