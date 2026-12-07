@@ -17,7 +17,7 @@ window.EM = window.EM || { chapters: [], exams: [] };
     ],
     secTitles: { '2.4': '밀도의 변환', '2.5': '정보량·엔트로피', '2.5b': 'KL 발산', '2.5c': '상호정보량' },
     sections: [
-      { k: '2.4', label: '2.4–2.4.1', p: '42', title: '확률밀도의 변환', body: R`
+      { k: '2.4', label: '2.4–2.4.1', p: '42', src: '슬라이드 28–31', title: '확률밀도의 변환', body: R`
 보통 함수는 변수를 바꿀 때 대입만 하면 됩니다: $x=g(y)$이면 $\tilde f(y)=f(g(y))$. 그러나 **확률밀도는 단순 대입으로 변환되지 않습니다.** 대응하는 구간의 확률이 같아야 하므로 $p_x(x)\delta x\simeq p_y(y)\delta y$이고
 
 :::key 확률밀도의 변수변환
@@ -53,7 +53,7 @@ $x\sim U(0,1)$일 때 $y=-\ln x$의 밀도는?
 :::fig flowdens
 :::
 ` },
-      { k: '2.5', label: '2.5.1–2.5.4', p: '46', title: '정보량, 엔트로피, 미분 엔트로피', body: R`
+      { k: '2.5', label: '2.5.1–2.5.4', p: '46', src: '슬라이드 33–35', title: '정보량, 엔트로피, 미분 엔트로피', body: R`
 **정보량**은 사건의 **놀라움의 정도**입니다. 드문 사건일수록 정보가 많고, 확실한 사건은 새 정보가 없습니다. 독립인 사건의 정보량은 더해져야 하므로 로그 꼴이 됩니다.
 
 :::key 정보량과 엔트로피
@@ -83,7 +83,7 @@ $$0\le\mathrm H[x]\le\log_2K\quad(\text{값이 }K\text{개, 최대는 균등분�
 :::fig entcurves
 :::
 ` },
-      { k: '2.5b', label: '2.5.5', p: '51', title: 'KL 발산', body: R`
+      { k: '2.5b', label: '2.5.5', p: '51', src: '슬라이드 36–38', title: 'KL 발산', body: R`
 머신러닝에서 참 자료분포 $p(\mathbf x)$는 모르므로 모델 분포 $q(\mathbf x)$로 근사합니다. **KL 발산**은 $q$가 $p$와 얼마나 다른지, 즉 $p$ 대신 $q$를 쓸 때 잃는 정보량을 잽니다(모델 품질의 정보이론적 척도).
 
 :::key KL 발산
@@ -112,7 +112,7 @@ $$\KL(p\Vert q)\simeq\frac1N\sum_{n=1}^N\big\{-\ln q(\mathbf x_n\mid\boldsymbol\
 
 이것이 MLE가 머신러닝·확률 모델링에서 가장 기본적인 학습 원리인 이유입니다. 심층 신경망 과목의 Theorem 1과 같은 내용입니다[[@dnn:ch03:3.3|이산 버전의 증명과 등호 조건.]].
 ` },
-      { k: '2.5c', label: '2.5.6–2.5.7', p: '53', title: '조건부 엔트로피와 상호정보량', body: R`
+      { k: '2.5c', label: '2.5.6–2.5.7', p: '53', src: '슬라이드 39', title: '조건부 엔트로피와 상호정보량', body: R`
 :::key 결합·조건부 엔트로피와 상호정보량
 $$\mathrm H[\mathbf x,\mathbf y]=\mathrm H[\mathbf y\mid\mathbf x]+\mathrm H[\mathbf x],\qquad \mathrm H[\mathbf y\mid\mathbf x]=-\iint p(\mathbf y,\mathbf x)\ln p(\mathbf y\mid\mathbf x)\,d\mathbf y\,d\mathbf x$$
 $$\mathrm I[\mathbf x,\mathbf y]\equiv\KL\big(p(\mathbf x,\mathbf y)\Vert p(\mathbf x)p(\mathbf y)\big)=\mathrm H[\mathbf x]-\mathrm H[\mathbf x\mid\mathbf y]=\mathrm H[\mathbf y]-\mathrm H[\mathbf y\mid\mathbf x]$$
