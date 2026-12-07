@@ -21,6 +21,8 @@
       C: { name: '신경망과 학습', en: 'Networks & Training', desc: '다층 신경망과 활성화 함수, 표현 학습, 출력과 오차함수의 짝(교재 6장), 경사하강법과 적응형 옵티마이저, 정규화(normalization), 역전파, 규제(regularization)(교재 7–9장).' },
       D: { name: '합성곱 신경망', en: 'Convolutional Networks', desc: '합성곱·패딩·보폭·풀링과 LeNet·AlexNet·VGG, 학습된 CNN의 해석(Grad-CAM, 적대적 공격), 물체 검출(IoU, 비최대 억제), 의미 분할(전치 합성곱, U-net), 스타일 전이(교재 10장).' },
       E: { name: '트랜스포머', en: 'Transformers', desc: '어텐션과 셀프 어텐션, 멀티헤드·트랜스포머 층, 위치 부호화, 단어 임베딩·토큰화와 RNN, GPT·BERT·인코더–디코더, 대규모 언어 모델과 LoRA, 비전 트랜스포머와 벡터 양자화(교재 12장).' },
+      F: { name: '의료 영상 특강', en: 'Guest Lecture: CNNs in Medical Imaging', desc: '「CNN as a First Step to Medical AI」(2026-11-10 특강): PET·CT·MRI 영상, 알츠하이머 분류, 분할, 저선량 영상 복원과 생성까지 CNN으로 푸는 의료 영상 문제.' },
+      G: { name: '생성 모델', en: 'Generative Models', desc: '적대적 생성 신경망과 CycleGAN, 정규화 흐름(결합·자기회귀·연속 흐름), 오토인코더와 변분 오토인코더, 확산 모델(순방향 인코더·역방향 디코더·점수 매칭·유도 확산)(교재 17–20장).' },
     },
     secSource: (sec) => [sec.p ? `Bishop p.${sec.p}` : '', sec.src || ''].filter(Boolean).join(' · '),
     about: '이재성 교수님의 「의료 인공지능 및 소프트웨어 시스템」(2026년 2학기) 강의 슬라이드와 교재 Bishop & Bishop, <em>Deep Learning: Foundations and Concepts</em>(2024)의 1·2·6·7·8·9·10·12장을 따라 정리한 시험 대비 노트입니다. 슬라이드의 수식은 모두 옮겨 유도까지 달았고, 슬라이드의 그래프와 도식은 새로 그렸습니다. 절마다 교재 쪽수를 적었고, 설명·예제·문제는 새로 썼습니다.',
