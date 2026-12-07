@@ -8,10 +8,10 @@ EM.proofs = EM.proofs || [];
     n: 20, part: 'G', title: '확산 모델', en: 'Diffusion Models', ref: 'Bishop §20.1–20.4', plot: 'm20plot',
     fig: R`봉우리 셋인 자료 밀도(맨 아래)가 확산 커널로 흐려져 표준 가우시안(맨 위)이 되는 순방향 확산`,
     tagline: R`영상에 잡음을 조금씩 더해 완전한 잡음으로 만드는 과정은 공식 하나로 정해져 있습니다. 확산 모델은 그 과정을 한 걸음씩 거꾸로 밟는 법, 곧 “섞인 잡음을 맞히는 법”만 배웁니다.`,
-    summary: R`확산 모델(DDPM)은 인코더가 고정된 계층적 VAE입니다. **순방향 인코더**는 $\mathbf z_t=\sqrt{1-\beta_t}\,\mathbf z_{t-1}+\sqrt{\beta_t}\,\boldsymbol\epsilon_t$로 가우시안 잡음을 조금씩 더하는 마르코프 사슬이고, 단계를 모두 합치면 **확산 커널** $q(\mathbf z_t|\mathbf x)=\N(\sqrt{\alpha_t}\mathbf x,(1-\alpha_t)\mathbf I)$, $\alpha_t=\prod_\tau(1-\beta_\tau)$가 되어 임의의 $t$로 한 번에 건너뛸 수 있고, $t=T$에서는 표준 가우시안이 됩니다. 역방향 분포 $q(\mathbf z_{t-1}|\mathbf z_t)$는 모르는 자료 분포에 의존해 계산할 수 없지만, 원본 $\mathbf x$로 조건을 건 $q(\mathbf z_{t-1}|\mathbf z_t,\mathbf x)$는 평균과 분산이 닫힌 꼴인 가우시안입니다. **역방향 디코더** $p(\mathbf z_{t-1}|\mathbf z_t,\mathbf w)=\N(\boldsymbol\mu(\mathbf z_t,\mathbf w,t),\beta_t\mathbf I)$는 노이즈 증분이 작을 때 좋은 근사이고, ELBO를 다시 쓰면 단계마다 이 둘의 KL이 남으며, 평균을 잡음으로 표현하면 학습은 결국 $\lVert\mathbf g(\sqrt{\alpha_t}\mathbf x+\sqrt{1-\alpha_t}\boldsymbol\epsilon,\mathbf w,t)-\boldsymbol\epsilon\rVert^2$을 줄이는 일이 됩니다. 생성은 $\mathbf z_T\sim\N(\mathbf 0,\mathbf I)$에서 출발해 망을 $T$번 통과시키는 반복입니다. 끝으로 잡음 예측이 곧 점수 $\nabla\ln q(\mathbf z_t)$의 학습이라는 점(점수 매칭, SDE)과, 분류기 유도·분류기 없는 유도로 조건부 생성을 하는 방법을 교재로 보충합니다.`,
+    summary: R`확산 모델(DDPM)은 인코더가 고정된 계층적 VAE입니다. **순방향 인코더**는 $\mathbf z_t=\sqrt{1-\beta_t}\,\mathbf z_{t-1}+\sqrt{\beta_t}\,\boldsymbol\epsilon_t$로 가우시안 잡음을 조금씩 더하는 마르코프 사슬이고, 단계를 모두 합치면 **확산 커널** $q(\mathbf z_t|\mathbf x)=\N(\mathbf z_t|\sqrt{\alpha_t}\mathbf x,(1-\alpha_t)\mathbf I)$, $\alpha_t=\prod_\tau(1-\beta_\tau)$가 되어 임의의 $t$로 한 번에 건너뛸 수 있고, $t=T$에서는 표준 가우시안이 됩니다. 역방향 분포 $q(\mathbf z_{t-1}|\mathbf z_t)$는 모르는 자료 분포에 의존해 계산할 수 없지만, 원본 $\mathbf x$로 조건을 건 $q(\mathbf z_{t-1}|\mathbf z_t,\mathbf x)$는 평균과 분산이 닫힌 꼴인 가우시안입니다. **역방향 디코더** $p(\mathbf z_{t-1}|\mathbf z_t,\mathbf w)=\N(\mathbf z_{t-1}|\boldsymbol\mu(\mathbf z_t,\mathbf w,t),\beta_t\mathbf I)$는 노이즈 증분이 작을 때 좋은 근사이고, ELBO를 다시 쓰면 단계마다 이 둘의 KL이 남으며, 평균을 잡음으로 표현하면 학습은 결국 $\lVert\mathbf g(\sqrt{\alpha_t}\mathbf x+\sqrt{1-\alpha_t}\boldsymbol\epsilon,\mathbf w,t)-\boldsymbol\epsilon\rVert^2$을 줄이는 일이 됩니다. 생성은 $\mathbf z_T\sim\N(\mathbf z_T|\mathbf 0,\mathbf I)$에서 출발해 망을 $T$번 통과시키는 반복입니다. 끝으로 잡음 예측이 곧 점수 $\nabla\ln q(\mathbf z_t)$의 학습이라는 점(점수 매칭, SDE)과, 분류기 유도·분류기 없는 유도로 조건부 생성을 하는 방법을 교재로 보충합니다.`,
     goals: [
       R`순방향 한 단계 $\mathbf z_t=\sqrt{1-\beta_t}\mathbf z_{t-1}+\sqrt{\beta_t}\boldsymbol\epsilon_t$와 $q(\mathbf z_t|\mathbf z_{t-1})$을 쓰고, $\sqrt{1-\beta_t}$가 분산을 보존함을 보일 수 있다`,
-      R`확산 커널 $q(\mathbf z_t|\mathbf x)=\N(\sqrt{\alpha_t}\mathbf x,(1-\alpha_t)\mathbf I)$를 귀납법으로 유도하고, 주어진 스케줄에서 $\alpha_t$와 신호·잡음 계수를 계산할 수 있다`,
+      R`확산 커널 $q(\mathbf z_t|\mathbf x)=\N(\mathbf z_t|\sqrt{\alpha_t}\mathbf x,(1-\alpha_t)\mathbf I)$를 귀납법으로 유도하고, 주어진 스케줄에서 $\alpha_t$와 신호·잡음 계수를 계산할 수 있다`,
       R`$q(\mathbf z_{t-1}|\mathbf z_t)$가 계산 불가능한 이유를 말하고, $q(\mathbf z_{t-1}|\mathbf z_t,\mathbf x)$의 평균 $\mathbf m_t$와 분산 $\sigma_t^2$을 제곱 완성으로 유도해 계산할 수 있다`,
       R`노이즈 증분이 작아야 역방향 단계가 가우시안으로 근사되는 이유를 설명하고, 역방향 디코더의 결합분포를 쓸 수 있다`,
       R`ELBO를 재구성 항과 일관성(KL) 항으로 다시 쓰고, KL 항이 가중된 잡음 예측 오차가 됨을 유도할 수 있다`,
@@ -78,7 +78,7 @@ $$q(\mathbf z_t|\mathbf z_{t-1})=\N\big(\mathbf z_t\,\big|\,\sqrt{1-\beta_t}\,\m
 $\beta_t\in(0,1)$는 그 단계의 잡음 분산(잡음 크기를 정함), $\mathbf z_0=\mathbf x$. 잡음 $\boldsymbol\epsilon_t$는 단계마다 새로 독립으로 뽑는다. $\mathbf z_{t-1}$의 공분산이 $\mathbf I$이면 $\mathbf z_t$의 공분산도 $\mathbf I$이다(분산 보존).
 :::
 
-**왜 가우시안인가.** $\mathbf z_{t-1}$을 고정하면 $\mathbf z_t$는 상수 벡터 $\sqrt{1-\beta_t}\,\mathbf z_{t-1}$에 $\N(\mathbf 0,\beta_t\mathbf I)$ 잡음을 더한 것이므로, 평균 $\sqrt{1-\beta_t}\,\mathbf z_{t-1}$, 공분산 $\beta_t\mathbf I$인 가우시안입니다. 곧 각 단계는 **조건부 가우시안 분포**를 따릅니다[[ch04:2.3|가우시안 분포.]].
+**왜 가우시안인가.** $\mathbf z_{t-1}$을 고정하면 $\mathbf z_t$는 상수 벡터 $\sqrt{1-\beta_t}\,\mathbf z_{t-1}$에 평균 $\mathbf 0$, 공분산 $\beta_t\mathbf I$인 가우시안 잡음 $\sqrt{\beta_t}\,\boldsymbol\epsilon_t$를 더한 것이므로, 평균 $\sqrt{1-\beta_t}\,\mathbf z_{t-1}$, 공분산 $\beta_t\mathbf I$인 가우시안입니다. 곧 각 단계는 **조건부 가우시안 분포**를 따릅니다[[ch04:2.3|가우시안 분포.]].
 
 **마르코프 사슬.** $\mathbf z_t$를 만들 때 쓰는 것은 바로 앞의 $\mathbf z_{t-1}$과 새 잡음뿐입니다. 그래서 잡음 섞인 영상의 열 $\mathbf x,\mathbf z_1,\dots,\mathbf z_T$는 각 상태가 **바로 앞 상태에만** 의존하는 마르코프 사슬(Markov chain)을 이룹니다.
 $$q(\mathbf z_t|\mathbf z_{t-1},\mathbf z_{t-2},\dots,\mathbf z_1,\mathbf x)=q(\mathbf z_t|\mathbf z_{t-1}).$$
@@ -87,7 +87,7 @@ $$q(\mathbf z_t|\mathbf z_{t-1},\mathbf z_{t-2},\dots,\mathbf z_1,\mathbf x)=q(\
 
 **$\sqrt{1-\beta_t}$를 곱하는 이유: 분산 보존.** 한 성분만 보면 $z_{t-1}$과 $\epsilon_t$가 독립이므로
 $$\operatorname{var}[z_t]=(1-\beta_t)\operatorname{var}[z_{t-1}]+\beta_t.$$
-$\operatorname{var}[z_{t-1}]=1$이면 $\operatorname{var}[z_t]=1$입니다. 자료를 분산 1 근처로 정규화해 두면(영상은 보통 화소 값을 $[-1,1]$로 맞춤) 모든 $\mathbf z_t$가 같은 크기 범위에 머물러, 한 신경망이 모든 단계를 다루기 쉽습니다. 동시에 평균은 매 단계 $\sqrt{1-\beta_t}<1$배로 줄어 원점으로 끌려가므로, 결국 $\mathbf x$를 잊고 $\N(\mathbf 0,\mathbf I)$에 도달합니다.
+$\operatorname{var}[z_{t-1}]=1$이면 $\operatorname{var}[z_t]=1$입니다. 자료를 분산 1 근처로 정규화해 두면(영상은 보통 화소 값을 $[-1,1]$로 맞춤) 모든 $\mathbf z_t$가 같은 크기 범위에 머물러, 한 신경망이 모든 단계를 다루기 쉽습니다. 동시에 평균은 매 단계 $\sqrt{1-\beta_t}<1$배로 줄어 원점으로 끌려가므로, 결국 $\mathbf x$를 잊고 표준 가우시안 $\N(\mathbf z_T|\mathbf 0,\mathbf I)$에 도달합니다.
 
 :::fig m20Chain
 :::
@@ -126,7 +126,7 @@ $$q(\mathbf z_1,\dots,\mathbf z_t|\mathbf x)=q(\mathbf z_1|\mathbf x)\prod_{\tau
 
 :::key 확산 커널
 $$q(\mathbf z_t|\mathbf x)=\N\big(\mathbf z_t\,\big|\,\sqrt{\alpha_t}\,\mathbf x,\ (1-\alpha_t)\mathbf I\big),\qquad \alpha_t=\prod_{\tau=1}^t(1-\beta_\tau)$$
-$$\mathbf z_t=\sqrt{\alpha_t}\,\mathbf x+\sqrt{1-\alpha_t}\,\boldsymbol\epsilon_t,\qquad \boldsymbol\epsilon_t\sim\N(\mathbf 0,\mathbf I)$$
+$$\mathbf z_t=\sqrt{\alpha_t}\,\mathbf x+\sqrt{1-\alpha_t}\,\boldsymbol\epsilon_t,\qquad \boldsymbol\epsilon_t\sim\N(\boldsymbol\epsilon_t|\mathbf 0,\mathbf I)$$
 여기의 $\boldsymbol\epsilon_t$는 $\mathbf x$에서 $\mathbf z_t$까지 더해진 **잡음 전체**를 하나로 묶은 것이다. $\alpha_T\to0$이면 $q(\mathbf z_T|\mathbf x)=q(\mathbf z_T)=\N(\mathbf z_T|\mathbf 0,\mathbf I)$로 $\mathbf x$와 무관해진다.
 :::
 
@@ -136,7 +136,7 @@ $\mathbf x$의 계수는 $\sqrt{\alpha_2}$이고, 잡음 부분은 평균 0, 공
 
 **$\mathbf z_T$는 표준 가우시안.** $0<\beta_\tau<1$이면 $\alpha_t$는 $t$와 함께 줄어듭니다. $\ln(1-\beta)\le-\beta$이므로
 $$\alpha_T=\exp\Big(\sum_{\tau=1}^T\ln(1-\beta_\tau)\Big)\le\exp\Big(-\sum_{\tau=1}^T\beta_\tau\Big)$$
-이고, $\sum_\tau\beta_\tau$가 충분히 크면 $\alpha_T\approx0$입니다. 그러면 $\mathbf z_T\approx\boldsymbol\epsilon_T$라 $q(\mathbf z_T|\mathbf x)\approx\N(\mathbf 0,\mathbf I)$이고, 이것이 $\mathbf x$에 의존하지 않으므로 주변분포 $q(\mathbf z_T)$도 같은 표준 가우시안입니다. 확산 단계가 늘면 영상은 가우시안 분포로 수렴하며, 이 점에서 **VAE의 인코더**와 닮았습니다. 다른 점은 학습되지 않고 **고정**되어 있다는 것입니다.
+이고, $\sum_\tau\beta_\tau$가 충분히 크면 $\alpha_T\approx0$입니다. 그러면 $\mathbf z_T\approx\boldsymbol\epsilon_T$라 $q(\mathbf z_T|\mathbf x)\approx\N(\mathbf z_T|\mathbf 0,\mathbf I)$이고, 이것이 $\mathbf x$에 의존하지 않으므로 주변분포 $q(\mathbf z_T)$도 같은 표준 가우시안입니다. 확산 단계가 늘면 영상은 가우시안 분포로 수렴하며, 이 점에서 **VAE의 인코더**와 닮았습니다. 다른 점은 학습되지 않고 **고정**되어 있다는 것입니다.
 
 **학습이 효율적인 이유.** 확산 커널 덕분에 학습 때 임의의 시점 $t$의 $\mathbf z_t$를 $\mathbf x$에서 **바로 뽑을 수** 있습니다. 순방향 과정 전체를 $t$단계 시뮬레이션할 필요가 없으므로, 미니배치의 영상마다 서로 다른 $t$를 골라 한 번에 계산합니다(20.2.4절의 알고리즘).
 
@@ -162,8 +162,8 @@ $\mathrm{SNR}_{250}=0.524/0.476=1.10$, $\mathrm{SNR}_{500}=0.0786/0.9214=0.085$,
 $\sum_{\tau=1}^{1000}\beta_\tau=1000\times\frac{10^{-4}+0.02}2=10.05$이므로 $e^{-10.05}=4.3\times10^{-5}$로, 위의 부등식대로 실제 값 $4.0\times10^{-5}$보다 조금 큽니다. $\sqrt{\alpha_{1000}}=0.0064$라 $\mathbf z_{1000}$에 남은 $\mathbf x$의 몫은 0.6 % 정도입니다.
 :::
 
-:::warn 교재의 $\alpha_t$는 누적곱이다
-Bishop은 **누적곱** $\prod_{\tau\le t}(1-\beta_\tau)$를 $\alpha_t$라 씁니다. DDPM 원 논문(Ho 등, 2020)과 많은 구현은 한 단계 값 $1-\beta_t$를 $\alpha_t$로, 누적곱을 $\bar\alpha_t$로 씁니다. 같은 식이 교재에서는 $\mathbf z_t=\sqrt{\alpha_t}\mathbf x+\sqrt{1-\alpha_t}\boldsymbol\epsilon$, 논문에서는 $\mathbf z_t=\sqrt{\bar\alpha_t}\mathbf x+\sqrt{1-\bar\alpha_t}\boldsymbol\epsilon$이므로, 다른 자료와 섞어 볼 때 기호를 꼭 맞추세요. 이 단원은 교재 기호를 따릅니다[[@dnn:ch26|심층 신경망 26단원: DDPM의 forward 과정, 학습과 샘플링.]].
+:::warn 슬라이드의 $\alpha_t$는 누적곱이다
+슬라이드와 Bishop은 **누적곱** $\prod_{\tau\le t}(1-\beta_\tau)$를 $\alpha_t$라 씁니다. DDPM 원 논문(Ho 등, 2020)과 많은 구현은 한 단계 값 $1-\beta_t$를 $\alpha_t$로, 누적곱을 $\bar\alpha_t$로 씁니다. 같은 식이 슬라이드에서는 $\mathbf z_t=\sqrt{\alpha_t}\mathbf x+\sqrt{1-\alpha_t}\boldsymbol\epsilon$, 논문에서는 $\mathbf z_t=\sqrt{\bar\alpha_t}\mathbf x+\sqrt{1-\bar\alpha_t}\boldsymbol\epsilon$이므로, 다른 자료와 섞어 볼 때 기호를 꼭 맞추세요. 이 단원은 슬라이드 기호를 따릅니다[[@dnn:ch26|심층 신경망 26단원: DDPM의 forward 과정, 학습과 샘플링.]].
 :::
 ` },
       { k: '20.1c', label: '20.1.2', src: '슬라이드 9–10', title: '조건부 분포: 원본을 알 때의 역방향 한 단계', body: R`
@@ -283,7 +283,7 @@ $$\begin{aligned}\mathcal L(\mathbf w)=\;&\underbrace{\int q(\mathbf z_1|\mathbf
 - **재구성 항**(reconstruction term): $\mathbf z_1$에서 원래 영상 $\mathbf x$를 얼마나 잘 되돌리는지 잽니다. VAE의 재구성 항과 같은 역할입니다.
 - **일관성 항**(consistency terms): 단계마다 학습한 역방향 단계 $p(\mathbf z_{t-1}|\mathbf z_t,\mathbf w)$가 정답을 아는 역방향 단계 $q(\mathbf z_{t-1}|\mathbf z_t,\mathbf x)$와 얼마나 가까운지 잽니다. 이제 $\mathbf z_t$ 하나만 확산 커널 $q(\mathbf z_t|\mathbf x)$에서 뽑으면 되고, KL은 해석적으로 계산됩니다.
 
-**가우시안끼리의 KL.** $D$차원 등방 가우시안 $\N(\mathbf m,\sigma^2\mathbf I)$와 $\N(\boldsymbol\mu,\beta\mathbf I)$ 사이의 KL은
+**가우시안끼리의 KL.** $D$차원 등방 가우시안 $\N(\mathbf z|\mathbf m,\sigma^2\mathbf I)$와 $\N(\mathbf z|\boldsymbol\mu,\beta\mathbf I)$ 사이의 KL은
 $$\KL=\frac D2\Big(\frac{\sigma^2}\beta-1-\ln\frac{\sigma^2}\beta\Big)+\frac1{2\beta}\lVert\mathbf m-\boldsymbol\mu\rVert^2$$
 입니다. 분산 $\sigma_t^2$과 $\beta_t$는 모두 고정이므로 첫 항은 상수이고, 일관성 항의 KL은
 $$\KL\big(q(\mathbf z_{t-1}|\mathbf z_t,\mathbf x)\Vert p(\mathbf z_{t-1}|\mathbf z_t,\mathbf w)\big)=\frac1{2\beta_t}\big\lVert\mathbf m_t(\mathbf x,\mathbf z_t)-\boldsymbol\mu(\mathbf z_t,\mathbf w,t)\big\rVert^2+\text{const}$$
@@ -322,6 +322,8 @@ $$\mathcal L(\mathbf w)=\sum_{t=1}^T\big\lVert\mathbf g\big(\sqrt{\alpha_t}\,\ma
 ELBO의 단계 $t$ 항은 $-\frac{\beta_t}{2(1-\alpha_t)(1-\beta_t)}\lVert\mathbf g-\boldsymbol\epsilon_t\rVert^2+\text{const}$이고, 그 가중치를 버린 것이 이 손실이다(DDPM). 망 $\mathbf g$는 $\mathbf x$에서 $\mathbf z_t$를 만들 때 더해진 **잡음 전체** $\boldsymbol\epsilon_t$를 예측한다.
 :::
 
+슬라이드 15는 이 손실에 ELBO와 같은 기호 $\mathcal L(\mathbf w)$를 씁니다. 20.2.1–20.2.3절의 $\mathcal L(\mathbf w)$는 **최대화할** 하한이고, 여기의 $\mathcal L(\mathbf w)$는 **최소화할** 제곱오차이므로 부호가 반대입니다. 문맥으로 구분하세요.
+
 **가중치를 버리는 이유.** 가중치 $\frac{\beta_t}{2(1-\alpha_t)(1-\beta_t)}$는 $t$에 따라 크게 달라, 잡음이 아주 적은 작은 $t$의 쉬운 항을 지나치게 강조합니다. 가중치를 모두 1로 두면 잡음이 많은 어려운 단계에 상대적으로 더 힘을 주게 되고, 실험적으로 표본 품질이 더 좋았습니다(Ho 등, 2020). 엄밀한 ELBO는 아니지만, 각 항의 최적해(참 잡음의 조건부 기댓값)는 가중치와 무관하므로 망이 충분히 표현력 있으면 같은 답을 향합니다.
 
 **학습 알고리즘(슬라이드 15).** 입력은 훈련 자료 $\mathcal D=\{\mathbf x_n\}$과 잡음 스케줄 $\{\beta_1,\dots,\beta_T\}$, 출력은 망의 모수 $\mathbf w$입니다.
@@ -355,7 +357,7 @@ $$\hat x=\frac{z_t-\sqrt{1-\alpha_t}\,g}{\sqrt{\alpha_t}}=\frac{0.2-0.6\times(-0
 :::
 
 :::warn $\mathbf g$가 맞히는 것은 그 단계의 잡음이 아니다
-$\mathbf g(\mathbf z_t,\mathbf w,t)$의 목표 $\boldsymbol\epsilon_t$는 확산 커널의 잡음, 곧 $\mathbf x$에서 $\mathbf z_t$까지 **누적된 잡음 전체**입니다. 순방향 한 단계식 $\mathbf z_t=\sqrt{1-\beta_t}\,\mathbf z_{t-1}+\sqrt{\beta_t}\,\boldsymbol\epsilon_t$에서 그 단계에 새로 더한 잡음과는 다릅니다. 교재가 두 식에 같은 기호 $\boldsymbol\epsilon_t$를 써서 헷갈리기 쉽습니다.
+$\mathbf g(\mathbf z_t,\mathbf w,t)$의 목표 $\boldsymbol\epsilon_t$는 확산 커널의 잡음, 곧 $\mathbf x$에서 $\mathbf z_t$까지 **누적된 잡음 전체**입니다. 순방향 한 단계식 $\mathbf z_t=\sqrt{1-\beta_t}\,\mathbf z_{t-1}+\sqrt{\beta_t}\,\boldsymbol\epsilon_t$에서 그 단계에 새로 더한 잡음과는 다릅니다. 슬라이드 6과 8(그리고 교재)이 두 식에 같은 기호 $\boldsymbol\epsilon_t$를 써서 헷갈리기 쉽습니다.
 :::
 ` },
       { k: '20.2d', label: '20.2.5', src: '슬라이드 16–17', title: '새 표본 생성하기', body: R`
@@ -371,10 +373,10 @@ $\mathbf g(\mathbf z_t,\mathbf w,t)$의 목표 $\boldsymbol\epsilon_t$는 확산
 
 :::key DDPM 표본 생성 단계
 $$\mathbf z_{t-1}=\boldsymbol\mu(\mathbf z_t,\mathbf w,t)+\sqrt{\beta_t}\,\boldsymbol\epsilon,\qquad \boldsymbol\mu(\mathbf z_t,\mathbf w,t)=\frac1{\sqrt{1-\beta_t}}\Big\{\mathbf z_t-\frac{\beta_t}{\sqrt{1-\alpha_t}}\,\mathbf g(\mathbf z_t,\mathbf w,t)\Big\}$$
-$\mathbf z_T\sim\N(\mathbf 0,\mathbf I)$에서 시작해 $t=T,\dots,2$에서 되풀이하고, 마지막 $t=1$에서는 잡음을 더하지 않고 $\mathbf x=\boldsymbol\mu(\mathbf z_1,\mathbf w,1)$을 낸다.
+$\mathbf z_T\sim\N(\mathbf z_T|\mathbf 0,\mathbf I)$에서 시작해 $t=T,\dots,2$에서 되풀이하고, 마지막 $t=1$에서는 잡음을 더하지 않고 $\mathbf x=\boldsymbol\mu(\mathbf z_1,\mathbf w,1)$을 낸다.
 :::
 
-**식 읽기.** 한 단계는 역방향 디코더 $\N(\boldsymbol\mu,\beta_t\mathbf I)$에서 표본 하나를 뽑는 것일 뿐입니다(조상 표본 추출, ancestral sampling). 평균 $\boldsymbol\mu$는 예측한 잡음의 $\frac{\beta_t}{\sqrt{1-\alpha_t}}$배를 빼고 $\frac1{\sqrt{1-\beta_t}}$배로 키우는데, 키우는 것은 순방향에서 매 단계 $\sqrt{1-\beta_t}$배로 줄였던 것을 되돌리는 것이고, 빼는 양은 누적 잡음 가운데 **이 한 단계 몫**입니다. 마지막 단계에서 잡음을 더하지 않는 것은 잡음 없는 영상을 내놓기 위해서입니다.
+**식 읽기.** 한 단계는 역방향 디코더 $\N(\mathbf z_{t-1}|\boldsymbol\mu,\beta_t\mathbf I)$에서 표본 하나를 뽑는 것일 뿐입니다(조상 표본 추출, ancestral sampling). 평균 $\boldsymbol\mu$는 예측한 잡음의 $\frac{\beta_t}{\sqrt{1-\alpha_t}}$배를 빼고 $\frac1{\sqrt{1-\beta_t}}$배로 키우는데, 키우는 것은 순방향에서 매 단계 $\sqrt{1-\beta_t}$배로 줄였던 것을 되돌리는 것이고, 빼는 양은 누적 잡음 가운데 **이 한 단계 몫**입니다. 마지막 단계에서 잡음을 더하지 않는 것은 잡음 없는 영상을 내놓기 위해서입니다.
 
 :::fig m20Paths
 :::
@@ -391,6 +393,10 @@ $z_{t-1}=1.1893+\sqrt{0.02}\times(-0.5)=1.1893-0.0707=1.1186$.
 한 단계에서 빼는 잡음은 $0.0226$으로 작고, 새로 더하는 잡음의 표준편차는 $0.141$입니다. 한 단계의 변화는 작고, 많은 단계가 모여 잡음이 영상이 됩니다.
 :::
 
+:::warn 마지막 단계의 시점 인수는 1이다
+슬라이드 16의 마지막 줄은 $\mathbf g(\mathbf z_1,\mathbf w,t)$로 적혀 있지만, 반복문이 끝난 뒤의 이 단계는 $\mathbf z_1$에서 $\mathbf x$로 가는 $t=1$ 단계이므로 망에 넣는 시점도 1이어야 합니다: $\mathbf x=\frac1{\sqrt{1-\beta_1}}\big\{\mathbf z_1-\frac{\beta_1}{\sqrt{1-\alpha_1}}\mathbf g(\mathbf z_1,\mathbf w,1)\big\}=\boldsymbol\mu(\mathbf z_1,\mathbf w,1)$. 반복문 변수 $t$는 마지막에 2이므로 그대로 넣으면 다른 잡음 수준의 예측을 쓰게 됩니다.
+:::
+
 :::warn 학습과 생성의 $\boldsymbol\epsilon$은 다르다
 학습 때의 $\boldsymbol\epsilon$은 $\mathbf z_t$를 만든 **정답 잡음**(망이 맞힐 목표)이고, 생성 때의 $\boldsymbol\epsilon$은 역방향 분포에서 표본을 뽑으려고 **새로 더하는 잡음**입니다. 생성 단계에서 망의 출력 $\mathbf g$를 더하거나, 마지막이 아닌 단계에서 새 잡음을 빼먹고 $\boldsymbol\mu$만 이어 가면 분산이 줄어 다양성이 사라지고 흐린 표본이 나오기 쉽습니다.
 :::
@@ -405,7 +411,7 @@ $z_{t-1}=1.1893+\sqrt{0.02}\times(-0.5)=1.1893-0.0707=1.1186$.
 **점수 함수.** 밀도 $p(\mathbf x)$의 점수 함수(score function)는 로그 밀도의 $\mathbf x$에 대한 기울기입니다.
 $$\mathbf s(\mathbf x)=\nabla_{\mathbf x}\ln p(\mathbf x).$$
 $p(\mathbf x)=\tilde p(\mathbf x)/Z$에서 정규화 상수 $Z$는 $\mathbf x$와 무관하므로 $\nabla\ln p=\nabla\ln\tilde p$입니다. **정규화 상수를 몰라도** 점수는 정해집니다. 점수만 알면 랑주뱅 동역학(Langevin dynamics)으로 표본을 만들 수 있습니다.
-$$\mathbf z^{(\tau+1)}=\mathbf z^{(\tau)}+\eta\,\nabla_{\mathbf z}\ln p(\mathbf z^{(\tau)})+\sqrt{2\eta}\,\boldsymbol\epsilon^{(\tau)},\qquad \boldsymbol\epsilon^{(\tau)}\sim\N(\mathbf 0,\mathbf I).$$
+$$\mathbf z^{(\tau+1)}=\mathbf z^{(\tau)}+\eta\,\nabla_{\mathbf z}\ln p(\mathbf z^{(\tau)})+\sqrt{2\eta}\,\boldsymbol\epsilon^{(\tau)},\qquad \boldsymbol\epsilon^{(\tau)}\sim\N(\boldsymbol\epsilon^{(\tau)}|\mathbf 0,\mathbf I).$$
 밀도가 높은 쪽으로 오르면서 잡음으로 흔들리며, 걸음 $\eta$가 작고 반복이 많으면 $p$의 표본이 됩니다.
 
 **점수 손실과 그 수정.** 망 $\mathbf s(\mathbf x,\mathbf w)$로 점수를 배우는 자연스러운 손실은
@@ -417,7 +423,7 @@ $$\begin{aligned}&\frac12\!\int\!\lVert\mathbf s(\mathbf z,\mathbf w)-\nabla_{\m
 오른쪽의 목표 $\nabla_{\mathbf z}\ln q(\mathbf z|\mathbf x,\sigma)=-(\mathbf z-\mathbf x)/\sigma^2=-\boldsymbol\epsilon/\sigma$ ($\mathbf z=\mathbf x+\sigma\boldsymbol\epsilon$)는 계산할 수 있다. 상수는 $\mathbf w$와 무관하므로 두 손실의 최소점이 같다.
 :::
 
-**확산 모델과의 연결.** 확산 커널 $q(\mathbf z_t|\mathbf x)=\N(\sqrt{\alpha_t}\mathbf x,(1-\alpha_t)\mathbf I)$에 같은 논리를 적용하면 목표는
+**확산 모델과의 연결.** 확산 커널 $q(\mathbf z_t|\mathbf x)=\N(\mathbf z_t|\sqrt{\alpha_t}\mathbf x,(1-\alpha_t)\mathbf I)$에 같은 논리를 적용하면 목표는
 $$\nabla_{\mathbf z_t}\ln q(\mathbf z_t|\mathbf x)=-\frac{\mathbf z_t-\sqrt{\alpha_t}\mathbf x}{1-\alpha_t}=-\frac{\boldsymbol\epsilon_t}{\sqrt{1-\alpha_t}}$$
 입니다. 점수 매칭 손실과 잡음 예측 손실은 척도만 다를 뿐 같은 것입니다.
 
@@ -481,7 +487,7 @@ $$\operatorname{score}(\mathbf x,\mathbf c,\lambda)=\lambda\,\nabla_{\mathbf x}\
 - **잠재 확산**: 영상 대신 미리 학습한 오토인코더의 작은 잠재 공간에서 확산을 돌리고, 끝에 디코더로 영상을 복원합니다. 계산이 크게 줄어 큰 영상도 생성할 수 있습니다(Stable Diffusion)[[ch19|오토인코더.]].
 
 :::ex 예제 13 — 1차원 두 클래스에서의 유도
-$p(x|c{=}0)=\N(-1,1)$, $p(x|c{=}1)=\N(1,1)$, $p(c{=}0)=p(c{=}1)=\frac12$일 때 $x=0.5$에서 (1) 무조건 점수 $\partial_x\ln p(x)$, (2) 분류기 기울기 $\partial_x\ln p(c{=}1|x)$, (3) $\lambda=3$의 분류기 유도 점수를 구하고, 분류기 없는 유도의 식으로도 같은 값이 나오는지 확인하세요.
+$p(x|c{=}0)=\N(x|-1,1)$, $p(x|c{=}1)=\N(x|1,1)$, $p(c{=}0)=p(c{=}1)=\frac12$일 때 $x=0.5$에서 (1) 무조건 점수 $\partial_x\ln p(x)$, (2) 분류기 기울기 $\partial_x\ln p(c{=}1|x)$, (3) $\lambda=3$의 분류기 유도 점수를 구하고, 분류기 없는 유도의 식으로도 같은 값이 나오는지 확인하세요.
 ---
 로그 오즈가 $\frac{(x+1)^2-(x-1)^2}2=2x$이므로 $p(c{=}1|x)=\sigma(2x)$, $\sigma(1)=0.7311$입니다.
 (1) 혼합의 점수는 책임값으로 가중한 성분 점수의 합입니다: $0.7311\times(1-0.5)+0.2689\times(-1-0.5)=0.3655-0.4033=-0.0379$.
@@ -509,19 +515,19 @@ $\lambda$를 키우면 조건에 충실하고 선명한 표본이 나오지만, 
       { sec: '20.1', type: 'num', lv: 1, q: R`화소 값 $x=2$에 $\beta_1=0.1$로 순방향 첫 단계를 적용한다. 뽑힌 잡음이 $\epsilon_1=0.5$일 때 $z_1$은? (소수 셋째 자리)`, ans: 'sqrt(0.9)*2+sqrt(0.1)*0.5', ansTex: R`\sqrt{0.9}\cdot2+\sqrt{0.1}\cdot0.5\approx2.055`,
         sol: R`$z_1=\sqrt{1-\beta_1}\,x+\sqrt{\beta_1}\,\epsilon_1=0.9487\times2+0.3162\times0.5=1.8974+0.1581=2.055$.` },
       { sec: '20.1', type: 'mc', lv: 2, q: R`순방향 한 단계에서 $\mathbf z_{t-1}$에 $\sqrt{1-\beta_t}$를 곱하는 이유로 가장 알맞은 것은?`,
-        choices: [R`공분산이 $\mathbf I$인 입력의 공분산을 $\mathbf I$로 유지하면서 평균을 0으로 줄여, 결국 $\N(\mathbf 0,\mathbf I)$에 수렴하게 하려고`, R`계산을 빠르게 하려고`, R`잡음의 분산을 키우려고`, R`역방향 분포를 정확히 가우시안으로 만들려고`], ans: 0,
+        choices: [R`공분산이 $\mathbf I$인 입력의 공분산을 $\mathbf I$로 유지하면서 평균을 0으로 줄여, 결국 $\N(\mathbf z_T|\mathbf 0,\mathbf I)$에 수렴하게 하려고`, R`계산을 빠르게 하려고`, R`잡음의 분산을 키우려고`, R`역방향 분포를 정확히 가우시안으로 만들려고`], ans: 0,
         sol: R`$\operatorname{var}[z_t]=(1-\beta_t)\operatorname{var}[z_{t-1}]+\beta_t$이므로 분산 1이 유지되고(분산 보존), 평균은 매 단계 $\sqrt{1-\beta_t}$배로 줄어듭니다. 곱하지 않으면 분산이 계속 커지고 $\mathbf x$의 흔적(평균)도 남습니다.` },
       { sec: '20.1b', type: 'num', lv: 1, q: R`모든 단계에서 $\beta_t=0.1$인 스케줄로 $t=3$까지 확산했을 때, 확산 커널 $z_3=\sqrt{\alpha_3}\,x+\sqrt{1-\alpha_3}\,\epsilon$의 잡음 계수 $\sqrt{1-\alpha_3}$는? (소수 셋째 자리)`, ans: 'sqrt(1-0.9^3)', ansTex: R`\sqrt{1-0.729}\approx0.521`,
         sol: R`$\alpha_3=(1-0.1)^3=0.729$이므로 $\sqrt{1-\alpha_3}=\sqrt{0.271}=0.521$. 세 번 나눠 더한 잡음(각 표준편차 0.316, 먼저 더한 것일수록 뒤 단계에서 더 줄어듦)이 표준편차 0.521인 잡음 하나와 같습니다.` },
       { sec: '20.1b', type: 'num', lv: 1, q: R`$\alpha_t=0.64$인 시점에서 $x=1$, 커널의 잡음 $\epsilon=-0.5$이면 $z_t$는?`, ans: '0.5', ansTex: R`0.8-0.3=0.5`,
         sol: R`$z_t=\sqrt{0.64}\times1+\sqrt{0.36}\times(-0.5)=0.8-0.3=0.5$. 확산 커널로 중간 단계를 거치지 않고 바로 뽑습니다.` },
-      { sec: '20.1b', type: 'open', lv: 2, q: R`확산 커널 $q(\mathbf z_t|\mathbf x)=\N(\sqrt{\alpha_t}\mathbf x,(1-\alpha_t)\mathbf I)$가 (1) 학습과 (2) 생성의 출발점에서 각각 어떤 역할을 하는지 설명하세요.`,
+      { sec: '20.1b', type: 'open', lv: 2, q: R`확산 커널 $q(\mathbf z_t|\mathbf x)=\N(\mathbf z_t|\sqrt{\alpha_t}\mathbf x,(1-\alpha_t)\mathbf I)$가 (1) 학습과 (2) 생성의 출발점에서 각각 어떤 역할을 하는지 설명하세요.`,
         sol: R`
 (1) 학습: 임의의 $t$에 대해 $\mathbf z_t=\sqrt{\alpha_t}\mathbf x+\sqrt{1-\alpha_t}\boldsymbol\epsilon$으로 한 번에 뽑을 수 있어, 순방향 사슬을 $t$단계 시뮬레이션하지 않고 시점을 무작위로 골라 손실 한 항을 계산합니다. 정답 잡음 $\boldsymbol\epsilon$도 함께 얻어 잡음 예측의 목표가 됩니다.
-(2) 생성의 출발점: $\alpha_T\le\exp(-\sum_\tau\beta_\tau)\approx0$이면 $q(\mathbf z_T|\mathbf x)\approx\N(\mathbf 0,\mathbf I)$로 $\mathbf x$와 무관하므로 $q(\mathbf z_T)$도 표준 가우시안입니다. 그래서 디코더의 사전분포를 $p(\mathbf z_T)=\N(\mathbf 0,\mathbf I)$로 두고, 생성은 여기서 뽑은 $\mathbf z_T$에서 시작합니다.`,
+(2) 생성의 출발점: $\alpha_T\le\exp(-\sum_\tau\beta_\tau)\approx0$이면 $q(\mathbf z_T|\mathbf x)\approx\N(\mathbf z_T|\mathbf 0,\mathbf I)$로 $\mathbf x$와 무관하므로 $q(\mathbf z_T)$도 표준 가우시안입니다. 그래서 디코더의 사전분포를 $p(\mathbf z_T)=\N(\mathbf z_T|\mathbf 0,\mathbf I)$로 두고, 생성은 여기서 뽑은 $\mathbf z_T$에서 시작합니다.`,
         rubric: R`
 - 임의의 $t$를 직접 뽑아 학습 효율이 좋다는 점과 목표 잡음 (5점)
-- $\alpha_T\to0$이라 $q(\mathbf z_T)\approx\N(\mathbf 0,\mathbf I)$이고 이것이 생성의 사전분포가 된다는 점 (5점)` },
+- $\alpha_T\to0$이라 $q(\mathbf z_T)\approx\N(\mathbf z_T|\mathbf 0,\mathbf I)$이고 이것이 생성의 사전분포가 된다는 점 (5점)` },
       { sec: '20.1c', type: 'mc', lv: 2, q: R`역방향 분포 $q(\mathbf z_{t-1}|\mathbf z_t)$를 직접 계산할 수 없는 이유는?`,
         choices: [R`$q(\mathbf z_t|\mathbf z_{t-1})$이 가우시안이 아니라서`, R`베이즈 정리에 필요한 $q(\mathbf z_{t-1})=\int q(\mathbf z_{t-1}|\mathbf x)p(\mathbf x)\,\mathrm d\mathbf x$가 모르는 자료 밀도 $p(\mathbf x)$의 적분이라서`, R`순방향 과정이 마르코프 사슬이 아니라서`, R`$\beta_t$가 시간에 따라 커져서`], ans: 1,
         sol: R`분자의 $q(\mathbf z_t|\mathbf z_{t-1})$은 알지만 주변분포 $q(\mathbf z_{t-1})$은 $p(\mathbf x)$를 알아야 합니다. 원본 $\mathbf x$로 조건을 걸면 $q(\mathbf z_{t-1}|\mathbf x)$만 필요해 계산됩니다.` },
@@ -564,7 +570,7 @@ $\mathbf z_t$의 계수는 $\frac{(1-\alpha_{t-1})(1-\beta_t)+\beta_t}{\sqrt{1-\
 - 작은 잡음: 저밀도 영역의 부정확한 점수 (3점)
 - 큰 잡음: 분포가 원래와 달라짐 (3점)
 - 여러 크기, $\sigma$ 조건부 망, 큰 것에서 작은 것으로, 시점 $t$와의 대응 (4점)` },
-      { sec: '20.4', type: 'num', lv: 2, q: R`$p(x|c{=}0)=\N(-1,1)$, $p(x|c{=}1)=\N(1,1)$, 두 클래스의 사전확률이 같을 때 $x=1$에서 유도 척도 $\lambda=2$인 분류기 유도 점수 $\partial_x\ln p(x)+\lambda\,\partial_x\ln p(c{=}1|x)$는? (소수 셋째 자리)`, ans: '2/(1+e^2)', ansTex: R`\tfrac{2}{1+e^2}\approx0.238`,
+      { sec: '20.4', type: 'num', lv: 2, q: R`$p(x|c{=}0)=\N(x|-1,1)$, $p(x|c{=}1)=\N(x|1,1)$, 두 클래스의 사전확률이 같을 때 $x=1$에서 유도 척도 $\lambda=2$인 분류기 유도 점수 $\partial_x\ln p(x)+\lambda\,\partial_x\ln p(c{=}1|x)$는? (소수 셋째 자리)`, ans: '2/(1+e^2)', ansTex: R`\tfrac{2}{1+e^2}\approx0.238`,
         sol: R`$p(c{=}1|x)=\sigma(2x)$이고 $\sigma(2)=0.8808$. 무조건 점수는 $0.8808\times(1-1)+0.1192\times(-1-1)=-0.2384$, 분류기 기울기는 $2(1-\sigma(2))=0.2384$. 유도 점수 $-0.2384+2\times0.2384=0.2384=\frac2{1+e^2}$. 조건부 점수는 $x=1$에서 0인데, $\lambda=2$의 유도는 다른 클래스에서 더 멀어지는 오른쪽으로 계속 밉니다.` },
       { sec: '20.4', type: 'open', lv: 3, proof: true, q: R`(1) 분류기 유도의 점수 $\nabla\ln p(\mathbf x)+\lambda\nabla\ln p(\mathbf c|\mathbf x)$가 $p(\mathbf x)\,p(\mathbf c|\mathbf x)^\lambda$에 비례하는 분포의 점수임을 보이고, (2) 이를 분류기 없는 유도의 꼴 $\lambda\nabla\ln p(\mathbf x|\mathbf c)+(1-\lambda)\nabla\ln p(\mathbf x)$로 바꾸세요. (3) 잡음 예측 망으로는 어떻게 쓰나요?`,
         sol: R`
@@ -581,7 +587,7 @@ $\mathbf z_t$의 계수는 $\frac{(1-\alpha_{t-1})(1-\beta_t)+\beta_t}{\sqrt{1-\
   EM.proofs.push(
   { ch: 'ch20', id: 'm20-vp', title: '분산 보존과 표준 가우시안으로의 수렴', keys: ['순방향 확산의 한 단계'],
     tags: 'forward diffusion variance preserving noise schedule markov chain 순방향 확산 분산 보존 잡음 스케줄 마르코프',
-    stmt: R`$\mathbf z_t=\sqrt{1-\beta_t}\,\mathbf z_{t-1}+\sqrt{\beta_t}\,\boldsymbol\epsilon_t$에서 $\boldsymbol\epsilon_t\sim\N(\mathbf 0,\mathbf I)$가 $\mathbf z_{t-1}$과 독립이면 $\E[\mathbf z_t]=\sqrt{\alpha_t}\,\E[\mathbf x]$, $\operatorname{cov}[\mathbf z_t]-\mathbf I=\alpha_t\big(\operatorname{cov}[\mathbf x]-\mathbf I\big)$이다. 특히 $\operatorname{cov}[\mathbf z_{t-1}]=\mathbf I$이면 $\operatorname{cov}[\mathbf z_t]=\mathbf I$이고, $\alpha_t\to0$이면 평균은 $\mathbf 0$, 공분산은 $\mathbf I$로 간다.`,
+    stmt: R`$\mathbf z_t=\sqrt{1-\beta_t}\,\mathbf z_{t-1}+\sqrt{\beta_t}\,\boldsymbol\epsilon_t$에서 $\boldsymbol\epsilon_t\sim\N(\boldsymbol\epsilon_t|\mathbf 0,\mathbf I)$가 $\mathbf z_{t-1}$과 독립이면 $\E[\mathbf z_t]=\sqrt{\alpha_t}\,\E[\mathbf x]$, $\operatorname{cov}[\mathbf z_t]-\mathbf I=\alpha_t\big(\operatorname{cov}[\mathbf x]-\mathbf I\big)$이다. 특히 $\operatorname{cov}[\mathbf z_{t-1}]=\mathbf I$이면 $\operatorname{cov}[\mathbf z_t]=\mathbf I$이고, $\alpha_t\to0$이면 평균은 $\mathbf 0$, 공분산은 $\mathbf I$로 간다.`,
     body: R`
 **평균.** 잡음의 평균이 0이므로 $\E[\mathbf z_t]=\sqrt{1-\beta_t}\,\E[\mathbf z_{t-1}]$. 되풀이하면 $\E[\mathbf z_t]=\prod_{\tau=1}^t\sqrt{1-\beta_\tau}\,\E[\mathbf x]=\sqrt{\alpha_t}\,\E[\mathbf x]$.
 
@@ -591,14 +597,14 @@ $\operatorname{cov}[\mathbf z_{t-1}]=\mathbf I$이면 오른쪽이 $(1-\beta_t+\
 
 **일반 초기값.** $\mathbf C_t=\operatorname{cov}[\mathbf z_t]-\mathbf I$로 두면
 $$\mathbf C_t=(1-\beta_t)\operatorname{cov}[\mathbf z_{t-1}]+\beta_t\mathbf I-\mathbf I=(1-\beta_t)\big(\operatorname{cov}[\mathbf z_{t-1}]-\mathbf I\big)=(1-\beta_t)\mathbf C_{t-1}$$
-이므로 $\mathbf C_t=\alpha_t\mathbf C_0$입니다. $\alpha_t\le\exp(-\sum_{\tau\le t}\beta_\tau)\to0$이면 평균은 $\mathbf 0$, 공분산은 $\mathbf I$로 수렴하고, 각 $\mathbf z_t|\mathbf x$가 가우시안이므로(다음 증명) 분포는 $\N(\mathbf 0,\mathbf I)$로 갑니다.`,
+이므로 $\mathbf C_t=\alpha_t\mathbf C_0$입니다. $\alpha_t\le\exp(-\sum_{\tau\le t}\beta_\tau)\to0$이면 평균은 $\mathbf 0$, 공분산은 $\mathbf I$로 수렴하고, 각 $\mathbf z_t|\mathbf x$가 가우시안이므로(다음 증명) $q(\mathbf z_t|\mathbf x)$는 $\N(\mathbf z_t|\mathbf 0,\mathbf I)$로 갑니다.`,
     note: R`$\sqrt{1-\beta_t}$를 곱하지 않으면 $\operatorname{cov}[\mathbf z_t]=\operatorname{cov}[\mathbf z_{t-1}]+\beta_t\mathbf I$로 공분산이 끝없이 커지고 평균 $\E[\mathbf x]$도 남습니다(분산 폭발형). 점수 기반 모델의 VE(variance exploding) 과정이 이런 꼴입니다.` },
 
   { ch: 'ch20', id: 'm20-kernel', title: '확산 커널의 닫힌 꼴 (귀납법)', keys: ['확산 커널'],
     tags: 'diffusion kernel closed form induction alpha cumulative product 확산 커널 닫힌 꼴 귀납법 누적곱',
-    stmt: R`각 단계가 $q(\mathbf z_t|\mathbf z_{t-1})=\N(\sqrt{1-\beta_t}\,\mathbf z_{t-1},\beta_t\mathbf I)$이면 모든 $t\ge1$에 대해 $q(\mathbf z_t|\mathbf x)=\N\big(\sqrt{\alpha_t}\,\mathbf x,(1-\alpha_t)\mathbf I\big)$, $\alpha_t=\prod_{\tau=1}^t(1-\beta_\tau)$이다.`,
+    stmt: R`각 단계가 $q(\mathbf z_t|\mathbf z_{t-1})=\N(\mathbf z_t|\sqrt{1-\beta_t}\,\mathbf z_{t-1},\beta_t\mathbf I)$이면 모든 $t\ge1$에 대해 $q(\mathbf z_t|\mathbf x)=\N\big(\mathbf z_t\,\big|\,\sqrt{\alpha_t}\,\mathbf x,(1-\alpha_t)\mathbf I\big)$, $\alpha_t=\prod_{\tau=1}^t(1-\beta_\tau)$이다.`,
     body: R`
-$t$에 대한 귀납법으로, $\mathbf x$가 주어졌을 때 $\mathbf z_t=\sqrt{\alpha_t}\,\mathbf x+\sqrt{1-\alpha_t}\,\bar{\boldsymbol\epsilon}_t$, $\bar{\boldsymbol\epsilon}_t\sim\N(\mathbf 0,\mathbf I)$이고 $\bar{\boldsymbol\epsilon}_t$가 $\boldsymbol\epsilon_1,\dots,\boldsymbol\epsilon_t$만의 함수임을 보입니다.
+$t$에 대한 귀납법으로, $\mathbf x$가 주어졌을 때 $\mathbf z_t=\sqrt{\alpha_t}\,\mathbf x+\sqrt{1-\alpha_t}\,\bar{\boldsymbol\epsilon}_t$, $\bar{\boldsymbol\epsilon}_t\sim\N(\bar{\boldsymbol\epsilon}_t|\mathbf 0,\mathbf I)$이고 $\bar{\boldsymbol\epsilon}_t$가 $\boldsymbol\epsilon_1,\dots,\boldsymbol\epsilon_t$만의 함수임을 보입니다.
 
 **$t=1$.** $\mathbf z_1=\sqrt{1-\beta_1}\,\mathbf x+\sqrt{\beta_1}\,\boldsymbol\epsilon_1$이고 $\alpha_1=1-\beta_1$, $1-\alpha_1=\beta_1$이므로 성립합니다($\bar{\boldsymbol\epsilon}_1=\boldsymbol\epsilon_1$).
 
@@ -606,14 +612,14 @@ $t$에 대한 귀납법으로, $\mathbf x$가 주어졌을 때 $\mathbf z_t=\sqr
 $$\mathbf z_t=\sqrt{1-\beta_t}\big(\sqrt{\alpha_{t-1}}\,\mathbf x+\sqrt{1-\alpha_{t-1}}\,\bar{\boldsymbol\epsilon}_{t-1}\big)+\sqrt{\beta_t}\,\boldsymbol\epsilon_t=\sqrt{\alpha_t}\,\mathbf x+\underbrace{\sqrt{(1-\beta_t)(1-\alpha_{t-1})}\,\bar{\boldsymbol\epsilon}_{t-1}+\sqrt{\beta_t}\,\boldsymbol\epsilon_t}_{\mathbf n}$$
 ($\sqrt{(1-\beta_t)\alpha_{t-1}}=\sqrt{\alpha_t}$). $\bar{\boldsymbol\epsilon}_{t-1}$은 $\boldsymbol\epsilon_1,\dots,\boldsymbol\epsilon_{t-1}$의 함수라 $\boldsymbol\epsilon_t$와 독립이므로, $\mathbf n$은 독립 가우시안의 일차결합으로 가우시안이고 평균 $\mathbf 0$,
 $$\operatorname{cov}[\mathbf n]=\big[(1-\beta_t)(1-\alpha_{t-1})+\beta_t\big]\mathbf I=\big[1-(1-\beta_t)\alpha_{t-1}\big]\mathbf I=(1-\alpha_t)\mathbf I$$
-입니다. $\bar{\boldsymbol\epsilon}_t=\mathbf n/\sqrt{1-\alpha_t}$로 두면 $\mathbf z_t=\sqrt{\alpha_t}\,\mathbf x+\sqrt{1-\alpha_t}\,\bar{\boldsymbol\epsilon}_t$, $\bar{\boldsymbol\epsilon}_t\sim\N(\mathbf 0,\mathbf I)$. 곧 $q(\mathbf z_t|\mathbf x)=\N(\sqrt{\alpha_t}\,\mathbf x,(1-\alpha_t)\mathbf I)$입니다.
+입니다. $\bar{\boldsymbol\epsilon}_t=\mathbf n/\sqrt{1-\alpha_t}$로 두면 $\mathbf z_t=\sqrt{\alpha_t}\,\mathbf x+\sqrt{1-\alpha_t}\,\bar{\boldsymbol\epsilon}_t$, $\bar{\boldsymbol\epsilon}_t\sim\N(\bar{\boldsymbol\epsilon}_t|\mathbf 0,\mathbf I)$. 곧 $q(\mathbf z_t|\mathbf x)=\N(\mathbf z_t|\sqrt{\alpha_t}\,\mathbf x,(1-\alpha_t)\mathbf I)$입니다.
 
 **적분으로 보기.** 같은 결과를 $q(\mathbf z_t|\mathbf x)=\int q(\mathbf z_t|\mathbf z_{t-1})\,q(\mathbf z_{t-1}|\mathbf x)\,\mathrm d\mathbf z_{t-1}$로도 얻습니다. 선형 가우시안 모형의 주변분포 공식(평균 $\mathbf A\boldsymbol\mu$, 공분산 $\mathbf L^{-1}+\mathbf A\boldsymbol\Lambda^{-1}\mathbf A^T$)에 $\mathbf A=\sqrt{1-\beta_t}\,\mathbf I$, $\boldsymbol\mu=\sqrt{\alpha_{t-1}}\,\mathbf x$, $\boldsymbol\Lambda^{-1}=(1-\alpha_{t-1})\mathbf I$, $\mathbf L^{-1}=\beta_t\mathbf I$를 넣으면 평균 $\sqrt{\alpha_t}\,\mathbf x$, 공분산 $\big[\beta_t+(1-\beta_t)(1-\alpha_{t-1})\big]\mathbf I=(1-\alpha_t)\mathbf I$입니다.`,
     note: R`묶인 잡음을 풀어 쓰면 $\sqrt{1-\alpha_t}\,\bar{\boldsymbol\epsilon}_t=\sum_{\tau=1}^t\sqrt{\beta_\tau\prod_{s=\tau+1}^t(1-\beta_s)}\,\boldsymbol\epsilon_\tau$이고, 계수 제곱의 합 $\sum_\tau\beta_\tau\prod_{s>\tau}(1-\beta_s)$는 $\prod_{s>\tau}(1-\beta_s)-\prod_{s\ge\tau}(1-\beta_s)$의 망원 합이라 $1-\alpha_t$입니다.` },
 
   { ch: 'ch20', id: 'm20-posterior', title: '조건부 역방향 분포의 평균과 분산 (제곱 완성)', keys: ['조건부 역방향 분포'],
     tags: 'posterior reverse conditional q(z_{t-1}|z_t,x) completing the square bayes gaussian 조건부 역방향 분포 제곱 완성 베이즈 가우시안',
-    stmt: R`$q(\mathbf z_{t-1}|\mathbf z_t,\mathbf x)=\N(\mathbf m_t,\sigma_t^2\mathbf I)$, $\mathbf m_t=\frac{(1-\alpha_{t-1})\sqrt{1-\beta_t}\,\mathbf z_t+\sqrt{\alpha_{t-1}}\,\beta_t\,\mathbf x}{1-\alpha_t}$, $\sigma_t^2=\frac{\beta_t(1-\alpha_{t-1})}{1-\alpha_t}$ ($t\ge2$; $\alpha_0=1$로 두면 $t=1$에서도 성립).`,
+    stmt: R`$q(\mathbf z_{t-1}|\mathbf z_t,\mathbf x)=\N(\mathbf z_{t-1}|\mathbf m_t,\sigma_t^2\mathbf I)$, $\mathbf m_t=\frac{(1-\alpha_{t-1})\sqrt{1-\beta_t}\,\mathbf z_t+\sqrt{\alpha_{t-1}}\,\beta_t\,\mathbf x}{1-\alpha_t}$, $\sigma_t^2=\frac{\beta_t(1-\alpha_{t-1})}{1-\alpha_t}$ ($t\ge2$; $\alpha_0=1$로 두면 $t=1$에서도 성립).`,
     body: R`
 **베이즈와 마르코프 성질.** $q(\mathbf z_{t-1}|\mathbf z_t,\mathbf x)=q(\mathbf z_t|\mathbf z_{t-1})\,q(\mathbf z_{t-1}|\mathbf x)/q(\mathbf z_t|\mathbf x)$이고, 분모는 $\mathbf z_{t-1}$을 포함하지 않으므로 $\mathbf z_{t-1}$의 함수로는
 $$\ln q(\mathbf z_{t-1}|\mathbf z_t,\mathbf x)=-\frac1{2\beta_t}\lVert\mathbf z_t-\sqrt{1-\beta_t}\,\mathbf z_{t-1}\rVert^2-\frac1{2(1-\alpha_{t-1})}\lVert\mathbf z_{t-1}-\sqrt{\alpha_{t-1}}\,\mathbf x\rVert^2+\text{const}.$$
@@ -621,7 +627,7 @@ $$\ln q(\mathbf z_{t-1}|\mathbf z_t,\mathbf x)=-\frac1{2\beta_t}\lVert\mathbf z_
 **전개.** $\mathbf z_{t-1}$의 이차항과 일차항만 모으면
 $$-\frac a2\lVert\mathbf z_{t-1}\rVert^2+\mathbf b^T\mathbf z_{t-1},\qquad a=\frac{1-\beta_t}{\beta_t}+\frac1{1-\alpha_{t-1}},\quad \mathbf b=\frac{\sqrt{1-\beta_t}}{\beta_t}\mathbf z_t+\frac{\sqrt{\alpha_{t-1}}}{1-\alpha_{t-1}}\mathbf x.$$
 
-**제곱 완성.** $-\frac a2\lVert\mathbf z\rVert^2+\mathbf b^T\mathbf z=-\frac a2\lVert\mathbf z-\mathbf b/a\rVert^2+\frac{\lVert\mathbf b\rVert^2}{2a}$이므로 분포는 $\N(\mathbf b/a,\ a^{-1}\mathbf I)$입니다. 통분하고 $(1-\beta_t)\alpha_{t-1}=\alpha_t$를 쓰면
+**제곱 완성.** $-\frac a2\lVert\mathbf z\rVert^2+\mathbf b^T\mathbf z=-\frac a2\lVert\mathbf z-\mathbf b/a\rVert^2+\frac{\lVert\mathbf b\rVert^2}{2a}$이므로 분포는 $\N(\mathbf z_{t-1}|\mathbf b/a,\ a^{-1}\mathbf I)$입니다. 통분하고 $(1-\beta_t)\alpha_{t-1}=\alpha_t$를 쓰면
 $$a=\frac{(1-\beta_t)(1-\alpha_{t-1})+\beta_t}{\beta_t(1-\alpha_{t-1})}=\frac{1-\alpha_t}{\beta_t(1-\alpha_{t-1})},\qquad \sigma_t^2=\frac1a=\frac{\beta_t(1-\alpha_{t-1})}{1-\alpha_t}.$$
 평균은
 $$\mathbf m_t=\sigma_t^2\,\mathbf b=\frac{\beta_t(1-\alpha_{t-1})}{1-\alpha_t}\Big[\frac{\sqrt{1-\beta_t}}{\beta_t}\mathbf z_t+\frac{\sqrt{\alpha_{t-1}}}{1-\alpha_{t-1}}\mathbf x\Big]=\frac{(1-\alpha_{t-1})\sqrt{1-\beta_t}\,\mathbf z_t+\sqrt{\alpha_{t-1}}\,\beta_t\,\mathbf x}{1-\alpha_t}.$$
@@ -650,9 +656,9 @@ $$\int q(\mathbf z_t|\mathbf x)\int q(\mathbf z_{t-1}|\mathbf z_t,\mathbf x)\ln\
 
   { ch: 'ch20', id: 'm20-noise', title: 'KL 항이 잡음 예측 오차가 되는 이유', keys: ['잡음 예측 손실', 'DDPM 표본 생성 단계'],
     tags: 'noise prediction epsilon loss KL gaussian DDPM simplified loss sampling 잡음 예측 손실 가우시안 KL 표본 생성',
-    stmt: R`$\boldsymbol\mu(\mathbf z_t,\mathbf w,t)=\frac1{\sqrt{1-\beta_t}}\{\mathbf z_t-\frac{\beta_t}{\sqrt{1-\alpha_t}}\mathbf g(\mathbf z_t,\mathbf w,t)\}$로 두면 일관성 항은 $\frac{\beta_t}{2(1-\alpha_t)(1-\beta_t)}\lVert\mathbf g-\boldsymbol\epsilon_t\rVert^2+\text{const}$, 재구성 항은 $\frac1{2(1-\beta_1)}\lVert\mathbf g(\mathbf z_1,\mathbf w,1)-\boldsymbol\epsilon_1\rVert^2+\text{const}$(부호 반대)이다. 표본 생성의 한 단계는 $\N(\boldsymbol\mu,\beta_t\mathbf I)$에서 뽑는 것이다.`,
+    stmt: R`$\boldsymbol\mu(\mathbf z_t,\mathbf w,t)=\frac1{\sqrt{1-\beta_t}}\{\mathbf z_t-\frac{\beta_t}{\sqrt{1-\alpha_t}}\mathbf g(\mathbf z_t,\mathbf w,t)\}$로 두면 일관성 항은 $\frac{\beta_t}{2(1-\alpha_t)(1-\beta_t)}\lVert\mathbf g-\boldsymbol\epsilon_t\rVert^2+\text{const}$, 재구성 항은 $\frac1{2(1-\beta_1)}\lVert\mathbf g(\mathbf z_1,\mathbf w,1)-\boldsymbol\epsilon_1\rVert^2+\text{const}$(부호 반대)이다. 표본 생성의 한 단계는 $\N(\mathbf z_{t-1}|\boldsymbol\mu,\beta_t\mathbf I)$에서 뽑는 것이다.`,
     body: R`
-**1. 등방 가우시안의 KL.** $q=\N(\mathbf m,\sigma^2\mathbf I)$, $p=\N(\boldsymbol\mu,\beta\mathbf I)$ ($D$차원)이면
+**1. 등방 가우시안의 KL.** $q=\N(\mathbf z|\mathbf m,\sigma^2\mathbf I)$, $p=\N(\mathbf z|\boldsymbol\mu,\beta\mathbf I)$ ($D$차원)이면
 $$\KL(q\Vert p)=\E_q\Big[-\frac D2\ln(2\pi\sigma^2)-\frac{\lVert\mathbf z-\mathbf m\rVert^2}{2\sigma^2}+\frac D2\ln(2\pi\beta)+\frac{\lVert\mathbf z-\boldsymbol\mu\rVert^2}{2\beta}\Big].$$
 $\E_q\lVert\mathbf z-\mathbf m\rVert^2=D\sigma^2$, $\E_q\lVert\mathbf z-\boldsymbol\mu\rVert^2=D\sigma^2+\lVert\mathbf m-\boldsymbol\mu\rVert^2$이므로
 $$\KL=\frac D2\Big(\frac{\sigma^2}\beta-1-\ln\frac{\sigma^2}\beta\Big)+\frac1{2\beta}\lVert\mathbf m-\boldsymbol\mu\rVert^2.$$
@@ -664,11 +670,11 @@ $$\mathbf m_t=\frac1{\sqrt{1-\beta_t}}\Big\{\mathbf z_t-\frac{\beta_t}{\sqrt{1-\
 **3. 일관성 항.** $\boldsymbol\mu$를 같은 꼴로 두면 $\mathbf m_t-\boldsymbol\mu=\frac{\beta_t}{\sqrt{1-\beta_t}\sqrt{1-\alpha_t}}(\mathbf g-\boldsymbol\epsilon_t)$이고
 $$\frac1{2\beta_t}\lVert\mathbf m_t-\boldsymbol\mu\rVert^2=\frac{\beta_t}{2(1-\alpha_t)(1-\beta_t)}\lVert\mathbf g-\boldsymbol\epsilon_t\rVert^2.$$
 
-**4. 재구성 항.** $p(\mathbf x|\mathbf z_1,\mathbf w)=\N(\boldsymbol\mu(\mathbf z_1,\mathbf w,1),\beta_1\mathbf I)$이고 $1-\alpha_1=\beta_1$이므로 $\boldsymbol\mu=\frac1{\sqrt{1-\beta_1}}\{\mathbf z_1-\sqrt{\beta_1}\,\mathbf g\}$. $\mathbf z_1=\sqrt{1-\beta_1}\mathbf x+\sqrt{\beta_1}\boldsymbol\epsilon_1$을 쓰면 $\mathbf x-\boldsymbol\mu=\frac{\sqrt{\beta_1}}{\sqrt{1-\beta_1}}(\mathbf g-\boldsymbol\epsilon_1)$이고
+**4. 재구성 항.** $p(\mathbf x|\mathbf z_1,\mathbf w)=\N(\mathbf x|\boldsymbol\mu(\mathbf z_1,\mathbf w,1),\beta_1\mathbf I)$이고 $1-\alpha_1=\beta_1$이므로 $\boldsymbol\mu=\frac1{\sqrt{1-\beta_1}}\{\mathbf z_1-\sqrt{\beta_1}\,\mathbf g\}$. $\mathbf z_1=\sqrt{1-\beta_1}\mathbf x+\sqrt{\beta_1}\boldsymbol\epsilon_1$을 쓰면 $\mathbf x-\boldsymbol\mu=\frac{\sqrt{\beta_1}}{\sqrt{1-\beta_1}}(\mathbf g-\boldsymbol\epsilon_1)$이고
 $$\ln p(\mathbf x|\mathbf z_1,\mathbf w)=-\frac1{2\beta_1}\lVert\mathbf x-\boldsymbol\mu\rVert^2+\text{const}=-\frac1{2(1-\beta_1)}\lVert\mathbf g-\boldsymbol\epsilon_1\rVert^2+\text{const}.$$
 이는 3의 가중치에 $t=1$을 넣은 값 $\frac{\beta_1}{2\beta_1(1-\beta_1)}$과 같으므로 모든 항을 $t=1,\dots,T$의 한 합으로 쓸 수 있고, 가중치를 1로 바꾼 것이 단순화한 손실입니다.
 
-**5. 최적해와 표본 생성.** 각 항의 기댓값 $\E\lVert\mathbf g(\mathbf z_t,\mathbf w,t)-\boldsymbol\epsilon_t\rVert^2$을 최소화하는 함수는 조건부 기댓값 $\mathbf g^\star(\mathbf z_t,t)=\E[\boldsymbol\epsilon_t|\mathbf z_t]$이고 가중치와 무관합니다. 학습한 $\boldsymbol\mu$로 디코더 $\N(\boldsymbol\mu,\beta_t\mathbf I)$에서 표본을 뽑으면 $\mathbf z_{t-1}=\boldsymbol\mu+\sqrt{\beta_t}\boldsymbol\epsilon$이고, 마지막 단계에서는 잡음 없는 출력으로 평균 $\boldsymbol\mu(\mathbf z_1,\mathbf w,1)$을 씁니다.`,
+**5. 최적해와 표본 생성.** 각 항의 기댓값 $\E\lVert\mathbf g(\mathbf z_t,\mathbf w,t)-\boldsymbol\epsilon_t\rVert^2$을 최소화하는 함수는 조건부 기댓값 $\mathbf g^\star(\mathbf z_t,t)=\E[\boldsymbol\epsilon_t|\mathbf z_t]$이고 가중치와 무관합니다. 학습한 $\boldsymbol\mu$로 디코더 $\N(\mathbf z_{t-1}|\boldsymbol\mu,\beta_t\mathbf I)$에서 표본을 뽑으면 $\mathbf z_{t-1}=\boldsymbol\mu+\sqrt{\beta_t}\boldsymbol\epsilon$이고, 마지막 단계에서는 잡음 없는 출력으로 평균 $\boldsymbol\mu(\mathbf z_1,\mathbf w,1)$을 씁니다.`,
     note: R`$\mathbf g^\star=\E[\boldsymbol\epsilon_t|\mathbf z_t]$를 확산 커널로 바꾸면 $\E[\mathbf x|\mathbf z_t]=(\mathbf z_t-\sqrt{1-\alpha_t}\,\mathbf g^\star)/\sqrt{\alpha_t}$, 곧 최적의 잡음 예측은 최적의 원본 추정(사후 평균)과 같은 정보입니다. 이것이 Tweedie 공식과 이어집니다(심층 신경망 26단원).` },
 
   { ch: 'ch20', id: 'm20-dsm', title: '잡음 제거 점수 매칭의 동치와 잡음 예측', keys: ['잡음 제거 점수 매칭', '점수와 잡음 예측의 관계'],
@@ -686,7 +692,7 @@ $$\E_{q(\mathbf z)}[\mathbf s^T\nabla\ln q(\mathbf z)]=\int\mathbf s^T\nabla_{\m
 
 **오른쪽.** 오른쪽 손실을 전개하면 같은 제곱항과 교차항에 $C_2=\frac12\E\lVert\nabla\ln q(\mathbf z|\mathbf x)\rVert^2$이 붙습니다. 따라서 왼쪽 $=$ 오른쪽 $+C_1-C_2$이고, 최소점이 같습니다.
 
-**가우시안 잡음.** $q(\mathbf z|\mathbf x)=\N(\mathbf x,\sigma^2\mathbf I)$이면 $\nabla_{\mathbf z}\ln q=-(\mathbf z-\mathbf x)/\sigma^2=-\boldsymbol\epsilon/\sigma$. 확산 커널 $\N(\sqrt{\alpha_t}\mathbf x,(1-\alpha_t)\mathbf I)$이면 $-(\mathbf z_t-\sqrt{\alpha_t}\mathbf x)/(1-\alpha_t)=-\boldsymbol\epsilon_t/\sqrt{1-\alpha_t}$. $\mathbf s=-\mathbf g/\sqrt{1-\alpha_t}$를 넣으면
+**가우시안 잡음.** $q(\mathbf z|\mathbf x)=\N(\mathbf z|\mathbf x,\sigma^2\mathbf I)$이면 $\nabla_{\mathbf z}\ln q=-(\mathbf z-\mathbf x)/\sigma^2=-\boldsymbol\epsilon/\sigma$. 확산 커널 $q(\mathbf z_t|\mathbf x)=\N(\mathbf z_t|\sqrt{\alpha_t}\mathbf x,(1-\alpha_t)\mathbf I)$이면 $-(\mathbf z_t-\sqrt{\alpha_t}\mathbf x)/(1-\alpha_t)=-\boldsymbol\epsilon_t/\sqrt{1-\alpha_t}$. $\mathbf s=-\mathbf g/\sqrt{1-\alpha_t}$를 넣으면
 $$\Big\lVert-\frac{\mathbf g}{\sqrt{1-\alpha_t}}+\frac{\boldsymbol\epsilon_t}{\sqrt{1-\alpha_t}}\Big\rVert^2=\frac{\lVert\mathbf g-\boldsymbol\epsilon_t\rVert^2}{1-\alpha_t}.$$
 
 **최적해.** 오른쪽 손실의 최소점은 조건부 기댓값 $\mathbf s^\star(\mathbf z)=\E[\nabla\ln q(\mathbf z|\mathbf x)\,|\,\mathbf z]$이고, 왼쪽에 따르면 이것이 $\nabla\ln q(\mathbf z)$입니다. 망은 조건부 점수의 평균, 곧 **주변분포의 점수**를 배웁니다.`,
@@ -709,7 +715,7 @@ $$\nabla\ln p(\mathbf x)+\lambda\big[\nabla\ln p(\mathbf x|\mathbf c)-\nabla\ln 
 
 **잡음 예측으로.** 각 시점에서 점수와 잡음 예측은 $\mathbf s=-\mathbf g/\sqrt{1-\alpha_t}$로 같은 상수배이므로, 점수의 일차결합은 그대로 잡음 예측의 일차결합이 됩니다: $\tilde{\mathbf g}=\lambda\mathbf g(\mathbf z_t,\mathbf w,t,\mathbf c)+(1-\lambda)\mathbf g(\mathbf z_t,\mathbf w,t,\varnothing)$.
 
-**1차원 확인.** $p(x|c{=}k)=\N(\pm1,1)$, 사전확률이 같으면 $p(c{=}1|x)=\sigma(2x)$이고, $x=0.5$, $\lambda=3$에서 두 식이 모두 $1.576$을 줍니다(20.4절 예제 13).`,
+**1차원 확인.** $p(x|c{=}k)=\N(x|\pm1,1)$, 사전확률이 같으면 $p(c{=}1|x)=\sigma(2x)$이고, $x=0.5$, $\lambda=3$에서 두 식이 모두 $1.576$을 줍니다(20.4절 예제 13).`,
     note: R`잡음 섞인 시점 $t$에서는 $p(\mathbf x)$ 대신 $q(\mathbf z_t)$, 분류기도 $p(\mathbf c|\mathbf z_t)$를 써야 하므로, 분류기 유도의 분류기는 잡음 섞인 입력으로 학습해야 합니다.` },
   );
 })();
