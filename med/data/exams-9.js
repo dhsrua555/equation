@@ -55,7 +55,7 @@ $$\frac{\partial\mathcal L_{wCE}}{\partial f^c}=w_t\,(p_\theta^c-y^c).$$
 
 관련: [[ch16:16.6|Dice 계수와 IoU]]
 ` },
-      { ch: 'ch16', type: 'open', lv: 3, pts: 12, q: R`For one image with pixel labels $y_i\in\{0,1\}$ and predicted foreground probabilities $p_i$, the soft Dice loss is $\mathcal L=1-\dfrac{2I}{G+P}$ with $I=\sum_iy_ip_i$, $G=\sum_iy_i$, $P=\sum_ip_i$. (1) Derive $\partial\mathcal L/\partial p_j$ for a foreground pixel ($y_j=1$) and for a background pixel ($y_j=0$). (2) For six pixels with $\mathbf y=(1,1,1,0,0,0)$ and $\mathbf p=(0.9,\ 0.6,\ 0.3,\ 0.4,\ 0.1,\ 0.1)$, compute $\mathcal L$ and the six gradients, and compare them with the gradients $\partial/\partial p_j$ of the pixel-wise binary cross-entropy $-\{y_j\ln p_j+(1-y_j)\ln(1-p_j)\}$. (3) Show that a slice without any lesion ($G=0$) gives no gradient, and compute the loss and the gradient for a background pixel when the smoothed loss $1-\frac{2I+\varepsilon}{G+P+\varepsilon}$ with $\varepsilon=1$ is used and $P=0.5$. (4) Explain why the Dice loss and the cross-entropy are often combined in practice.`,
+      { ch: 'ch16', type: 'open', lv: 3, pts: 12, q: R`For one image with pixel labels $y_i\in\{0,1\}$ and predicted foreground probabilities $p_i=p_\theta(x_i)$, the soft Dice loss is $\mathcal L=1-\dfrac{2I}{G+P}$ with $I=\sum_iy_ip_i$, $G=\sum_iy_i$, $P=\sum_ip_i$. (1) Derive $\partial\mathcal L/\partial p_j$ for a foreground pixel ($y_j=1$) and for a background pixel ($y_j=0$). (2) For six pixels with $\mathbf y=(1,1,1,0,0,0)$ and $\mathbf p=(0.9,\ 0.6,\ 0.3,\ 0.4,\ 0.1,\ 0.1)$, compute $\mathcal L$ and the six gradients, and compare them with the gradients $\partial/\partial p_j$ of the pixel-wise binary cross-entropy $-\{y_j\log p_j+(1-y_j)\log(1-p_j)\}$ ($\log$: natural logarithm). (3) Show that a slice without any lesion ($G=0$) gives no gradient, and compute the loss and the gradient for a background pixel when the smoothed loss $1-\frac{2I+\varepsilon}{G+P+\varepsilon}$ with $\varepsilon=1$ is used and $P=0.5$. (4) Explain why the Dice loss and the cross-entropy are often combined in practice.`,
         rubric: R`
 - (1) 몫의 미분으로 $\partial\mathcal L/\partial p_j=-2\{y_j(G+P)-I\}/(G+P)^2$, 전경 $-2(G+P-I)/(G+P)^2$, 배경 $2I/(G+P)^2$ — 4점
 - (2) $\mathcal L=\frac13$, 전경 $-0.2469$, 배경 $0.1235$와 BCE 기울기의 비교(확신의 정도에 무관한 기울기 대 틀린 화소에 큰 기울기) — 4점
@@ -85,24 +85,24 @@ $$\mathcal L_\varepsilon=1-\frac{\varepsilon}{P+\varepsilon}=1-\frac1{1.5}=\frac
 
 관련: [[ch16:16.6|소프트 Dice 손실]], [[ch16:16.7|nnU-Net]]
 ` },
-      { ch: 'ch16', type: 'num', lv: 2, pts: 8, q: R`In a PET phantom patch, model the clean pixel values $x$ as a random variable with mean $0.5$ and variance $0.04$ (pixel range $L=1$). The noisy image is $u=x+n$, where $n$ is independent of $x$ with mean $0$ and variance $0.01$. A denoiser outputs $y=0.5+k(u-0.5)$ with the $k$ that minimizes $\E[(y-x)^2]$. Using these population statistics as a single SSIM window ($c_1=(0.01L)^2$, $c_2=(0.03L)^2$), find $\mathrm{SSIM}(x,y)$. (4 decimal places)`, ans: '0.0649/0.0729', tol: 0.0002, ansTex: R`\tfrac{0.0649}{0.0729}\approx0.8903`,
+      { ch: 'ch16', type: 'num', lv: 2, pts: 8, q: R`In a PET phantom patch, model the clean pixel values $x$ as a random variable with mean $0.5$ and variance $0.04$ (pixel range $L=1$). The noisy image is $u=x+\varepsilon$, where the noise $\varepsilon$ is independent of $x$ with mean $0$ and variance $0.01$. A denoiser outputs $y=0.5+k(u-0.5)$ with the $k$ that minimizes $\E[(y-x)^2]$. Using these population statistics as a single SSIM window ($c_1=(0.01L)^2$, $c_2=(0.03L)^2$), find $\mathrm{SSIM}(x,y)$. (4 decimal places)`, ans: '0.0649/0.0729', tol: 0.0002, ansTex: R`\tfrac{0.0649}{0.0729}\approx0.8903`,
         sol: R`
 **핵심.** 선형 축소기 $y=\mu+k(u-\mu)$의 평균제곱오차를 $k$로 최소화한 뒤, 평균·분산·공분산을 SSIM 식에 넣습니다.
 
-1. $y-x=(k-1)(x-\mu)+kn$이므로 $\E[(y-x)^2]=(1-k)^2\sigma_x^2+k^2\sigma_n^2$. $k$로 미분해 0으로 두면 $k=\frac{\sigma_x^2}{\sigma_x^2+\sigma_n^2}=\frac{0.04}{0.05}=0.8$.
-2. 통계: $\mu_y=0.5$, $\sigma_y^2=k^2(\sigma_x^2+\sigma_n^2)=0.64\times0.05=0.032$, $\sigma_{xy}=k\,\sigma_x^2=0.032$.
+1. $y-x=(k-1)(x-\mu)+k\varepsilon$이므로 $\E[(y-x)^2]=(1-k)^2\sigma_x^2+k^2\sigma_\varepsilon^2$. $k$로 미분해 0으로 두면 $k=\frac{\sigma_x^2}{\sigma_x^2+\sigma_\varepsilon^2}=\frac{0.04}{0.05}=0.8$.
+2. 통계: $\mu_y=0.5$, $\sigma_y^2=k^2(\sigma_x^2+\sigma_\varepsilon^2)=0.64\times0.05=0.032$, $\sigma_{xy}=k\,\sigma_x^2=0.032$.
 3. $c_1=10^{-4}$, $c_2=9\times10^{-4}$. 밝기 항은 $\frac{2(0.25)+c_1}{0.25+0.25+c_1}=1$이므로
 $$\mathrm{SSIM}(x,y)=\frac{2(0.032)+0.0009}{0.04+0.032+0.0009}=\frac{0.0649}{0.0729}=0.8903.$$
 
 **답.** $\approx0.8903$
 
-**검산.** 잡음 영상은 $\sigma_u^2=0.05$, $\sigma_{xu}=0.04$이므로 $\mathrm{SSIM}(x,u)=\frac{0.0809}{0.0909}=0.8900$입니다. MSE는 $0.01\to0.008$로 줄어 PSNR이 $20.00\to20.97$ dB로 $0.97$ dB 오르지만 SSIM은 사실상 그대로입니다. $c_1,c_2$를 빼면 두 값이 모두 정확히 $\frac{2\sigma_x^2}{2\sigma_x^2+\sigma_n^2}=0.8889$입니다. 선형 축소는 상관계수(구조 항, $0.8944$)를 바꾸지 못하고, 잡음 영상의 대비가 $\sigma_u/\sigma_x$배 크던 것이 그 역수배로 작아져 대칭인 대비 항 $\frac{2\sigma_x\sigma_y}{\sigma_x^2+\sigma_y^2}$이 같은 값($0.9938$)으로 남기 때문입니다. MSE로 최적인 잡음 제거가 곧 SSIM의 개선은 아닙니다.
+**검산.** 잡음 영상은 $\sigma_u^2=0.05$, $\sigma_{xu}=0.04$이므로 $\mathrm{SSIM}(x,u)=\frac{0.0809}{0.0909}=0.8900$입니다. MSE는 $0.01\to0.008$로 줄어 PSNR이 $20.00\to20.97$ dB로 $0.97$ dB 오르지만 SSIM은 사실상 그대로입니다. $c_1,c_2$를 빼면 두 값이 모두 정확히 $\frac{2\sigma_x^2}{2\sigma_x^2+\sigma_\varepsilon^2}=0.8889$입니다. 선형 축소는 상관계수(구조 항, $0.8944$)를 바꾸지 못하고, 잡음 영상의 대비가 $\sigma_u/\sigma_x$배 크던 것이 그 역수배로 작아져 대칭인 대비 항 $\frac{2\sigma_x\sigma_y}{\sigma_x^2+\sigma_y^2}$이 같은 값($0.9938$)으로 남기 때문입니다. MSE로 최적인 잡음 제거가 곧 SSIM의 개선은 아닙니다.
 
-**자주 하는 실수.** 공분산을 $k(\sigma_x^2+\sigma_n^2)$로 쓰는 것. $n$은 $x$와 독립이라 $\sigma_{xy}=k\,\sigma_x^2$입니다.
+**자주 하는 실수.** 공분산을 $k(\sigma_x^2+\sigma_\varepsilon^2)$로 쓰는 것. $\varepsilon$은 $x$와 독립이라 $\sigma_{xy}=k\,\sigma_x^2$입니다.
 
 관련: [[ch16:16.11|PSNR과 SSIM]]
 ` },
-      { ch: 'ch16', type: 'open', lv: 3, pts: 12, q: R`A PET denoiser $f$ is trained with Noise2Noise: input $u=x+n_1$, target $v=x+n_2$ ($x$: clean image). (1) For any function $f$, show that $\E\lVert f(u)-v\rVert^2=\E\lVert f(u)-x\rVert^2-2\,\E[(f(u)-x)^Tn_2]+\E\lVert n_2\rVert^2$, and state a condition on $n_2$ under which the middle term vanishes for every $f$. (2) Scalar model: $x\sim\N(\mu,s^2)$, and $n_1,n_2\sim\N(0,\sigma^2)$ with correlation coefficient $\rho$, both independent of $x$. With infinitely many training pairs, a linear denoiser $f(u)=au+b$ is fitted by least squares. Find $a$ for Noise2Clean (target $x$) and for Noise2Noise, and evaluate them and the error $\E[(f(u)-x)^2]$ for $s^2=4$, $\sigma^2=1$, $\rho=0$ and $\rho=0.5$. (3) If instead $n_2$ has a nonzero mean $\delta$ (and is independent of $x,n_1$), how does the learned denoiser change? (4) Give one way of making training pairs from a PET acquisition for which $n_1,n_2$ are independent, and one for which they would be correlated.`,
+      { ch: 'ch16', type: 'open', lv: 3, pts: 12, q: R`A PET denoiser $f$ is trained with Noise2Noise: input $u=x+n_1$, target $x+n_2$ ($x$: clean image; $n_1,n_2$: noise). (1) For any function $f$, show that $\E\lVert f(u)-(x+n_2)\rVert^2=\E\lVert f(u)-x\rVert^2-2\,\E[(f(u)-x)^Tn_2]+\E\lVert n_2\rVert^2$, and state a condition on $n_2$ under which the middle term vanishes for every $f$. (2) Scalar model: $x\sim\N(\mu,s^2)$, and $n_1,n_2\sim\N(0,\sigma^2)$ with correlation coefficient $\rho$, both independent of $x$. With infinitely many training pairs, a linear denoiser $f(u)=au+b$ is fitted by least squares. Find $a$ for Noise2Clean (target $x$) and for Noise2Noise, and evaluate them and the error $\E[(f(u)-x)^2]$ for $s^2=4$, $\sigma^2=1$, $\rho=0$ and $\rho=0.5$. (3) If instead $n_2$ has a nonzero mean $\delta$ (and is independent of $x,n_1$), how does the learned denoiser change? (4) Give one way of making training pairs from a PET acquisition for which $n_1,n_2$ are independent, and one for which they would be correlated.`,
         rubric: R`
 - (1) 전개와 가운데 항이 사라질 조건 $\E[n_2\mid x,n_1]=\mathbf 0$ (평균 0이고 입력과 독립이면 충분) — 3점
 - (2) 최소제곱 해 $a=\Cov(u,\text{표적})/\Var(u)$, N2C $0.8$, N2N $\frac{s^2+\rho\sigma^2}{s^2+\sigma^2}$로 $\rho=0.5$에서 $0.9$ — 3점
@@ -112,16 +112,16 @@ $$\mathrm{SSIM}(x,y)=\frac{2(0.032)+0.0009}{0.04+0.032+0.0009}=\frac{0.0649}{0.0
         sol: R`
 **핵심.** Noise2Noise가 Noise2Clean과 같은 답을 주는 근거는 교차항 $\E[(f(u)-x)^Tn_2]$이 사라진다는 것 하나입니다. 표적 잡음이 입력과 얽혀 있거나 평균이 0이 아니면 이 항이 남아, 망이 잡음의 일부를 정답으로 배웁니다.
 
-(1) $f(u)-v=(f(u)-x)-n_2$를 제곱해 기댓값을 취하면 주어진 식입니다. 가운데 항은 반복 기댓값으로 $\E\big[(f(u)-x)^T\E[n_2\mid x,n_1]\big]$이고, $f(u)-x$는 $(x,n_1)$만의 함수이므로 $\E[n_2\mid x,n_1]=\mathbf 0$이면 모든 $f$에서 0입니다. $n_2$가 평균 0이고 $(x,n_1)$과 독립이면 충분하고, 그때 두 손실은 $f$와 무관한 상수 $\E\lVert n_2\rVert^2$만 달라 최소점이 같습니다.
+(1) $f(u)-(x+n_2)=(f(u)-x)-n_2$를 제곱해 기댓값을 취하면 주어진 식입니다. 가운데 항은 반복 기댓값으로 $\E\big[(f(u)-x)^T\E[n_2\mid x,n_1]\big]$이고, $f(u)-x$는 $(x,n_1)$만의 함수이므로 $\E[n_2\mid x,n_1]=\mathbf 0$이면 모든 $f$에서 0입니다. $n_2$가 평균 0이고 $(x,n_1)$과 독립이면 충분하고, 그때 두 손실은 $f$와 무관한 상수 $\E\lVert n_2\rVert^2$만 달라 최소점이 같습니다.
 
-(2) 표적을 $v$라 하면 $\E[(au+b-v)^2]$의 최소점은 $a=\Cov(u,v)/\Var(u)$, $b=\E[v]-a\E[u]$이고 $\Var(u)=s^2+\sigma^2=5$입니다.
-- N2C ($v=x$): $\Cov(u,x)=s^2$이므로 $a=\frac45=0.8$.
-- N2N ($v=x+n_2$): $\Cov(u,v)=s^2+\Cov(n_1,n_2)=s^2+\rho\sigma^2$이므로 $a=\frac{s^2+\rho\sigma^2}{s^2+\sigma^2}$. $\rho=0$이면 $0.8$로 N2C와 같고, $\rho=0.5$이면 $\frac{4.5}5=0.9$.
+(2) 표적을 $t$라 하면 $\E[(au+b-t)^2]$의 최소점은 $a=\Cov(u,t)/\Var(u)$, $b=\E[t]-a\E[u]$이고 $\Var(u)=s^2+\sigma^2=5$입니다.
+- N2C ($t=x$): $\Cov(u,x)=s^2$이므로 $a=\frac45=0.8$.
+- N2N ($t=x+n_2$): $\Cov(u,t)=s^2+\Cov(n_1,n_2)=s^2+\rho\sigma^2$이므로 $a=\frac{s^2+\rho\sigma^2}{s^2+\sigma^2}$. $\rho=0$이면 $0.8$로 N2C와 같고, $\rho=0.5$이면 $\frac{4.5}5=0.9$.
 - 두 경우 모두 $b=\mu(1-a)$이고, 깨끗한 영상 기준 오차는 $\E[\{(a-1)(x-\mu)+an_1\}^2]=(1-a)^2s^2+a^2\sigma^2$입니다. $a=0.8$이면 $0.16+0.64=0.8$, $a=0.9$이면 $0.04+0.81=0.85$. 잡음 영상 그대로($a=1$)는 $1$입니다.
 
 상관이 있으면 표적 잡음의 일부를 입력에서 예측할 수 있어($\E[n_2\mid u]=\frac{\rho\sigma^2}{s^2+\sigma^2}(u-\mu)$), 망은 그만큼 입력의 잡음을 남기는 쪽(항등에 가까운 $a$)으로 학습되고 잡음 제거가 약해집니다. 함수 전체로는 $f^\star_{N2N}(u)=\E[x\mid u]+\E[n_2\mid u]$입니다.
 
-(3) $\E[v]=\mu+\delta$이므로 $a$는 그대로이고 $b=\mu(1-a)+\delta$로 밀려, 출력 전체가 $\delta$만큼 치우칩니다. 일반적으로도 $\E[n_2\mid x,n_1]=\delta$이면 교차항이 $-2\delta^T\E[f(u)-x]$로 남아 $f^\star=\E[x\mid u]+\delta$가 됩니다. PET에서는 정량값(SUV)이 그대로 틀어지므로 위험합니다.
+(3) $\E[x+n_2]=\mu+\delta$이므로 $a$는 그대로이고 $b=\mu(1-a)+\delta$로 밀려, 출력 전체가 $\delta$만큼 치우칩니다. 일반적으로도 $\E[n_2\mid x,n_1]=\delta$이면 교차항이 $-2\delta^T\E[f(u)-x]$로 남아 $f^\star=\E[x\mid u]+\delta$가 됩니다. PET에서는 정량값(SUV)이 그대로 틀어지므로 위험합니다.
 
 (4) 독립인 예: 리스트 모드로 받은 한 촬영의 사건을 시간 구간이나 짝·홀 사건으로 나누어 따로 재구성한 두 영상. 서로 다른 사건으로 만들었으므로 포아송 잡음이 독립입니다(16.10절의 구간 영상). 상관된 예: 같은 사이노그램(같은 사건)을 필터나 반복 횟수만 달리해 두 번 재구성한 영상, 또는 한 영상과 그것을 평활화한 영상. 같은 계수 잡음을 공유해 $\rho>0$입니다.
 
@@ -154,18 +154,18 @@ $$a^\star(x)=\Big(-\frac{x^2}2\Big)-\Big(-\ln2-\frac{x^2}8\Big)=\ln2-\frac38x^2.
 
 **답.** $\approx1.2390$ 내트
 
-**검산.** 중간 분포 $m=(0.45,\ 0.3,\ 0.25)$에서 $\KL(p_{\text{Data}}\Vert m)=0.0810$, $\KL(p_G\Vert m)=0.0664$, $\mathrm{JS}=0.0737$이고 $\ln4-2(0.0737)=1.3863-0.1473=1.2390$으로 같습니다. 생성기가 완벽하면 $E$는 최댓값 $\ln4=1.3863$이고, 이 생성기는 아직 $0.147$ 모자랍니다(생성기는 $E$를 키우는 쪽).
+**검산.** 중간 분포 $m=(0.45,\ 0.3,\ 0.25)$에서 $\mathrm{KL}(p_{\text{Data}}\Vert m)=0.0810$, $\mathrm{KL}(p_G\Vert m)=0.0664$, $\mathrm{JS}=0.0737$이고 $\ln4-2(0.0737)=1.3863-0.1473=1.2390$으로 같습니다. 생성기가 완벽하면 $E$는 최댓값 $\ln4=1.3863$이고, 이 생성기는 아직 $0.147$ 모자랍니다(생성기는 $E$를 키우는 쪽).
 
 **자주 하는 실수.** 둘째 칸처럼 $d^\star=\frac12$인 곳을 기여가 없다고 빼는 것. $-\ln\frac12=0.693$은 두 항 모두에 들어갑니다.
 
 관련: [[ch17:17.1c|최적 판별기와 젠슨–섀넌 발산]]
 ` },
       { ch: 'ch17', type: 'mc', lv: 2, pts: 6, q: R`Which statement about the Wasserstein GAN with gradient penalty (WGAN-GP), in the form of the original paper, is correct?`,
-        choices: [R`The critic's output is passed through a logistic sigmoid and interpreted as the probability that the input is a real image`, R`If the supports of $p_{\text{Data}}$ and $p_G$ do not overlap, $W_1(p_{\text{Data}},p_G)=\ln2$ no matter how far apart they are, so the generator gets no useful gradient`, R`The penalty $\eta(\lVert\nabla_{\hat{\mathbf x}}d(\hat{\mathbf x})\rVert-1)^2$ is evaluated at random points $\hat{\mathbf x}=\epsilon\mathbf x+(1-\epsilon)\tilde{\mathbf x}$ on the segments between real and synthetic samples, pushing the critic toward unit gradient norm there instead of clipping its weights`, R`A constant critic minimizes the critic loss, so the larger $\eta$ is, the better the generator becomes`], ans: 2,
+        choices: [R`The critic's output is passed through a logistic sigmoid and interpreted as the probability that the input is a real image`, R`If the supports of $p_{\text{Data}}$ and $p_G$ do not overlap, $W_1(p_{\text{Data}},p_G)=\ln2$ no matter how far apart they are, so the generator gets no useful gradient`, R`The penalty $\eta(\lVert\nabla_{\hat{\mathbf x}}d(\hat{\mathbf x},\boldsymbol\phi)\rVert-1)^2$ is evaluated at random points $\hat{\mathbf x}=\epsilon\mathbf x+(1-\epsilon)\mathbf g(\mathbf z,\mathbf w)$, $\epsilon\sim U(0,1)$, on the segments between real samples $\mathbf x$ and synthetic samples $\mathbf g(\mathbf z,\mathbf w)$, pushing the critic toward unit gradient norm there instead of clipping its weights`, R`A constant critic minimizes the critic loss, so the larger $\eta$ is, the better the generator becomes`], ans: 2,
         sol: R`
 **핵심.** WGAN의 비평가(critic)는 확률이 아니라 실숫값 점수를 내고, $W_1$을 근사하는 데 필요한 1-립시츠 조건(기울기 크기 1 이하)을 가중치 자르기 대신 기울기 벌점으로 근사합니다. 벌점은 진짜와 합성 표본을 잇는 선분 위의 점에서 매깁니다.
 
-1. 원 논문의 손실: $L=\E_{p_G}[d(\tilde{\mathbf x})]-\E_{p_{\text{Data}}}[d(\mathbf x)]+\eta\,\E_{\hat{\mathbf x}}\big[(\lVert\nabla_{\hat{\mathbf x}}d(\hat{\mathbf x})\rVert-1)^2\big]$.
+1. 원 논문의 손실(비평가가 최소화): $\E_{\mathbf z\sim p(\mathbf z)}[d(\mathbf g(\mathbf z,\mathbf w),\boldsymbol\phi)]-\E_{\mathbf x\sim p_{\text{Data}}}[d(\mathbf x,\boldsymbol\phi)]+\eta\,\E_{\hat{\mathbf x}}\big[(\lVert\nabla_{\hat{\mathbf x}}d(\hat{\mathbf x},\boldsymbol\phi)\rVert-1)^2\big]$.
 2. 비평가는 진짜 점수를 올리고 합성 점수를 내리되, 그 사이에서 기울기가 1에서 벗어나면 벌을 받습니다.
 
 **답.** ③
@@ -174,11 +174,11 @@ $$a^\star(x)=\Big(-\frac{x^2}2\Big)-\Big(-\ln2-\frac{x^2}8\Big)=\ln2-\frac38x^2.
 
 관련: [[ch17:17.1g|와서스타인 GAN과 기울기 벌점]]
 ` },
-      { ch: 'ch17', type: 'num', lv: 2, pts: 8, q: R`A toy critic on two image features is $d(\mathbf x)=x_1^2+0.5\,x_2$. For one real sample $\mathbf x=(1,\ 2)$, one synthetic sample $\tilde{\mathbf x}=(0,\ 0)$ and one interpolation coefficient $\epsilon=0.25$, compute the single-sample value of the original WGAN-GP critic loss $L=d(\tilde{\mathbf x})-d(\mathbf x)+\eta(\lVert\nabla_{\hat{\mathbf x}}d(\hat{\mathbf x})\rVert-1)^2$, where $\hat{\mathbf x}=\epsilon\mathbf x+(1-\epsilon)\tilde{\mathbf x}$ and $\eta=10$. (4 decimal places)`, ans: '-2+10*(sqrt(0.5)-1)^2', ansTex: R`-2+10\big(\tfrac1{\sqrt2}-1\big)^2\approx-1.1421`,
+      { ch: 'ch17', type: 'num', lv: 2, pts: 8, q: R`A toy critic on two image features is $d(\mathbf x)=x_1^2+0.5\,x_2$. For one real sample $\mathbf x=(1,\ 2)$, one synthetic sample $\mathbf g(\mathbf z,\mathbf w)=(0,\ 0)$ and one interpolation coefficient $\epsilon=0.25$, compute the single-sample value of the original WGAN-GP critic loss $L=d(\mathbf g(\mathbf z,\mathbf w))-d(\mathbf x)+\eta(\lVert\nabla_{\hat{\mathbf x}}d(\hat{\mathbf x})\rVert-1)^2$, where $\hat{\mathbf x}=\epsilon\mathbf x+(1-\epsilon)\mathbf g(\mathbf z,\mathbf w)$ and $\eta=10$. (4 decimal places)`, ans: '-2+10*(sqrt(0.5)-1)^2', ansTex: R`-2+10\big(\tfrac1{\sqrt2}-1\big)^2\approx-1.1421`,
         sol: R`
 **핵심.** 벌점은 진짜 표본이 아니라 보간점 $\hat{\mathbf x}$에서, 모수가 아니라 **입력에 대한** 기울기로 매깁니다.
 
-1. 점수: $d(\tilde{\mathbf x})=0$, $d(\mathbf x)=1+1=2$.
+1. 점수: $d(\mathbf g(\mathbf z,\mathbf w))=0$, $d(\mathbf x)=1+1=2$.
 2. 보간점: $\hat{\mathbf x}=0.25(1,2)+0.75(0,0)=(0.25,\ 0.5)$.
 3. 기울기: $\nabla_{\mathbf x}d=(2x_1,\ 0.5)$이므로 $\hat{\mathbf x}$에서 $(0.5,\ 0.5)$, 노름 $\frac1{\sqrt2}=0.7071$.
 4. 벌점: $10(0.7071-1)^2=10\times0.08579=0.8579$.
@@ -206,31 +206,31 @@ $$a^\star(x)=\Big(-\frac{x^2}2\Big)-\Big(-\ln2-\frac{x^2}8\Big)=\ln2-\frac38x^2.
 
 관련: [[ch17:17.2b|CycleGAN과 순환 일관성]]
 ` },
-      { ch: 'ch17', type: 'open', lv: 3, pts: 12, q: R`A conditional GAN generates chest CT patches of two classes, $c\in\{\text{normal},\ \text{nodule}\}$. Real pairs come from the data, whose label distribution is $p(c)=(0.9,\ 0.1)$, but to show the generator more nodules, the labels of the synthetic pairs are drawn from $r(c)=(0.5,\ 0.5)$, so that
-$$E=-\sum_cp(c)\,\E_{p_{\text{Data}}(\mathbf x\mid c)}[\ln d(\mathbf x,c)]-\sum_cr(c)\,\E_{p_G(\mathbf x\mid c)}[\ln(1-d(\mathbf x,c))].$$
-(1) Find the optimal discriminator $d^\star(\mathbf x,c)$ for a fixed generator. (2) With $\pi_c=p(c)/\{p(c)+r(c)\}$ and $m_c=\pi_c\,p_{\text{Data}}(\cdot\mid c)+(1-\pi_c)\,p_G(\cdot\mid c)$, show that
-$$E(p_G,d^\star)=\sum_c\{p(c)+r(c)\}\Big[H(\pi_c)-\pi_c\KL\big(p_{\text{Data}}(\cdot\mid c)\Vert m_c\big)-(1-\pi_c)\KL\big(p_G(\cdot\mid c)\Vert m_c\big)\Big],$$
+      { ch: 'ch17', type: 'open', lv: 3, pts: 12, q: R`A conditional GAN generates chest CT patches of two classes, $\mathbf c\in\{\text{normal},\ \text{nodule}\}$. Real pairs come from the data, whose label distribution is $p(\mathbf c)=(0.9,\ 0.1)$, but to show the generator more nodules, the labels of the synthetic pairs are drawn from $r(\mathbf c)=(0.5,\ 0.5)$, so that
+$$E=-\sum_{\mathbf c}p(\mathbf c)\,\E_{p_{\text{Data}}(\mathbf x\mid\mathbf c)}[\ln d(\mathbf x,\mathbf c)]-\sum_{\mathbf c}r(\mathbf c)\,\E_{p_G(\mathbf x\mid\mathbf c)}[\ln(1-d(\mathbf x,\mathbf c))].$$
+(1) Find the optimal discriminator $d^\star(\mathbf x,\mathbf c)$ for a fixed generator. (2) With $\pi_{\mathbf c}=p(\mathbf c)/\{p(\mathbf c)+r(\mathbf c)\}$ and $m_{\mathbf c}=\pi_{\mathbf c}\,p_{\text{Data}}(\cdot\mid\mathbf c)+(1-\pi_{\mathbf c})\,p_G(\cdot\mid\mathbf c)$, show that
+$$E(p_G,d^\star)=\sum_{\mathbf c}\{p(\mathbf c)+r(\mathbf c)\}\Big[H(\pi_{\mathbf c})-\pi_{\mathbf c}\mathrm{KL}\big(p_{\text{Data}}(\cdot\mid\mathbf c)\Vert m_{\mathbf c}\big)-(1-\pi_{\mathbf c})\mathrm{KL}\big(p_G(\cdot\mid\mathbf c)\Vert m_{\mathbf c}\big)\Big],$$
 where $H(\pi)=-\pi\ln\pi-(1-\pi)\ln(1-\pi)$, and conclude where the generator's optimum lies. (3) At that optimum, find $d^\star$ for each class and the value of $E$. (4) Is "$d^\star\approx\tfrac12$ everywhere" still a sign of convergence? What does this sampling scheme gain, and what does it not fix?`,
         rubric: R`
-- (1) 점과 조건마다 $-A\ln d-B\ln(1-d)$를 최소화해 $d^\star=\frac{p(c)p_{\text{Data}}}{p(c)p_{\text{Data}}+r(c)p_G}$ — 3점
-- (2) $p\,p_{\text{Data}}+r\,p_G=(p+r)m_c$로 정리해 식을 유도 — 3점
-- (2) KL 항이 0 이상이고 함께 0인 것은 $p_G(\cdot\mid c)=p_{\text{Data}}(\cdot\mid c)$뿐이라 평형이 그대로임 — 1점
+- (1) 점과 조건마다 $-A\ln d-B\ln(1-d)$를 최소화해 $d^\star=\frac{p(\mathbf c)p_{\text{Data}}}{p(\mathbf c)p_{\text{Data}}+r(\mathbf c)p_G}$ — 3점
+- (2) $p\,p_{\text{Data}}+r\,p_G=(p+r)m_{\mathbf c}$로 정리해 식을 유도 — 3점
+- (2) KL 항이 0 이상이고 함께 0인 것은 $p_G(\cdot\mid\mathbf c)=p_{\text{Data}}(\cdot\mid\mathbf c)$뿐이라 평형이 그대로임 — 1점
 - (3) $d^\star=(0.6429,\ 0.1667)$, $E=1.1828<\ln4$ — 3점
 - (4) $d^\star=\frac12$은 수렴 신호가 아님, 결절 쪽 기울기가 늘어나는 이득과 진짜 결절 자료가 적다는 한계 — 2점`,
         sol: R`
 **핵심.** 진짜 쌍과 합성 쌍의 레이블 분포가 다르면 판별기는 밀도의 비뿐 아니라 **레이블 비율의 비**까지 배웁니다. 그래도 생성기의 최적점이 그대로인지는, 최적 판별기를 넣은 목적을 발산으로 다시 써서 확인합니다.
 
-(1) $E=-\sum_c\int\{p(c)p_{\text{Data}}(\mathbf x\mid c)\ln d+r(c)p_G(\mathbf x\mid c)\ln(1-d)\}\,d\mathbf x$이므로 점 $(\mathbf x,c)$마다 $-A\ln d-B\ln(1-d)$ ($A=p(c)p_{\text{Data}}$, $B=r(c)p_G$)를 최소화하면 됩니다. $-\frac Ad+\frac B{1-d}=0$에서
-$$d^\star(\mathbf x,c)=\frac{p(c)\,p_{\text{Data}}(\mathbf x\mid c)}{p(c)\,p_{\text{Data}}(\mathbf x\mid c)+r(c)\,p_G(\mathbf x\mid c)}.$$
+(1) $E=-\sum_{\mathbf c}\int\{p(\mathbf c)p_{\text{Data}}(\mathbf x\mid\mathbf c)\ln d+r(\mathbf c)p_G(\mathbf x\mid\mathbf c)\ln(1-d)\}\,d\mathbf x$이므로 점 $(\mathbf x,\mathbf c)$마다 $-A\ln d-B\ln(1-d)$ ($A=p(\mathbf c)p_{\text{Data}}$, $B=r(\mathbf c)p_G$)를 최소화하면 됩니다. $-\frac Ad+\frac B{1-d}=0$에서
+$$d^\star(\mathbf x,\mathbf c)=\frac{p(\mathbf c)\,p_{\text{Data}}(\mathbf x\mid\mathbf c)}{p(\mathbf c)\,p_{\text{Data}}(\mathbf x\mid\mathbf c)+r(\mathbf c)\,p_G(\mathbf x\mid\mathbf c)}.$$
 $r=p$이면 단원의 조건부 최적 판별기로 돌아갑니다.
 
-(2) $p\,p_{\text{Data}}+r\,p_G=(p+r)\,m_c$이므로 $d^\star=\pi_cp_{\text{Data}}/m_c$, $1-d^\star=(1-\pi_c)p_G/m_c$입니다. 넣으면
-$$-p\!\int\!p_{\text{Data}}\ln\frac{\pi_cp_{\text{Data}}}{m_c}=-p\ln\pi_c-p\,\KL(p_{\text{Data}}\Vert m_c),\qquad -r\!\int\!p_G\ln\frac{(1-\pi_c)p_G}{m_c}=-r\ln(1-\pi_c)-r\,\KL(p_G\Vert m_c)$$
-이고, $p=(p+r)\pi_c$, $r=(p+r)(1-\pi_c)$로 묶으면 주어진 식입니다. 첫 항 $H(\pi_c)$는 생성기와 무관하고, 두 KL은 0 이상이며 함께 0인 것은 $p_{\text{Data}}(\cdot\mid c)=m_c=p_G(\cdot\mid c)$일 때뿐입니다. 생성기는 $E$를 최대화하므로 최적점은 여전히 **모든 $c$에서 $p_G(\mathbf x\mid c)=p_{\text{Data}}(\mathbf x\mid c)$**입니다. $r=p$이면 $\pi_c=\frac12$이고 식이 $\ln4-2\,\mathrm{JS}$로 돌아옵니다.
+(2) $p\,p_{\text{Data}}+r\,p_G=(p+r)\,m_{\mathbf c}$이므로 $d^\star=\pi_{\mathbf c}p_{\text{Data}}/m_{\mathbf c}$, $1-d^\star=(1-\pi_{\mathbf c})p_G/m_{\mathbf c}$입니다. 넣으면
+$$-p\!\int\!p_{\text{Data}}\ln\frac{\pi_{\mathbf c}p_{\text{Data}}}{m_{\mathbf c}}=-p\ln\pi_{\mathbf c}-p\,\mathrm{KL}(p_{\text{Data}}\Vert m_{\mathbf c}),\qquad -r\!\int\!p_G\ln\frac{(1-\pi_{\mathbf c})p_G}{m_{\mathbf c}}=-r\ln(1-\pi_{\mathbf c})-r\,\mathrm{KL}(p_G\Vert m_{\mathbf c})$$
+이고, $p=(p+r)\pi_{\mathbf c}$, $r=(p+r)(1-\pi_{\mathbf c})$로 묶으면 주어진 식입니다. 첫 항 $H(\pi_{\mathbf c})$는 생성기와 무관하고, 두 KL은 0 이상이며 함께 0인 것은 $p_{\text{Data}}(\cdot\mid\mathbf c)=m_{\mathbf c}=p_G(\cdot\mid\mathbf c)$일 때뿐입니다. 생성기는 $E$를 최대화하므로 최적점은 여전히 **모든 $\mathbf c$에서 $p_G(\mathbf x\mid\mathbf c)=p_{\text{Data}}(\mathbf x\mid\mathbf c)$**입니다. $r=p$이면 $\pi_{\mathbf c}=\frac12$이고 식이 $\ln4-2\,\mathrm{JS}$로 돌아옵니다.
 
-(3) 평형에서는 $p_G=p_{\text{Data}}$라 $m_c=p_{\text{Data}}$, $d^\star=\pi_c$입니다.
+(3) 평형에서는 $p_G=p_{\text{Data}}$라 $m_{\mathbf c}=p_{\text{Data}}$, $d^\star=\pi_{\mathbf c}$입니다.
 - 정상: $\pi=\frac{0.9}{1.4}=0.6429$. 결절: $\pi=\frac{0.1}{0.6}=0.1667$.
-- $H(0.6429)=0.6518$, $H(0.1667)=0.4506$이므로 $E=1.4(0.6518)+0.6(0.4506)=0.9125+0.2703=1.1828$. 레이블 분포가 같을 때의 $\ln4=1.3863$보다 작습니다($\sum_c(p+r)=2$이고 $H\le\ln2$).
+- $H(0.6429)=0.6518$, $H(0.1667)=0.4506$이므로 $E=1.4(0.6518)+0.6(0.4506)=0.9125+0.2703=1.1828$. 레이블 분포가 같을 때의 $\ln4=1.3863$보다 작습니다($\sum_{\mathbf c}(p+r)=2$이고 $H\le\ln2$).
 
 (4) 평형에서도 $d^\star$가 클래스마다 $0.64$, $0.17$이므로 “판별기 출력이 $\frac12$ 근처”는 더 이상 수렴의 신호가 아닙니다. 판별기는 영상을 보지 않고 레이블만으로도 “결절이면 합성일 가능성이 크다”를 압니다. 이득은 합성 결절이 정상만큼 많이 나와 생성기가 결절 클래스에서 기울기를 자주 받는다는 것입니다. 그러나 진짜 결절은 여전히 전체의 10%뿐이라, 판별기가 결절의 진짜 분포를 배울 자료가 적고 과적합하기 쉽다는 문제는 그대로입니다. 진짜 쪽 결절을 과표본 추출하거나 증강해야 합니다.
 
@@ -246,9 +246,9 @@ $$-p\!\int\!p_{\text{Data}}\ln\frac{\pi_cp_{\text{Data}}}{m_c}=-p\ln\pi_c-p\,\KL
       { ch: 'ch18', type: 'mc', lv: 1, pts: 6, q: R`Which of the following maps from $\mathbf z\in\mathbb R^2$ to $\mathbf x\in\mathbb R^2$ can be used as one layer of a normalizing flow that is trained by maximum likelihood with the change-of-variables formula? ($s$, $b$, $\mathbf b$: arbitrary neural networks)`,
         choices: [R`$\mathbf x=\ReLU(\mathbf z)$, applied componentwise`, R`$\mathbf x=\begin{pmatrix}1&2\\2&4\end{pmatrix}\mathbf z$`, R`$\mathbf x=\mathbf z+\mathbf b(\mathbf z)$, a residual block with an unconstrained network $\mathbf b$`, R`$x_1=z_1$, $x_2=z_2\exp(s(z_1))+b(z_1)$`], ans: 3,
         sol: R`
-**핵심.** 흐름의 층은 (가) 가역이고 (나) 역변환과 야코비안 행렬식을 효율적으로 계산할 수 있어야 합니다. 그래야 $p_{\mathbf x}(\mathbf x)=p_{\mathbf z}(\mathbf g(\mathbf x))\lvert\det\mathbf J(\mathbf x)\rvert$를 쓸 수 있습니다.
+**핵심.** 흐름의 층은 (가) 가역이고 (나) 역변환과 야코비안 행렬식을 효율적으로 계산할 수 있어야 합니다. 그래야 $p_{\mathbf x}(\mathbf x\mid\mathbf w)=p_{\mathbf z}(\mathbf g(\mathbf x,\mathbf w))\lvert\det\mathbf J(\mathbf x)\rvert$를 쓸 수 있습니다.
 
-1. ④는 RealNVP 결합층입니다. $z_1=x_1$을 먼저 되찾고 같은 $s,b$를 다시 계산해 $z_2=(x_2-b(x_1))e^{-s(x_1)}$. 야코비안은 삼각이고 $\ln\lvert\det\mathbf J\rvert=-s(x_1)$입니다. $s,b$는 가역일 필요가 없습니다.
+1. ④는 RealNVP 결합층입니다. $z_1=x_1$을 먼저 되찾고 같은 $s,b$를 $z_1$에서 다시 계산해 $z_2=(x_2-b(z_1))e^{-s(z_1)}$. 야코비안은 삼각이고 $\ln\lvert\det\mathbf J\rvert=-s(z_1)$입니다. $s,b$는 가역일 필요가 없습니다.
 
 **답.** ④
 
@@ -331,12 +331,12 @@ $v(0)=1$이라 $y(0)=z_0$이고, $v(1)=s^2$이라 $y(1)=m+sz_0$입니다. $z_0\s
 
 관련: [[ch19:19.1|선형 오토인코더와 PCA]]
 ` },
-      { ch: 'ch19', type: 'num', lv: 2, pts: 8, q: R`A VAE with a two-dimensional latent space and Gaussian decoder $p(\mathbf x\mid\mathbf z,\mathbf w)=\N(\mathbf x\mid\mathbf y(\mathbf z,\mathbf w),s^2\mathbf I)$, $s^2=0.5$, receives $\mathbf x=(1,\ 0.5)$. The encoder outputs $\boldsymbol\mu=(0.5,\ 0)$ and $\ln\boldsymbol\sigma^2=(0,\ \ln0.25)$, the reparameterization uses the noise sample $\boldsymbol\epsilon=(0.2,\ -0.4)$, and the decoder is $\mathbf y(\mathbf z)=(z_1+z_2,\ z_1-z_2)$. Find the single-sample estimate of the loss $-\mathcal L$ (the negative ELBO, including the constant of the Gaussian log density). (4 decimal places)`, ans: '0.41+0.5*(0.25+0.25-ln(0.25)-1)+ln(pi)', ansTex: R`0.41+0.4431+\ln\pi\approx1.9979`,
+      { ch: 'ch19', type: 'num', lv: 2, pts: 8, q: R`A VAE with a two-dimensional latent space and Gaussian decoder $p(\mathbf x\mid\mathbf z,\mathbf w)=\N(\mathbf x\mid\mathbf y(\mathbf z,\mathbf w),s^2\mathbf I)$, $s^2=0.5$, receives $\mathbf x=(1,\ 0.5)$. The encoder outputs $\boldsymbol\mu=(0.5,\ 0)$ and $\ln\boldsymbol\sigma^2=(0,\ \ln0.25)$, the reparameterization uses the noise sample $\boldsymbol\epsilon=(0.2,\ -0.4)$, and the decoder is $\mathbf y(\mathbf z)=(z_1+z_2,\ z_1-z_2)$. Find the single-sample estimate of the loss $-\mathcal L(\mathbf w,\boldsymbol\phi)$ (the negative ELBO, including the constant of the Gaussian log density). (4 decimal places)`, ans: '0.41+0.5*(0.25+0.25-ln(0.25)-1)+ln(pi)', ansTex: R`0.41+0.4431+\ln\pi\approx1.9979`,
         sol: R`
 **핵심.** 자료점 하나의 손실은 재구성 항(디코더의 음의 로그가능도를 재매개변수화 표본 하나로 추정)과 KL 항(닫힌 꼴)의 합입니다.
-$$-\mathcal L\approx\frac1{2s^2}\lVert\mathbf x-\mathbf y(\mathbf z)\rVert^2+\frac D2\ln(2\pi s^2)+\frac12\sum_j(\mu_j^2+\sigma_j^2-\ln\sigma_j^2-1),\qquad\mathbf z=\boldsymbol\mu+\boldsymbol\sigma\odot\boldsymbol\epsilon$$
+$$-\mathcal L\approx\frac1{2s^2}\lVert\mathbf x-\mathbf y(\mathbf z)\rVert^2+\frac D2\ln(2\pi s^2)+\frac12\sum_j(\mu_j^2+\sigma_j^2-\ln\sigma_j^2-1),\qquad\mathbf z=\boldsymbol\sigma\odot\boldsymbol\epsilon+\boldsymbol\mu$$
 
-1. $\boldsymbol\sigma^2=(1,\ 0.25)$, $\boldsymbol\sigma=(1,\ 0.5)$이므로 $\mathbf z=(0.5+0.2,\ 0-0.2)=(0.7,\ -0.2)$.
+1. $\boldsymbol\sigma^2=(1,\ 0.25)$, $\boldsymbol\sigma=(1,\ 0.5)$이므로 $\mathbf z=(1\times0.2+0.5,\ 0.5\times(-0.4)+0)=(0.7,\ -0.2)$.
 2. 디코더: $\mathbf y=(0.5,\ 0.9)$, $\mathbf x-\mathbf y=(0.5,\ -0.4)$, 제곱 노름 $0.41$. 재구성 항 $\frac{0.41}{2(0.5)}=0.41$.
 3. 상수: $\frac22\ln(2\pi\cdot0.5)=\ln\pi=1.1447$.
 4. KL: 첫 성분 $\frac12(0.25+1-0-1)=0.125$, 둘째 성분 $\frac12(0+0.25-\ln0.25-1)=\frac12(0.6363)=0.3181$, 합 $0.4431$.
@@ -344,18 +344,18 @@ $$-\mathcal L\approx\frac1{2s^2}\lVert\mathbf x-\mathbf y(\mathbf z)\rVert^2+\fr
 
 **답.** $\approx1.9979$ 내트
 
-**자주 하는 실수.** 인코더 출력 $\ln\sigma^2$를 그대로 표준편차로 읽는 것, $\mathbf z=\boldsymbol\mu+\boldsymbol\sigma^2\odot\boldsymbol\epsilon$처럼 분산을 곱하는 것(그러면 $z_2=-0.1$).
+**자주 하는 실수.** 인코더 출력 $\ln\sigma^2$를 그대로 표준편차로 읽는 것, $\mathbf z=\boldsymbol\sigma^2\odot\boldsymbol\epsilon+\boldsymbol\mu$처럼 분산을 곱하는 것(그러면 $z_2=-0.1$).
 
 **검산.** 이 값은 $\boldsymbol\epsilon$ 하나에 대한 추정이라 표본마다 다르고, 평균하면 참 $-\mathcal L$이 됩니다. KL 항은 표본과 무관한 정확한 값이라 따로 뽑지 않습니다.
 
 관련: [[ch19:19.2e|VAE의 학습과 가우시안 KL]], [[ch19:19.2d|재매개변수화 기법]]
 ` },
-      { ch: 'ch19', type: 'mc', lv: 2, pts: 6, q: R`For a VAE with Gaussian decoder $\N(\mathbf x\mid\mathbf y(\mathbf z,\mathbf w),s^2\mathbf I)$ and a fixed $s^2$, the loss for one image is $\frac1{2s^2}\E_q\lVert\mathbf x-\mathbf y(\mathbf z,\mathbf w)\rVert^2+\KL\big(q(\mathbf z\mid\mathbf x,\phi)\Vert p(\mathbf z)\big)+\text{const}$. Which statement is correct?`,
-        choices: [R`$s^2$ only adds a constant to the loss, so its value does not affect training`, R`Increasing $s^2$ makes the KL term relatively less important, so the latent codes move farther away from $\N(\mathbf 0,\mathbf I)$`, R`Multiplying the loss by $2s^2$ gives $\E_q\lVert\mathbf x-\mathbf y\rVert^2+2s^2\,\KL$, so a smaller $s^2$ weakens the pull toward the prior: reconstructions become sharper, but the codes drift away from $\N(\mathbf 0,\mathbf I)$ and images decoded from prior samples can be poor`, R`As $s^2\to0$, the VAE becomes exactly PCA`], ans: 2,
+      { ch: 'ch19', type: 'mc', lv: 2, pts: 6, q: R`For a VAE with Gaussian decoder $\N(\mathbf x\mid\mathbf y(\mathbf z,\mathbf w),s^2\mathbf I)$ and a fixed $s^2$, the loss for one image is $\frac1{2s^2}\E_q\lVert\mathbf x-\mathbf y(\mathbf z,\mathbf w)\rVert^2+D_{\mathrm{KL}}\big(q(\mathbf z\mid\mathbf x,\boldsymbol\phi)\Vert p(\mathbf z)\big)+\text{const}$. Which statement is correct?`,
+        choices: [R`$s^2$ only adds a constant to the loss, so its value does not affect training`, R`Increasing $s^2$ makes the KL term relatively less important, so the latent codes move farther away from $\N(\mathbf 0,\mathbf I)$`, R`Multiplying the loss by $2s^2$ gives $\E_q\lVert\mathbf x-\mathbf y\rVert^2+2s^2\,D_{\mathrm{KL}}$, so a smaller $s^2$ weakens the pull toward the prior: reconstructions become sharper, but the codes drift away from $\N(\mathbf 0,\mathbf I)$ and images decoded from prior samples can be poor`, R`As $s^2\to0$, the VAE becomes exactly PCA`], ans: 2,
         sol: R`
 **핵심.** 양수를 곱해도 최소점은 그대로이므로, 손실에 $2s^2$를 곱해 두 항의 상대적 무게를 봅니다. 고정된 $s^2$는 재구성과 KL 사이의 저울입니다.
 
-1. $2s^2\times$손실 $=\E_q\lVert\mathbf x-\mathbf y\rVert^2+2s^2\,\KL+\text{const}$.
+1. $2s^2\times$손실 $=\E_q\lVert\mathbf x-\mathbf y\rVert^2+2s^2\,D_{\mathrm{KL}}+\text{const}$.
 2. $s^2$가 작으면 KL의 무게가 작아, 인코더가 코드를 사전분포에서 멀리 두고 분산을 작게 써서 재구성을 정확히 합니다(결정론적 오토인코더 쪽). 그 대가로 $\N(\mathbf 0,\mathbf I)$에서 뽑은 $\mathbf z$가 학습된 코드가 없는 곳에 떨어지기 쉬워 생성 품질이 나빠집니다.
 3. $s^2$가 크면 반대로 KL이 강해져 코드가 사전분포에 붙고 재구성은 흐려집니다.
 
@@ -365,25 +365,25 @@ $$-\mathcal L\approx\frac1{2s^2}\lVert\mathbf x-\mathbf y(\mathbf z)\rVert^2+\fr
 
 관련: [[ch19:19.2b|ELBO = 재구성 − KL]], [[ch19:19.2|결정론적 오토인코더의 한계]]
 ` },
-      { ch: 'ch19', type: 'open', lv: 3, pts: 12, q: R`Consider the latent-variable model $p(z)=\N(z\mid0,1)$, $p(x\mid z,w)=\N(x\mid wz,\ s^2)$ and the variational distribution $q(z)=\N(z\mid\mu,\sigma^2)$. (1) Show that $\mathcal L(\mu,\sigma^2)=-\frac12\ln(2\pi s^2)-\dfrac{(x-w\mu)^2+w^2\sigma^2}{2s^2}-\frac12(\mu^2+\sigma^2-\ln\sigma^2-1)$. (2) Maximize over $\mu$ and $\sigma^2$; show that the maximizer is the exact posterior $p(z\mid x,w)$ and that the maximum equals $\ln p(x\mid w)=\ln\N(x\mid0,\ w^2+s^2)$. (3) For $w=2$, $s^2=1$, $x=1$, give $\mu^\star$, $\sigma^{2\star}$, $\ln p(x)$, and $\mathcal L$ at $q=\N(0.5,\ 0.25)$, and interpret the difference. (4) With a single reparameterized sample $z=\mu+\sigma\epsilon$, $\epsilon=0.2$, at $\mu=0.5$, $\sigma=0.5$, compute the stochastic estimate of $\partial\mathcal L/\partial\mu$ and compare it with the exact value.`,
+      { ch: 'ch19', type: 'open', lv: 3, pts: 12, q: R`Consider the latent-variable model $p(z)=\N(z\mid0,1)$, $p(x\mid z,w)=\N(x\mid wz,\ s^2)$ and the variational distribution $q(z\mid x,\boldsymbol\phi)=\N(z\mid\mu,\sigma^2)$ with $\boldsymbol\phi=(\mu,\sigma^2)$. (1) Show that the ELBO is $\mathcal L(w,\boldsymbol\phi)=-\frac12\ln(2\pi s^2)-\dfrac{(x-w\mu)^2+w^2\sigma^2}{2s^2}-\frac12(\mu^2+\sigma^2-\ln\sigma^2-1)$. (2) Maximize over $\mu$ and $\sigma^2$; show that the maximizer is the exact posterior $p(z\mid x,w)$ and that the maximum equals $\ln p(x\mid w)=\ln\N(x\mid0,\ w^2+s^2)$. (3) For $w=2$, $s^2=1$, $x=1$, give $\mu^\star$, $\sigma^{2\star}$, $\ln p(x\mid w)$, and $\mathcal L$ at $q=\N(z\mid0.5,\ 0.25)$, and interpret the difference. (4) With a single reparameterized sample $z=\sigma\epsilon+\mu$, $\epsilon=0.2$, at $\mu=0.5$, $\sigma=0.5$, compute the stochastic estimate of $\partial\mathcal L/\partial\mu$ and compare it with the exact value.`,
         rubric: R`
 - (1) 재구성 항 $\E_q[(x-wz)^2]=(x-w\mu)^2+w^2\sigma^2$와 가우시안 KL로 식 — 3점
-- (2) $\mu^\star=\frac{wx}{w^2+s^2}$, $\sigma^{2\star}=\frac{s^2}{w^2+s^2}$가 참 사후분포와 같고 최댓값이 $\ln p(x)$ — 4점
-- (3) $0.4$, $0.2$, $-1.8237$, $-1.8621$, 차 $0.0384=\KL(q\Vert p(z\mid x))$ — 3점
+- (2) $\mu^\star=\frac{wx}{w^2+s^2}$, $\sigma^{2\star}=\frac{s^2}{w^2+s^2}$가 참 사후분포와 같고 최댓값이 $\ln p(x\mid w)$ — 4점
+- (3) $0.4$, $0.2$, $-1.8237$, $-1.8621$, 차 $0.0384=D_{\mathrm{KL}}(q\Vert p(z\mid x,w))$ — 3점
 - (4) 표본 추정 $-0.9$, 정확한 값 $-0.5$, 불편성 — 2점`,
         sol: R`
 **핵심.** 선형 가우시안 모델은 사후분포와 증거를 정확히 구할 수 있어, ELBO를 최대화하면 정말로 사후분포에 닿고 틈(KL)이 0이 되는 것을 확인할 수 있는 시험대입니다.
 
-(1) 재구성 항: $\ln p(x\mid z)=-\frac12\ln(2\pi s^2)-\frac{(x-wz)^2}{2s^2}$이고 $z=\mu+\sigma\epsilon$에서 $\E_q[(x-wz)^2]=(x-w\mu)^2+w^2\sigma^2$입니다(교차항은 $\E[\epsilon]=0$으로 사라짐). KL 항은 가우시안 KL $\frac12(\mu^2+\sigma^2-\ln\sigma^2-1)$. ELBO $=$ 재구성 $-$ KL이므로 주어진 식입니다.
+(1) 재구성 항: $\ln p(x\mid z,w)=-\frac12\ln(2\pi s^2)-\frac{(x-wz)^2}{2s^2}$이고 $z=\sigma\epsilon+\mu$에서 $\E_q[(x-wz)^2]=(x-w\mu)^2+w^2\sigma^2$입니다(교차항은 $\E[\epsilon]=0$으로 사라짐). KL 항은 가우시안 KL $\frac12(\mu^2+\sigma^2-\ln\sigma^2-1)$. ELBO $=$ 재구성 $-$ KL이므로 주어진 식입니다.
 
 (2) $\frac{\partial\mathcal L}{\partial\mu}=\frac{w(x-w\mu)}{s^2}-\mu=0\Rightarrow\mu^\star=\frac{wx}{w^2+s^2}$, $\frac{\partial\mathcal L}{\partial\sigma^2}=-\frac{w^2}{2s^2}-\frac12+\frac1{2\sigma^2}=0\Rightarrow\sigma^{2\star}=\frac{s^2}{w^2+s^2}$. $\mathcal L$은 $\mu$에 대해 오목한 이차식이고 $\sigma^2$에 대해 $-a\sigma^2+\frac12\ln\sigma^2$ 꼴로 오목하므로 최대입니다.
-참 사후분포: $\ln p(z\mid x)=-\frac{(x-wz)^2}{2s^2}-\frac{z^2}2+\text{const}$에서 $z^2$의 계수로 정밀도 $\frac{w^2}{s^2}+1$, $z$의 계수로 평균 $\frac{wx/s^2}{w^2/s^2+1}=\frac{wx}{w^2+s^2}$를 얻어 같습니다. 따라서 $\KL(q^\star\Vert p(z\mid x))=0$이고, 분해 $\ln p(x)=\mathcal L+\KL$에서 최댓값은 $\ln p(x)$입니다. 증거는 $x=wz+\text{잡음}$이므로 $\N(0,\ w^2+s^2)$입니다.
+참 사후분포: $\ln p(z\mid x,w)=-\frac{(x-wz)^2}{2s^2}-\frac{z^2}2+\text{const}$에서 $z^2$의 계수로 정밀도 $\frac{w^2}{s^2}+1$, $z$의 계수로 평균 $\frac{wx/s^2}{w^2/s^2+1}=\frac{wx}{w^2+s^2}$를 얻어 같습니다. 따라서 $D_{\mathrm{KL}}(q^\star\Vert p(z\mid x,w))=0$이고, 분해 $\ln p(x\mid w)=\mathcal L+D_{\mathrm{KL}}$에서 최댓값은 $\ln p(x\mid w)$입니다. 증거는 $x=wz+\text{잡음}$이므로 $\N(x\mid0,\ w^2+s^2)$입니다.
 
-(3) $\mu^\star=\frac25=0.4$, $\sigma^{2\star}=\frac15=0.2$, $\ln p(x)=-\frac12\ln(10\pi)-\frac1{10}=-1.7237-0.1=-1.8237$.
-$q=\N(0.5,\ 0.25)$: 재구성 $-0.9189-\frac{0+4(0.25)}2=-1.4189$, KL $\frac12(0.25+0.25+1.3863-1)=0.4431$, $\mathcal L=-1.8621$.
-차 $-1.8237-(-1.8621)=0.0384$는 $\KL(q\Vert p(z\mid x))=\frac12\ln\frac{0.2}{0.25}+\frac{0.25+(0.5-0.4)^2}{2(0.2)}-\frac12=-0.1116+0.65-0.5=0.0384$와 같습니다. 근사 사후분포가 조금 넓고(0.25 대 0.2) 조금 치우친(0.5 대 0.4) 만큼 하한이 느슨합니다.
+(3) $\mu^\star=\frac25=0.4$, $\sigma^{2\star}=\frac15=0.2$, $\ln p(x\mid w)=-\frac12\ln(10\pi)-\frac1{10}=-1.7237-0.1=-1.8237$.
+$q=\N(z\mid0.5,\ 0.25)$: 재구성 $-0.9189-\frac{0+4(0.25)}2=-1.4189$, KL $\frac12(0.25+0.25+1.3863-1)=0.4431$, $\mathcal L=-1.8621$.
+차 $-1.8237-(-1.8621)=0.0384$는 $D_{\mathrm{KL}}(q\Vert p(z\mid x,w))=\frac12\ln\frac{0.2}{0.25}+\frac{0.25+(0.5-0.4)^2}{2(0.2)}-\frac12=-0.1116+0.65-0.5=0.0384$와 같습니다. 근사 사후분포가 조금 넓고(0.25 대 0.2) 조금 치우친(0.5 대 0.4) 만큼 하한이 느슨합니다.
 
-(4) $z=0.5+0.5(0.2)=0.6$. 재구성 항의 표본 기울기 $\frac{\partial}{\partial\mu}\Big[-\frac{(x-wz)^2}{2s^2}\Big]=\frac{w(x-wz)}{s^2}=2(1-1.2)=-0.4$, KL 항의 기울기 $-\mu=-0.5$, 합 $-0.9$. 정확한 값은 $\frac{w(x-w\mu)}{s^2}-\mu=0-0.5=-0.5$입니다. 표본 하나의 추정은 빗나가지만 $\E_\epsilon\Big[\frac{w(x-w\mu-w\sigma\epsilon)}{s^2}\Big]=\frac{w(x-w\mu)}{s^2}$이므로 평균하면 정확한 값과 같습니다(불편 추정). 어느 쪽이든 음수라 $\mu$를 $\mu^\star=0.4$ 쪽으로 줄이라는 방향은 맞습니다.
+(4) $z=0.5(0.2)+0.5=0.6$. 재구성 항의 표본 기울기 $\frac{\partial}{\partial\mu}\Big[-\frac{(x-wz)^2}{2s^2}\Big]=\frac{w(x-wz)}{s^2}=2(1-1.2)=-0.4$, KL 항의 기울기 $-\mu=-0.5$, 합 $-0.9$. 정확한 값은 $\frac{w(x-w\mu)}{s^2}-\mu=0-0.5=-0.5$입니다. 표본 하나의 추정은 빗나가지만 $\E_\epsilon\Big[\frac{w(x-w\mu-w\sigma\epsilon)}{s^2}\Big]=\frac{w(x-w\mu)}{s^2}$이므로 평균하면 정확한 값과 같습니다(불편 추정). 어느 쪽이든 음수라 $\mu$를 $\mu^\star=0.4$ 쪽으로 줄이라는 방향은 맞습니다.
 
 관련: [[ch19:19.2b|ELBO 분해]], [[ch19:19.2e|가우시안 KL]], [[ch19:19.2d|재매개변수화 기법]]
 ` },
@@ -422,11 +422,11 @@ $$m_t=\frac{(1-\alpha_{t-1})\sqrt{1-\beta_t}\,z_t+\sqrt{\alpha_{t-1}}\,\beta_t\,
 관련: [[ch20:20.4|분류기 없는 유도]], [[ch20:20.2d|DDPM 표본 생성 단계]]
 ` },
       { ch: 'ch20', type: 'mc', lv: 2, pts: 6, q: R`Which statement correctly describes one training step of a DDPM with the simplified noise-prediction loss?`,
-        choices: [R`To obtain $\mathbf z_t$ for a randomly chosen $t$, the forward chain has to be simulated step by step from $\mathbf z_0=\mathbf x$, so the cost of one training step grows with $t$`, R`Draw $\mathbf x$ from the data, $t$ uniformly from $\{1,\dots,T\}$ and $\boldsymbol\epsilon\sim\N(\mathbf 0,\mathbf I)$; form $\mathbf z_t=\sqrt{\alpha_t}\,\mathbf x+\sqrt{1-\alpha_t}\,\boldsymbol\epsilon$ in one shot; and take a gradient step on $\lVert\mathbf g(\mathbf z_t,\mathbf w,t)-\boldsymbol\epsilon\rVert^2$`, R`The loss keeps the ELBO weights $\frac{\beta_t}{2(1-\alpha_t)(1-\beta_t)}$, which are largest at large $t$, so training concentrates on very noisy images`, R`The network's target is the noise added in the single forward step from $\mathbf z_{t-1}$ to $\mathbf z_t$`], ans: 1,
+        choices: [R`To obtain $\mathbf z_t$ for a randomly chosen $t$, the forward chain has to be simulated step by step from $\mathbf z_0=\mathbf x$, so the cost of one training step grows with $t$`, R`Draw $\mathbf x$ from the data, $t$ uniformly from $\{1,\dots,T\}$ and $\boldsymbol\epsilon\sim\N(\boldsymbol\epsilon\mid\mathbf 0,\mathbf I)$; form $\mathbf z_t=\sqrt{\alpha_t}\,\mathbf x+\sqrt{1-\alpha_t}\,\boldsymbol\epsilon$ in one shot; and take a gradient step on $\lVert\mathbf g(\mathbf z_t,\mathbf w,t)-\boldsymbol\epsilon\rVert^2$`, R`The loss keeps the ELBO weights $\frac{\beta_t}{2(1-\alpha_t)(1-\beta_t)}$, which are largest at large $t$, so training concentrates on very noisy images`, R`The network's target is the noise added in the single forward step from $\mathbf z_{t-1}$ to $\mathbf z_t$`], ans: 1,
         sol: R`
-**핵심.** 확산 커널 $q(\mathbf z_t\mid\mathbf x)=\N(\sqrt{\alpha_t}\,\mathbf x,(1-\alpha_t)\mathbf I)$ 덕분에 임의의 시점으로 한 번에 건너뛸 수 있고, 손실은 그 시점의 **누적 잡음 전체**를 맞히는 회귀입니다.
+**핵심.** 확산 커널 $q(\mathbf z_t\mid\mathbf x)=\N(\mathbf z_t\mid\sqrt{\alpha_t}\,\mathbf x,(1-\alpha_t)\mathbf I)$ 덕분에 임의의 시점으로 한 번에 건너뛸 수 있고, 손실은 그 시점의 **누적 잡음 전체**를 맞히는 회귀입니다.
 
-1. 한 단계: $\mathbf x\sim\mathcal D$, $t\sim\{1,\dots,T\}$, $\boldsymbol\epsilon\sim\N(\mathbf 0,\mathbf I)$, 커널로 $\mathbf z_t$ 계산, $\lVert\mathbf g(\mathbf z_t,\mathbf w,t)-\boldsymbol\epsilon\rVert^2$의 기울기로 갱신. 망은 한 번만 통과합니다.
+1. 한 단계: $\mathbf x\sim\mathcal D$, $t\sim\{1,\dots,T\}$, $\boldsymbol\epsilon\sim\N(\boldsymbol\epsilon\mid\mathbf 0,\mathbf I)$, 커널로 $\mathbf z_t$ 계산, $\lVert\mathbf g(\mathbf z_t,\mathbf w,t)-\boldsymbol\epsilon\rVert^2$의 기울기로 갱신. 망은 한 번만 통과합니다.
 2. $t$를 고르게 뽑는 것은 합 $\sum_t$의 몬테카를로 추정입니다.
 
 **답.** ②
@@ -435,16 +435,16 @@ $$m_t=\frac{(1-\alpha_{t-1})\sqrt{1-\beta_t}\,z_t+\sqrt{\alpha_{t-1}}\,\beta_t\,
 
 관련: [[ch20:20.2c|잡음 예측과 DDPM 학습 알고리즘]], [[ch20:20.1b|확산 커널]]
 ` },
-      { ch: 'ch20', type: 'open', lv: 3, pts: 12, q: R`Let the data be one-dimensional, $x\sim\N(0,s^2)$, and use the diffusion kernel $z_t=\sqrt{\alpha_t}\,x+\sqrt{1-\alpha_t}\,\epsilon_t$. (1) Find the marginal $q(z_t)$ and its score $\partial_z\ln q(z_t)$. (2) Find the noise predictor $g^\star(z_t)$ that minimizes $\E\big[(g(z_t)-\epsilon_t)^2\big]$, and verify that $-g^\star/\sqrt{1-\alpha_t}$ equals the score in (1). (3) For $s^2=0.25$, $\alpha_t=0.5$, $z_t=1$, compute $g^\star$ and the implied clean estimate $\hat x=(z_t-\sqrt{1-\alpha_t}\,g^\star)/\sqrt{\alpha_t}$, and compare $\hat x$ with $\E[x\mid z_t]$. (4) Find the minimum value of the loss $\E[(g^\star-\epsilon_t)^2]$ in terms of $\alpha_t$ and $s^2$, evaluate it for (3), and discuss the limits $\alpha_t\to0$ and $\alpha_t\to1$.`,
+      { ch: 'ch20', type: 'open', lv: 3, pts: 12, q: R`Let the data be one-dimensional, $x\sim\N(x\mid0,s^2)$, and use the diffusion kernel $z_t=\sqrt{\alpha_t}\,x+\sqrt{1-\alpha_t}\,\epsilon_t$ with $\epsilon_t\sim\N(\epsilon_t\mid0,1)$ independent of $x$. (1) Find the marginal $q(z_t)$ and its score $\partial_z\ln q(z_t)$. (2) Find the noise predictor $g^\star(z_t)$ that minimizes $\E\big[(g(z_t)-\epsilon_t)^2\big]$, and verify that $-g^\star/\sqrt{1-\alpha_t}$ equals the score in (1). (3) For $s^2=0.25$, $\alpha_t=0.5$, $z_t=1$, compute $g^\star$ and the implied clean estimate $\hat x=(z_t-\sqrt{1-\alpha_t}\,g^\star)/\sqrt{\alpha_t}$, and compare $\hat x$ with $\E[x\mid z_t]$. (4) Find the minimum value of the loss $\E[(g^\star-\epsilon_t)^2]$ in terms of $\alpha_t$ and $s^2$, evaluate it for (3), and discuss the limits $\alpha_t\to0$ and $\alpha_t\to1$.`,
         rubric: R`
-- (1) $q(z_t)=\N(0,\ \alpha_ts^2+1-\alpha_t)$, 점수 $-z_t/(\alpha_ts^2+1-\alpha_t)$ — 3점
+- (1) $q(z_t)=\N(z_t\mid0,\ \alpha_ts^2+1-\alpha_t)$, 점수 $-z_t/(\alpha_ts^2+1-\alpha_t)$ — 3점
 - (2) 최적해가 조건부 기댓값, $g^\star=\frac{\sqrt{1-\alpha_t}}{\alpha_ts^2+1-\alpha_t}z_t$, 점수와 일치 — 4점
 - (3) $g^\star=1.1314$, $\hat x=0.2828=\E[x\mid z_t]$ — 3점
 - (4) 최소 손실 $\frac{\alpha_ts^2}{\alpha_ts^2+1-\alpha_t}=0.2$와 두 극한의 해석 — 2점`,
         sol: R`
 **핵심.** 자료가 가우시안이면 $x$, $\epsilon_t$, $z_t$가 모두 결합 가우시안이라, 제곱오차를 최소로 하는 잡음 예측(조건부 기댓값)과 점수가 닫힌 꼴로 나옵니다. 20.3절의 관계 $\mathbf s=-\mathbf g/\sqrt{1-\alpha_t}$를 정확히 확인할 수 있는 예입니다.
 
-(1) 독립인 가우시안의 일차결합이므로 $z_t\sim\N(0,\ v_t)$, $v_t=\alpha_ts^2+1-\alpha_t$. 점수는 $\partial_z\ln q(z)=-z/v_t$.
+(1) 독립인 가우시안의 일차결합이므로 $z_t\sim\N(z_t\mid0,\ v_t)$, $v_t=\alpha_ts^2+1-\alpha_t$. 점수는 $\partial_z\ln q(z)=-z/v_t$.
 
 (2) 제곱오차의 최소점은 $g^\star(z_t)=\E[\epsilon_t\mid z_t]$입니다(19.1d절의 최적 디노이저와 같은 논리). $\Cov(\epsilon_t,z_t)=\sqrt{1-\alpha_t}$이므로
 $$g^\star(z_t)=\frac{\sqrt{1-\alpha_t}}{v_t}\,z_t,\qquad -\frac{g^\star}{\sqrt{1-\alpha_t}}=-\frac{z_t}{v_t}=\partial_z\ln q(z_t).$$
@@ -544,7 +544,7 @@ $$\hat{\mathbf x}-\mathbf x=\frac{\sqrt{1-\alpha_t}\,(\boldsymbol\epsilon_t-\mat
 
 관련: [[ch20:20.2c|예측한 잡음으로 원본 추정하기]], [[ch16:16.11|PSNR]]
 ` },
-      { ch: 'ch16', type: 'open', lv: 3, pts: 12, q: R`A pre-trained unconditional diffusion model supplies the prior score $\nabla_{\mathbf x}\ln p(\mathbf x)$ of CT images, and we want to restore $\mathbf x$ from a measurement $\mathbf y=\mathbf A\mathbf x+\mathbf n$, $\mathbf n\sim\N(\mathbf 0,\sigma^2\mathbf I)$, without retraining. (1) Show that $\nabla_{\mathbf x}\ln p(\mathbf x\mid\mathbf y)=\nabla_{\mathbf x}\ln p(\mathbf x)+\mathbf A^T(\mathbf y-\mathbf A\mathbf x)/\sigma^2$, and relate this to classifier guidance with $\mathbf c=\mathbf y$. (2) Toy case: two pixels, a single ray measures their sum, $\mathbf A=(1\ \ 1)$, $y=2$, $\sigma^2=0.5$, and the prior is $p(\mathbf x)=\N(\mathbf 0,\mathbf I)$. Compute the posterior score at $\mathbf x=(1,\ 0)$, and find the posterior mean and covariance. (3) Compare the posterior mean with the minimum-norm least-squares solution $\mathbf A^+\mathbf y$, and explain which features of a posterior sample are decided by the data and which by the prior; relate this to the risk of hallucination. (4) What happens if the likelihood term is multiplied by a guidance scale $\lambda>1$?`,
+      { ch: 'ch16', type: 'open', lv: 3, pts: 12, q: R`A pre-trained unconditional diffusion model supplies the prior score $\nabla_{\mathbf x}\ln p(\mathbf x)$ of CT images, and we want to restore $\mathbf x$ from a measurement $\mathbf y=\mathbf A\mathbf x+\boldsymbol\varepsilon$, $\boldsymbol\varepsilon\sim\N(\boldsymbol\varepsilon\mid\mathbf 0,\sigma^2\mathbf I)$, without retraining. (1) Show that $\nabla_{\mathbf x}\ln p(\mathbf x\mid\mathbf y)=\nabla_{\mathbf x}\ln p(\mathbf x)+\mathbf A^T(\mathbf y-\mathbf A\mathbf x)/\sigma^2$, and relate this to classifier guidance with $\mathbf c=\mathbf y$. (2) Toy case: two pixels, a single ray measures their sum, $\mathbf A=(1\ \ 1)$, $y=2$, $\sigma^2=0.5$, and the prior is $p(\mathbf x)=\N(\mathbf x\mid\mathbf 0,\mathbf I)$. Compute the posterior score at $\mathbf x=(1,\ 0)$, and find the posterior mean and covariance. (3) Compare the posterior mean with the minimum-norm least-squares solution $\mathbf A^+\mathbf y$, and explain which features of a posterior sample are decided by the data and which by the prior; relate this to the risk of hallucination. (4) What happens if the likelihood term is multiplied by a guidance scale $\lambda>1$?`,
         rubric: R`
 - (1) 베이즈 정리의 로그를 미분해 $p(\mathbf y)$ 소거, 가우시안 가능도의 기울기, $\lambda=1$인 분류기 유도와 같은 꼴 — 4점
 - (2) 점수 $(1,\ 2)$, 사후 정밀도 $\begin{pmatrix}3&2\\2&3\end{pmatrix}$, 평균 $(0.8,\ 0.8)$, 공분산 — 4점
@@ -579,22 +579,22 @@ $$\hat{\mathbf x}-\mathbf x=\frac{\sqrt{1-\alpha_t}\,(\boldsymbol\epsilon_t-\mat
 
 관련: [[ch17:17.1c|최적 판별기의 로그 비]], [[ch17:17.1b|생성기의 기울기]], [[ch20:20.3|점수 매칭]], [[ch19:19.1d|점수 함수]]
 ` },
-      { ch: 'ch17', type: 'open', lv: 3, pts: 12, q: R`Likelihood-based models (flows exactly; VAEs and diffusion models through the ELBO) and GANs trained with the non-saturating loss penalize missing modes differently. (1) Show that maximizing $\E_{p_{\text{Data}}}[\ln p_{\text{model}}(\mathbf x)]$ is equivalent to minimizing $\KL(p_{\text{Data}}\Vert p_{\text{model}})$. (2) With the optimal discriminator $d^\star$, show that the non-saturating generator loss satisfies $-\E_{p_G}[\ln d^\star]=\KL(p_G\Vert p_{\text{Data}})-\E_{p_G}[\ln(1-d^\star)]$. (3) Lesions fall into three types with $p_{\text{Data}}=(0.6,\ 0.3,\ 0.1)$. Generator A drops the rare type, $p_A=(\tfrac23,\ \tfrac13,\ 0)$; generator B covers all types but is too spread out, $p_B=(0.4,\ 0.3,\ 0.3)$. Compute $\KL(p_{\text{Data}}\Vert p)$ and $\KL(p\Vert p_{\text{Data}})$ for both generators, and say which generator each divergence prefers. (4) What does this imply for using GAN-generated images to augment training data for rare findings?`,
+      { ch: 'ch17', type: 'open', lv: 3, pts: 12, q: R`Likelihood-based models (flows exactly; VAEs and diffusion models through the ELBO) and GANs trained with the non-saturating loss penalize missing modes differently. (1) Show that maximizing $\E_{p_{\text{Data}}}[\ln p_{\text{model}}(\mathbf x)]$ is equivalent to minimizing $\mathrm{KL}(p_{\text{Data}}\Vert p_{\text{model}})$. (2) With the optimal discriminator $d^\star$, show that the non-saturating generator loss satisfies $-\E_{p_G}[\ln d^\star]=\mathrm{KL}(p_G\Vert p_{\text{Data}})-\E_{p_G}[\ln(1-d^\star)]$. (3) Lesions fall into three types with $p_{\text{Data}}=(0.6,\ 0.3,\ 0.1)$. Generator A drops the rare type, $p_A=(\tfrac23,\ \tfrac13,\ 0)$; generator B covers all types but is too spread out, $p_B=(0.4,\ 0.3,\ 0.3)$. Compute $\mathrm{KL}(p_{\text{Data}}\Vert p)$ and $\mathrm{KL}(p\Vert p_{\text{Data}})$ for both generators, and say which generator each divergence prefers. (4) What does this imply for using GAN-generated images to augment training data for rare findings?`,
         rubric: R`
-- (1) $\E_{p_{\text{Data}}}[\ln p_{\text{model}}]=-\mathrm H[p_{\text{Data}}]-\KL(p_{\text{Data}}\Vert p_{\text{model}})$ — 3점
+- (1) $\E_{p_{\text{Data}}}[\ln p_{\text{model}}]=-\mathrm H[p_{\text{Data}}]-\mathrm{KL}(p_{\text{Data}}\Vert p_{\text{model}})$ — 3점
 - (2) $\ln\frac{d^\star}{1-d^\star}=\ln p_{\text{Data}}-\ln p_G$를 $p_G$로 평균해 식 유도 — 3점
 - (3) 정방향 KL: A $\infty$, B $0.1334$ / 역방향 KL: A $0.1054$, B $0.1674$, 두 방향의 선호가 반대 — 4점
 - (4) 드문 소견이 빠질 위험과 점검·대책 — 2점`,
         sol: R`
-**핵심.** 모드를 빠뜨렸을 때의 벌은 KL의 방향이 정합니다. $\KL(p_{\text{Data}}\Vert p)$는 자료가 있는 곳에서 $p=0$이면 무한대이고, $\KL(p\Vert p_{\text{Data}})$는 모델이 확률을 두는 곳만 보므로 자료의 일부를 빠뜨려도 벌이 작습니다.
+**핵심.** 모드를 빠뜨렸을 때의 벌은 KL의 방향이 정합니다. $\mathrm{KL}(p_{\text{Data}}\Vert p)$는 자료가 있는 곳에서 $p=0$이면 무한대이고, $\mathrm{KL}(p\Vert p_{\text{Data}})$는 모델이 확률을 두는 곳만 보므로 자료의 일부를 빠뜨려도 벌이 작습니다.
 
-(1) $\KL(p_{\text{Data}}\Vert p_{\text{model}})=\E_{p_{\text{Data}}}[\ln p_{\text{Data}}]-\E_{p_{\text{Data}}}[\ln p_{\text{model}}]$이므로 $\E_{p_{\text{Data}}}[\ln p_{\text{model}}]=-\mathrm H[p_{\text{Data}}]-\KL(p_{\text{Data}}\Vert p_{\text{model}})$입니다. 엔트로피는 모델과 무관하므로 평균 로그가능도의 최대화는 정방향 KL의 최소화입니다. ELBO는 $\ln p$의 하한이라, 이를 최대화하는 VAE와 확산 모델도 같은 방향의 목적을 근사합니다.
+(1) $\mathrm{KL}(p_{\text{Data}}\Vert p_{\text{model}})=\E_{p_{\text{Data}}}[\ln p_{\text{Data}}]-\E_{p_{\text{Data}}}[\ln p_{\text{model}}]$이므로 $\E_{p_{\text{Data}}}[\ln p_{\text{model}}]=-\mathrm H[p_{\text{Data}}]-\mathrm{KL}(p_{\text{Data}}\Vert p_{\text{model}})$입니다. 엔트로피는 모델과 무관하므로 평균 로그가능도의 최대화는 정방향 KL의 최소화입니다. ELBO는 $\ln p$의 하한이라, 이를 최대화하는 VAE와 확산 모델도 같은 방향의 목적을 근사합니다.
 
-(2) $d^\star=\sigma(a^\star)$, $a^\star=\ln p_{\text{Data}}-\ln p_G$이므로 $\ln d^\star-\ln(1-d^\star)=\ln p_{\text{Data}}-\ln p_G$. 양변을 $p_G$로 평균하면 $\E_{p_G}[\ln d^\star]-\E_{p_G}[\ln(1-d^\star)]=-\KL(p_G\Vert p_{\text{Data}})$이고, 정리하면 주어진 식입니다. 비포화 손실에는 **역방향** KL이 들어 있습니다.
+(2) $d^\star=\sigma(a^\star)$, $a^\star=\ln p_{\text{Data}}-\ln p_G$이므로 $\ln d^\star-\ln(1-d^\star)=\ln p_{\text{Data}}-\ln p_G$. 양변을 $p_G$로 평균하면 $\E_{p_G}[\ln d^\star]-\E_{p_G}[\ln(1-d^\star)]=-\mathrm{KL}(p_G\Vert p_{\text{Data}})$이고, 정리하면 주어진 식입니다. 비포화 손실에는 **역방향** KL이 들어 있습니다.
 
 (3)
 
-| | $\KL(p_{\text{Data}}\Vert p)$ (정방향) | $\KL(p\Vert p_{\text{Data}})$ (역방향) |
+| | $\mathrm{KL}(p_{\text{Data}}\Vert p)$ (정방향) | $\mathrm{KL}(p\Vert p_{\text{Data}})$ (역방향) |
 |---|---|---|
 | A $(\frac23,\frac13,0)$ | $\infty$ (셋째 칸 $0.1\ln\frac{0.1}0$) | $\frac23\ln\frac{10}9+\frac13\ln\frac{10}9=\ln\frac{10}9=0.1054$ |
 | B $(0.4,0.3,0.3)$ | $0.6\ln1.5+0.1\ln\frac13=0.2433-0.1099=0.1334$ | $0.4\ln\frac23+0.3\ln3=-0.1622+0.3296=0.1674$ |
@@ -622,9 +622,9 @@ $$p_{\mathbf x'}(\mathbf x')=p_{\mathbf x}(255\,\mathbf x')\,\lvert\det(255\,\ma
 
 관련: [[ch18:18.0b|변수변환 공식]], [[ch18:18.1|선형 흐름]]
 ` },
-      { ch: 'ch20', type: 'num', lv: 3, pts: 8, q: R`In Bishop's DDPM the decoder uses $p(\mathbf z_{t-1}\mid\mathbf z_t,\mathbf w)=\N(\boldsymbol\mu,\ \beta_t\mathbf I)$, whereas the true conditional $q(\mathbf z_{t-1}\mid\mathbf z_t,\mathbf x)$ has variance $\sigma_t^2$. Take the aggressive schedule $\beta_1=0.05$, $\beta_2=0.1$ and $64\times64$ images ($D=4096$). Even if the network predicted the mean perfectly ($\boldsymbol\mu=\mathbf m_2$), what would $\KL\big(q(\mathbf z_1\mid\mathbf z_2,\mathbf x)\,\Vert\,p(\mathbf z_1\mid\mathbf z_2,\mathbf w)\big)$ be? (nats, 1 decimal place)`, ans: '2048*(0.05/0.145-1-ln(0.05/0.145))', ansTex: R`\tfrac D2(r-1-\ln r),\ r=\tfrac{\sigma_2^2}{\beta_2}\ \Rightarrow\ \approx838.7`,
+      { ch: 'ch20', type: 'num', lv: 3, pts: 8, q: R`In Bishop's DDPM the decoder uses $p(\mathbf z_{t-1}\mid\mathbf z_t,\mathbf w)=\N(\mathbf z_{t-1}\mid\boldsymbol\mu(\mathbf z_t,\mathbf w,t),\ \beta_t\mathbf I)$, whereas the true conditional $q(\mathbf z_{t-1}\mid\mathbf z_t,\mathbf x)$ has variance $\sigma_t^2$. Take the aggressive schedule $\beta_1=0.05$, $\beta_2=0.1$ and $64\times64$ images ($D=4096$). Even if the network predicted the mean perfectly ($\boldsymbol\mu=\mathbf m_2$), what would $\KL\big(q(\mathbf z_1\mid\mathbf z_2,\mathbf x)\,\Vert\,p(\mathbf z_1\mid\mathbf z_2,\mathbf w)\big)$ be? (nats, 1 decimal place)`, ans: '2048*(0.05/0.145-1-ln(0.05/0.145))', ansTex: R`\tfrac D2(r-1-\ln r),\ r=\tfrac{\sigma_2^2}{\beta_2}\ \Rightarrow\ \approx838.7`,
         sol: R`
-**핵심.** 두 등방 가우시안 $\N(\mathbf m,\sigma^2\mathbf I)$와 $\N(\boldsymbol\mu,\beta\mathbf I)$ 사이의 KL은 19단원의 가우시안 KL을 일반화해
+**핵심.** 두 등방 가우시안 $\N(\mathbf z\mid\mathbf m,\sigma^2\mathbf I)$와 $\N(\mathbf z\mid\boldsymbol\mu,\beta\mathbf I)$ 사이의 KL은 19단원의 가우시안 KL을 일반화해
 $$\KL=\frac D2\Big(\frac{\sigma^2}\beta-1-\ln\frac{\sigma^2}\beta\Big)+\frac{\lVert\mathbf m-\boldsymbol\mu\rVert^2}{2\beta}$$
 입니다(성분마다 $\E_q[\ln q-\ln p]=-\frac12\ln\sigma^2-\frac12+\frac12\ln\beta+\frac{\sigma^2+(m-\mu)^2}{2\beta}$). 평균이 완벽해도 첫 항이 남습니다.
 

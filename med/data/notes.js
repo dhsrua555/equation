@@ -74,9 +74,9 @@ EM.notes = EM.notes || [];
 |---|---|---|---|---|
 | 디코더를 배우는 법 | 판별기와의 적대적 게임 | 가역 변환을 최대가능도로 | ELBO 최대화 | 잡음 추가를 거꾸로 되돌리기 |
 | 가능도 $p(\mathbf x)$ | 없음(계산 불가) | **정확**: $p_{\mathbf z}(\mathbf g(\mathbf x,\mathbf w))\lvert\det\mathbf J(\mathbf x)\rvert$ | 하한(ELBO)만 | 하한(ELBO)만 |
-| 학습 목적 | $E_{\text{GAN}}$: 판별기 최소화, 생성기 최대화 | $\sum_n\{\ln p_{\mathbf z}(\mathbf g(\mathbf x_n,\mathbf w))+\ln\lvert\det\mathbf J(\mathbf x_n)\rvert\}$ | 재구성 항 − $\KL(q\Vert p(\mathbf z))$ | $\sum_t\lVert\mathbf g(\mathbf z_t,\mathbf w,t)-\boldsymbol\epsilon_t\rVert^2$ |
+| 학습 목적 | $E_{\text{GAN}}$: 판별기 최소화, 생성기 최대화 | $\sum_n\{\ln p_{\mathbf z}(\mathbf g(\mathbf x_n,\mathbf w))+\ln\lvert\det\mathbf J(\mathbf x_n)\rvert\}$ | $\mathcal L(\mathbf w,\boldsymbol\phi)=$ 재구성 항 − $D_{\mathrm{KL}}(q\Vert p(\mathbf z))$ | $\mathcal L(\mathbf w)=\sum_t\lVert\mathbf g(\mathbf z_t,\mathbf w,t)-\boldsymbol\epsilon_t\rVert^2$ 최소화 |
 | 표본 생성 속도 | 빠름: 생성기 한 번 | 빠름: $\mathbf f$ 한 번(결합층, IAF). MAF는 순차, 연속 흐름은 ODE 풀이 | 빠름: 디코더 한 번 | 느림: 망을 $T$번(예: 1000번) 차례로 |
-| 잠재 공간 | 저차원 $\mathbf z$(DCGAN은 100차원), $\mathbf x\to\mathbf z$ 인코더 없음 | $\mathbf x$와 같은 $D$차원, 정확한 역변환 $\mathbf z=\mathbf g(\mathbf x,\mathbf w)$ | 저차원 $M$, 근사 인코더 $q(\mathbf z\mid\mathbf x,\phi)$ | $\mathbf x$와 같은 크기의 $\mathbf z_1,\dots,\mathbf z_T$, 인코더(잡음 과정)는 고정 |
+| 잠재 공간 | 저차원 $\mathbf z$(DCGAN은 100차원), $\mathbf x\to\mathbf z$ 인코더 없음 | $\mathbf x$와 같은 $D$차원, 정확한 역변환 $\mathbf z=\mathbf g(\mathbf x,\mathbf w)$ | 저차원 $M$, 근사 인코더 $q(\mathbf z\mid\mathbf x,\boldsymbol\phi)$ | $\mathbf x$와 같은 크기의 $\mathbf z_1,\dots,\mathbf z_T$, 인코더(잡음 과정)는 고정 |
 | 학습 안정성 | 불안정: 모드 붕괴, 기울기 소실 → 비포화 손실, 평활화, WGAN-GP | 안정(최대가능도), 모드 붕괴 없음. 대신 구조 제약(삼각 야코비안) | 안정. 재구성과 KL의 균형, 흐린 출력 | 안정: 제곱오차 하나, 적대적 게임과 모드 붕괴 없음 |
 | 의료 쓰임 | 저선량 CT 잡음 제거(WGAN), 짝 없는 MR→CT(CycleGAN), 드문 병변 합성(조건부 GAN) | 정상 영상의 밀도로 이상 탐지(가능도의 함정 주의) | 재구성 오차·낮은 ELBO로 비지도 이상 탐지, 잠재 확산의 오토인코더 | 저선량 CT·PET 복원, 언더샘플링 MRI 복원, MR→CT, 드문 질환 합성(대부분 조건부) |
 
@@ -88,14 +88,14 @@ EM.notes = EM.notes || [];
 | 관계 | 핵심 | 단원 |
 |---|---|---|
 | 변수변환 → 정규화 흐름 | $p_y(y)=p_x(g(y))\lvert g'(y)\rvert$ → $p_{\mathbf x}(\mathbf x\mid\mathbf w)=p_{\mathbf z}(\mathbf g(\mathbf x,\mathbf w))\lvert\det\mathbf J(\mathbf x)\rvert$ | 05·18 |
-| KL ≥ 0 → 하한 | $\mathcal L=\ln p(\mathbf x\mid\mathbf w)-\KL(q(\mathbf z\mid\mathbf x,\phi)\Vert p(\mathbf z\mid\mathbf x,\mathbf w))$; 확산의 ELBO도 같은 꼴(인코더만 고정) | 05·19·20 |
+| KL ≥ 0 → 하한 | $\mathcal L(\mathbf w,\boldsymbol\phi)=\ln p(\mathbf x\mid\mathbf w)-D_{\mathrm{KL}}(q(\mathbf z\mid\mathbf x,\boldsymbol\phi)\Vert p(\mathbf z\mid\mathbf x,\mathbf w))$; 확산의 ELBO $\mathcal L(\mathbf w)$도 같은 꼴(인코더만 고정) | 05·19·20 |
 | 판별기 = 밀도비 | $a^\star=\ln p_{\text{Data}}-\ln p_G$, 최적 판별기에서 생성기 목적은 JS 발산 | 05·17 |
 | 자기회귀 분해 | $p(\mathbf x_{1:N})=\prod_np(\mathbf x_n\mid\mathbf x_{1:n-1})$ → 자기회귀 흐름의 삼각 야코비안, $\ln p(\mathbf x)=\sum_i\ln\N(x_i\mid\mu_i,\sigma_i^2)$ | 15·18 |
 | 잔차 연결 → 신경 ODE | $\mathbf z_l=F_l(\mathbf z_{l-1})+\mathbf z_{l-1}$ = 보폭 1인 오일러 방법 → $d\mathbf z/dt=\mathbf f(\mathbf z(t),\mathbf w)$ | 12·16·18 |
-| 영상 대신 잡음을 예측 | DnCNN $\hat x=y-\mathcal R_\theta(y)$, DDPM $\lVert\mathbf g-\boldsymbol\epsilon_t\rVert^2$ | 16·20 |
+| 영상 대신 잡음을 예측 | DnCNN $\hat x=y-\hat\varepsilon$, DDPM $\lVert\mathbf g-\boldsymbol\epsilon_t\rVert^2$ | 16·20 |
 | 잡음 제거 = 점수 | $\E[\mathbf x\mid\widetilde{\mathbf x}]=\widetilde{\mathbf x}+\sigma^2\nabla_{\widetilde{\mathbf x}}\ln p_\sigma(\widetilde{\mathbf x})$, $\mathbf s=-\mathbf g/\sqrt{1-\alpha_t}$ | 19·20 |
 | 목표가 흔들려도 최소점은 같다 | N2N: 기대 손실이 표적 잡음 분산만큼 차이; 잡음 제거 점수 매칭: 조건부 점수를 목표로 주변분포의 점수를 배움 | 16·20 |
-| 재매개변수화 | $\mathbf z=\boldsymbol\mu+\boldsymbol\sigma\odot\boldsymbol\epsilon$ ↔ $\mathbf z_t=\sqrt{\alpha_t}\,\mathbf x+\sqrt{1-\alpha_t}\,\boldsymbol\epsilon_t$ | 19·20 |
+| 재매개변수화 | $\mathbf z=\boldsymbol\sigma\odot\boldsymbol\epsilon+\boldsymbol\mu$ ↔ $\mathbf z_t=\sqrt{\alpha_t}\,\mathbf x+\sqrt{1-\alpha_t}\,\boldsymbol\epsilon_t$ | 19·20 |
 | 잡음 모형 = 손실 | 가우시안 → L2(조건부 평균), 포아송 → $f-y\log f$, L1 → 조건부 중앙값(CycleGAN의 순환 오차는 L1) | 04·16·17 |
 | U-Net | 분할(14·16), 뼈 스캔 잡음 제거(16), 확산의 잡음 예측 망(20) | 14·16·20 |
 | 전치 합성곱 | $(J-1)S+M$ → 패딩 $P$를 잘라 $(J-1)S+M-2P$ (DCGAN 생성기) | 14·17 |
@@ -540,10 +540,10 @@ CNN 하나로 의료 영상의 세 과제를 풉니다. **분류**(영상 → �
 
 | 개념 | 식 |
 |---|---|
-| PET | $e^++e^-\longrightarrow\gamma+\gamma$, $E_\gamma=m_ec^2\approx511\ \mathrm{keV}$; 두 검출기의 동시 계수 → 응답선 |
-| 분류의 교차 엔트로피 | $p_\theta^c=\frac{\exp(f_\theta^c)}{\sum_{c'}\exp(f_\theta^{c'})}$, $\mathcal L_{CE}=-\sum_{c=1}^Cy^c\log p_\theta^c(\mathbf x)$, $\partial\mathcal L_{CE}/\partial f_\theta^c=p_\theta^c-y^c$ |
-| 클래스 가중 CE | $\mathcal L_{wCE}=-\sum_cw_c\,y^c\log p_\theta^c(\mathbf x)$, $w_c=\frac{N}{C\,N_c}$ |
-| 다중 레이블 | $p_c=\sigma(f_\theta^c)$, $\mathcal L_{BCE}=-\sum_{c=1}^C\big[y_c\log p_c+(1-y_c)\log(1-p_c)\big]$ |
+| PET | $\beta^++\beta^-\longrightarrow\gamma+\gamma$ ($\beta^+$: 양전자, $\beta^-$: 전자), $E_\gamma=m_ec^2\approx511\ \mathrm{keV}$; 두 검출기의 동시 계수 → 응답선 |
+| 분류의 교차 엔트로피 | 이진 $p_\theta=\frac1{1+\exp[-f_\theta^{c=1}]}$, 다중 $p_\theta^c=\frac{\exp[f_\theta^c]}{\sum_{c'}\exp[f_\theta^{c'}]}$, $\mathcal L_{CE}=-\sum_{c=1}^Cy^c\log p_\theta^c(x)$, $\partial\mathcal L_{CE}/\partial f_\theta^c=p_\theta^c-y^c$ ($x$: 입력 영상, $\log$: 자연로그) |
+| 클래스 가중 CE | $\mathcal L_{wCE}=-\sum_cw_c\,y^c\log p_\theta^c(x)$, $w_c=\frac{N}{C\,N_c}$ |
+| 다중 레이블 | $p_\theta^c=\sigma(f_\theta^c)$, $\mathcal L_{BCE}=-\sum_{c=1}^C\big[y^c\log p_\theta^c(x)+(1-y^c)\log[1-p_\theta^c(x)]\big]$ |
 | U-Net의 크기 | valid $3\times3$ 합성곱 $n\to n-2$, $2\times2$ 풀링 $n\to\frac n2$, 업 합성곱 $n\to2n$; $572^2\times1\to388^2\times2$ |
 | 화소별 CE | $\mathcal L_{CE}=-\frac1N\sum_{n=1}^N\sum_{c=1}^Cy_n^c\log p_\theta^c(x_n)$ ($n$: 화소) |
 | Dice·IoU | $\mathrm{DICE}=\frac{2TP}{2TP+FP+FN}$, $\mathrm{IoU}=\frac{TP}{TP+FP+FN}$, $\mathrm{DICE}=\frac{2\,\mathrm{IoU}}{1+\mathrm{IoU}}$ |
@@ -556,7 +556,7 @@ CNN 하나로 의료 영상의 세 과제를 풉니다. **분류**(영상 → �
 | 포아송 손실 | $\mathcal L_{PNLL}=f(x)-y\log f(x)$, 최적 $f^*(x)=\E[y\mid x]$ |
 | 보간 N2N | $\operatorname{pred}(\bar y\mid y_1)=\alpha\,y_1+(1-\alpha)\,f_{\theta^*_{N2N}}(y_1)$, $\alpha\approx\frac1K$ |
 | PSNR·SSIM | $\mathrm{PSNR}=10\log_{10}\frac{\mathrm{MAX}^2}{\mathrm{MSE}}$ ($\Delta$ dB ↔ MSE 비 $10^{-\Delta/10}$), $\mathrm{SSIM}=\frac{(2\mu_x\mu_y+c_1)(2\sigma_{xy}+c_2)}{(\mu_x^2+\mu_y^2+c_1)(\sigma_x^2+\sigma_y^2+c_2)}$ |
-| 짧은 스캔의 MSE | 전체 스캔 기준: 입력 $\frac{y_s}{p}$은 $\frac{1-p}{p}\lambda$, 이상적 N2N은 $\lambda$, 이상적 iN2N은 $(1-p)\lambda$ |
+| 짧은 스캔의 MSE | 전체 스캔 $\bar y$ 기준($\bar\lambda=\E[\bar y]=K\lambda$, $p=1/K$): 입력 $\frac{y_1}{p}$은 $\frac{1-p}{p}\bar\lambda$, 이상적 N2N은 $\bar\lambda$, 이상적 iN2N $y_1+(1-p)\bar\lambda$는 $(1-p)\bar\lambda$ |
 
 - CT는 구조(조직의 밀도), PET은 기능(추적자가 모인 곳: 대사·수용체·단백질 침착), MRI는 둘 다에 걸칩니다. FDG는 포도당 유사체라 암 조직과 활발한 뇌 영역에 모입니다.
 - 클래스가 서로 배타적이면 이진 모델 N개 대신 소프트맥스 하나, 한 영상에 함께 있을 수 있으면(흉부 X선 14개 소견) 레이블마다 시그모이드입니다.
@@ -565,7 +565,7 @@ CNN 하나로 의료 영상의 세 과제를 풉니다. **분류**(영상 → �
 - ResNet의 지름길은 **더하고**, U-Net의 건너뛰는 연결은 **이어 붙입니다**. 잔차 블록의 야코비안 $\mathbf I+\partial\mathcal F/\partial\mathbf x$ 덕분에 기울기가 1 근처에서 곱해집니다.
 - Dice에는 참음성(TN)이 없어 넓은 배경에 휘둘리지 않습니다. 초점 손실은 확신하고 맞힌 쉬운 화소의 무게를 $(1-p_t)^\gamma$로 줄이고, Tversky는 $\beta>\alpha$로 놓친 화소를 더 벌해 민감도를 높입니다.
 - nnU-Net은 새 구조가 아니라 자료 지문(영상 크기, 복셀 간격, 강도 분포)과 GPU 메모리로 설정을 스스로 정하는 U-Net 파이프라인입니다. 비교표에서 CNN 계열이 트랜스포머 계열보다 평균 Dice가 3–5점 높습니다.
-- 복원의 다섯 과제: 잡음 제거($A=I$, DnCNN은 잡음을 예측해 $\hat x=y-\mathcal R_\theta(y)$), 초해상도(SRCNN), 흐림 제거(다중 스케일 CNN), 인페인팅(MRI 촬영 가속), 영상 변환(CycleGAN, MRI → CT).
+- 복원의 다섯 과제: 잡음 제거($A=I$, DnCNN은 잡음 $\varepsilon$을 예측해 $\hat x=y-\hat\varepsilon$), 초해상도(SRCNN), 흐림 제거(다중 스케일 CNN), 인페인팅(MRI 촬영 가속), 영상 변환(CycleGAN, MRI → CT).
 - 관측이 미지수보다 적으면($m<n$) 해가 무수히 많아 사전 지식이 필요하고, $A$가 매번 다르거나 모르면 최소제곱을 못 씁니다. 그래서 $(y,x)$ 쌍으로 CNN을 직접 학습합니다.
 - Noise2Noise의 조건은 표적 잡음의 평균이 0이고 입력과 독립인 것입니다. 손실 값은 표적 잡음 분산만큼 높지만 최소가 되는 곳은 같습니다. L2는 조건부 평균, L1은 조건부 중앙값을 배웁니다.
 - 리스트 모드는 사건마다 시각을 기록하므로 20분 촬영에서 짧은 스캔을 추가 촬영 없이 만듭니다. 전체 스캔은 짧은 스캔을 그대로 포함하므로, 입력을 섞는 iN2N이 전체 스캔의 최선 예측입니다.
@@ -595,13 +595,14 @@ GAN은 잠재 변수 $\mathbf z\sim p(\mathbf z)$를 생성기 $\mathbf g(\mathb
 | 교대 학습 | $\Delta\boldsymbol\phi=-\lambda\nabla_{\boldsymbol\phi}E_n(\mathbf w,\boldsymbol\phi)$ (하강), $\Delta\mathbf w=\lambda\nabla_{\mathbf w}E_n(\mathbf w,\boldsymbol\phi)$ (상승) |
 | 생성기의 기울기 | $\nabla_{\mathbf w}E_{\text{GAN}}=\frac1{N_{\text{synth}}}\sum_{n\in\text{synth}}d_n\,\mathbf J_n^T\nabla_{\mathbf x}a$, $\mathbf J_n=\partial\mathbf g(\mathbf z_n,\mathbf w)/\partial\mathbf w$ |
 | 최적 판별기 | $d^\star(\mathbf x)=\frac{p_{\text{Data}}(\mathbf x)}{p_{\text{Data}}(\mathbf x)+p_G(\mathbf x)}$, 로짓 $a^\star=\ln p_{\text{Data}}(\mathbf x)-\ln p_G(\mathbf x)$ |
-| JS 형태 | $E(p_G,d^\star)=\ln4-2\,\mathrm{JS}(p_{\text{Data}}\Vert p_G)$, $C(G)=\max_DV(D,G)=-\ln4+2\,\mathrm{JS}\ge-\ln4$ |
+| JS 형태 | $E(p_G,d^\star)=\ln4-2\,\mathrm{JS}(p_{\text{Data}}\Vert p_G)\le\ln4$; 생성기가 이것을 최대화하며, 최댓값 $\ln4$는 $p_G=p_{\text{Data}}$($d^\star=\tfrac12$)에서만 |
 | 조건부 GAN | $d(\mathbf x_n,\mathbf c_n,\boldsymbol\phi)$와 $\mathbf g(\mathbf z_n,\mathbf c_n,\mathbf w)$; 평형은 모든 $\mathbf c$에서 $p_G(\mathbf x\mid\mathbf c)=p_{\text{Data}}(\mathbf x\mid\mathbf c)$ |
 | 고정 판별기의 최선 응답 | $\max_{p_G}\{-\E_{p_G}[\ln(1-d(\mathbf x))]\}=-\ln(1-d(\mathbf x^\star))$, $\mathbf x^\star=\argmax_{\mathbf x}d(\mathbf x)$ → 한 점으로 붕괴 |
 | LSGAN | $E_D=\tfrac12\E_{p_{\text{Data}}}[(d(\mathbf x)-1)^2]+\tfrac12\E_{p(\mathbf z)}[d(\mathbf g(\mathbf z))^2]$, $E_G=\tfrac12\E_{p(\mathbf z)}[(d(\mathbf g(\mathbf z))-1)^2]$ |
 | 비포화 손실 | 생성기가 $\frac1{N_{\text{synth}}}\sum_{n\in\text{synth}}\ln d(\mathbf g(\mathbf z_n,\mathbf w),\boldsymbol\phi)$를 최대화; 로짓 기울기 $d$ 대신 $1-d$ |
-| 와서스타인 거리 | $W_p(\mu,\nu)=\big(\inf_{\gamma\in\Pi(\mu,\nu)}\E_{(\mathbf x,\mathbf y)\sim\gamma}\lVert\mathbf x-\mathbf y\rVert^p\big)^{1/p}$; 평행이동이면 $W_1=\lVert\boldsymbol\theta\rVert$, JS는 $\ln2$ |
-| WGAN-GP(원 논문) | $L=\E_{p_G}[d(\tilde{\mathbf x})]-\E_{p_{\text{Data}}}[d(\mathbf x)]+\eta\,\E_{\hat{\mathbf x}}[(\lVert\nabla_{\hat{\mathbf x}}d(\hat{\mathbf x})\rVert-1)^2]$, $\hat{\mathbf x}=\epsilon\mathbf x+(1-\epsilon)\tilde{\mathbf x}$ |
+| 와서스타인 거리 | $W_p(\mu_x,\nu_x)=\big(\inf_{\gamma\in\Pi(\mu_x,\nu_x)}\E_{(\mathbf x,\mathbf y)\sim\gamma}\lVert\mathbf x-\mathbf y\rVert^p\big)^{1/p}$; $\nu_x$가 $\mu_x$를 $\boldsymbol\theta$만큼 평행이동한 분포이면 $W_1(\mu_x,\nu_x)=\lVert\boldsymbol\theta\rVert$, 지지 집합이 겹치지 않을 때 JS는 $\ln2$ |
+| WGAN-GP(슬라이드) | $E_{\text{WGAN-GP}}(\mathbf w,\boldsymbol\phi)=-\frac1{N_{\text{real}}}\sum_{n\in\text{real}}\big[\ln d(\mathbf x_n,\boldsymbol\phi)-\eta(\lVert\nabla_{\mathbf x_n}d(\mathbf x_n,\boldsymbol\phi)\rVert^2-1)^2\big]+\frac1{N_{\text{synth}}}\sum_{n\in\text{synth}}\ln d(\mathbf g(\mathbf z_n,\mathbf w),\boldsymbol\phi)$ |
+| WGAN-GP(원 논문) | $\E_{p(\mathbf z)}[d(\mathbf g(\mathbf z,\mathbf w),\boldsymbol\phi)]-\E_{p_{\text{Data}}}[d(\mathbf x,\boldsymbol\phi)]+\eta\,\E_{\hat{\mathbf x}}[(\lVert\nabla_{\hat{\mathbf x}}d(\hat{\mathbf x},\boldsymbol\phi)\rVert-1)^2]$ (비평가가 최소화), $\hat{\mathbf x}=\epsilon\mathbf x+(1-\epsilon)\mathbf g(\mathbf z,\mathbf w)$ |
 | 전치 합성곱 | 출력 한 변 $(J-1)S+M-2P$; $M=S+2P$이면 $SJ$ ($4\to8\to16\to32\to64$) |
 | 조건부 배치 정규화 | $\operatorname{CBN}(h_i)=\gamma_i(\mathbf e)\frac{h_i-\mu_i}{\sqrt{\sigma_i^2+\epsilon}}+\beta_i(\mathbf e)$, $\mathbf e=[\mathbf z_k;\ \mathbf c]$ |
 | CycleGAN | $E_{\text{GAN}}(\mathbf w_X,\boldsymbol\phi_X)+E_{\text{GAN}}(\mathbf w_Y,\boldsymbol\phi_Y)+\eta E_{\text{cyc}}(\mathbf w_X,\mathbf w_Y)$ |
@@ -609,10 +610,10 @@ GAN은 잠재 변수 $\mathbf z\sim p(\mathbf z)$를 생성기 $\mathbf g(\mathb
 | 잠재 공간 | $\mathbf z(t)=(1-t)\mathbf z_a+t\,\mathbf z_b$, $\mathbf z_{\text{new}}=\bar{\mathbf z}_A-\bar{\mathbf z}_B+\bar{\mathbf z}_C$; 중점의 $\E\lVert\tfrac12(\mathbf z_a+\mathbf z_b)\rVert^2=D/2$ |
 
 - 판별기 출력은 “입력이 **훈련 자료에서 왔을** 확률”입니다(시그모이드 유닛 하나). 생성기에는 정답 영상이 없고, 가르치는 신호는 판별기를 거쳐 들어오는 기울기뿐입니다.
-- 교재는 $E$(판별기 최소화, 생성기 최대화), 원 논문은 값 함수 $V=-E$로 $\min_G\max_DV$라 씁니다. 같은 게임입니다.
+- 슬라이드(교재)는 $E$(판별기 최소화, 생성기 최대화), 원 논문은 값 함수 $V=-E$로 $\min_G\max_DV$라 쓰고 최적 판별기에서의 값을 $C(G)=\max_DV(D,G)=-E(p_G,d^\star)$로 적습니다. 같은 게임이며, 이 노트는 슬라이드의 $d,\ \mathbf g,\ E$만 씁니다.
 - 조건부 GAN은 판별기에도 $\mathbf c$를 줘야 조건과 영상의 **짝**이 학습됩니다. 드문 병변 영상을 합성해 분류기의 학습 자료를 늘릴 때는 다양성을 따로 확인합니다.
 - 모드 붕괴: 판별기를 고정하면 $d$가 가장 큰 한 점에 몰아주는 것이 생성기의 최선입니다(숫자 ‘3’만 만드는 GAN). 판별기가 그 점을 낮추면 다른 한 모드로 옮겨 갈 뿐입니다.
-- 기울기 소실: 두 분포가 떨어져 있으면 최적 판별기가 사이에서 가파르게 1 → 0으로 떨어져 표본 근처의 $d$가 평평합니다. 처방은 판별기 평활화(LSGAN의 실숫값 출력과 제곱오차, 두 표본 모두에 가우시안을 더하는 인스턴스 잡음), 비포화 손실, 와서스타인 거리입니다.
+- 기울기 소실: 두 분포가 떨어져 있으면 최적 판별기가 사이에서 가파르게 1 → 0으로 떨어져 표본 근처의 $d$가 평평합니다. 처방은 판별기 $d(\mathbf x)$를 완만한 $\tilde d(\mathbf x)$로 바꾸는 평활화(LSGAN의 실숫값 출력과 제곱오차, 두 표본 모두에 가우시안을 더하는 인스턴스 잡음), 비포화 손실, 와서스타인 거리입니다.
 - 비포화 손실: $d\to0$(판별기가 확신을 갖고 거부)에서 원래 목적의 기울기는 0으로 포화하지만 수정 목적의 기울기는 1에 가깝습니다. 크기 비는 $(1-d)/d$입니다.
 - WGAN: 지지 집합이 겹치지 않아도 와서스타인 거리는 떨어진 거리에 비례해 생성기가 갈 방향을 알려 줍니다. 비평가의 기울기 노름을 1 근처로 묶는 것이 기울기 벌점입니다.
 - DCGAN 생성기: $\mathbf z\in\mathbb R^{100}$ → $4\times4\times1024$ → … → $64\times64\times3$, 판별기는 표준 CNN. BigGAN: 잠재 벡터를 나눠 클래스와 함께 블록마다 넣고(조건부 배치 정규화), 비국소(셀프 어텐션) 블록과 잔차 블록을 씁니다.
@@ -643,7 +644,7 @@ GAN은 잠재 변수 $\mathbf z\sim p(\mathbf z)$를 생성기 $\mathbf g(\mathb
 | 선형 흐름의 한계 | $\mathbf x=\mathbf A\mathbf z+\mathbf b$ → $\mathbf x\sim\N(\mathbf b,\ \mathbf A\mathbf A^T)$ (늘 가우시안) |
 | RealNVP 결합층 | $\mathbf x_A=\mathbf z_A$, $\mathbf x_B=\exp(\mathbf s(\mathbf z_A,\mathbf w))\odot\mathbf z_B+\mathbf b(\mathbf z_A,\mathbf w)$ |
 | RealNVP 역변환 | $\mathbf z_A=\mathbf x_A$, $\mathbf z_B=\exp(-\mathbf s(\mathbf z_A,\mathbf w))\odot(\mathbf x_B-\mathbf b(\mathbf z_A,\mathbf w))$ |
-| RealNVP 행렬식 | $\ln\lvert\det\mathbf J\rvert=-\sum_{i=1}^{D-d}s_i(\mathbf x_A,\mathbf w)$ (하삼각, $O(D)$) |
+| RealNVP 행렬식 | $\ln\lvert\det\mathbf J\rvert=-\sum_{i=1}^{D-d}s_i(\mathbf z_A,\mathbf w)$ (하삼각, $O(D)$) |
 | 결합 흐름 | $\mathbf x_A=\mathbf z_A$, $\mathbf x_B=\mathbf h(\mathbf z_B,\ \mathbf g(\mathbf z_A,\mathbf w))$ ($\mathbf h$: 결합 함수, $\mathbf g$: 조건자) |
 | 자기회귀 흐름 | $x_i=z_i\,\sigma_i(\mathbf x_{1:i-1})+\mu_i(\mathbf x_{1:i-1})$, $\ln\lvert\det\mathbf J\rvert=-\sum_i\ln\sigma_i$, $\ln p(\mathbf x)=\sum_i\ln\N(x_i\mid\mu_i,\sigma_i^2)$ |
 | MAF | $x_i=h(z_i,\mathbf g_i(\mathbf x_{1:i-1},\mathbf w_i))$: 밀도 평가 병렬(빠름), 생성 순차(느림) |
@@ -677,7 +678,7 @@ GAN은 잠재 변수 $\mathbf z\sim p(\mathbf z)$를 생성기 $\mathbf g(\mathb
         { id: 'u19', label: '19', title: '오토인코더와 변분 오토인코더', where: 'Bishop §19.1–19.2', secs: ['ch19:19.1'],
           body: R`
 :::idea 한 문단 요약
-오토인코더는 입력 자신을 목표로 재구성 오차를 줄이는 망입니다. 선형이면 PCA의 주부분공간을, 깊으면 휘어진 저차원 구조를, 활성에 L1 벌점을 주면 희소 코드를, 오염된 입력에서 원본을 되살리게 하면 잡음 섞인 밀도의 **점수**를, 패치를 크게 가리고 맞히게 하면 좋은 표현(MAE)을 배웁니다. 그러나 점으로 찍은 잠재 공간에는 빈 곳이 있어 그대로는 생성 모델이 못 됩니다. VAE는 인코더가 분포 $q(\mathbf z\mid\mathbf x,\phi)$를 내게 하고, 계산할 수 없는 가능도 대신 ELBO(= 재구성 − KL)를 최대화하며, 분할 상환 추론과 재매개변수화로 역전파 학습합니다. 생성은 $\mathbf z\sim\N(\mathbf 0,\mathbf I)$를 디코더에 넣는 것입니다.
+오토인코더는 입력 자신을 목표로 재구성 오차를 줄이는 망입니다. 선형이면 PCA의 주부분공간을, 깊으면 휘어진 저차원 구조를, 활성에 L1 벌점을 주면 희소 코드를, 오염된 입력에서 원본을 되살리게 하면 잡음 섞인 밀도의 **점수**를, 패치를 크게 가리고 맞히게 하면 좋은 표현(MAE)을 배웁니다. 그러나 점으로 찍은 잠재 공간에는 빈 곳이 있어 그대로는 생성 모델이 못 됩니다. VAE는 인코더가 분포 $q(\mathbf z\mid\mathbf x,\boldsymbol\phi)$를 내게 하고, 계산할 수 없는 가능도 대신 ELBO(= 재구성 − KL)를 최대화하며, 분할 상환 추론과 재매개변수화로 역전파 학습합니다. 생성은 $\mathbf z\sim\N(\mathbf 0,\mathbf I)$를 디코더에 넣는 것입니다.
 :::
 
 | 개념 | 식 |
@@ -691,11 +692,11 @@ GAN은 잠재 변수 $\mathbf z\sim p(\mathbf z)$를 생성기 $\mathbf g(\mathb
 | 디노이징과 점수 | $\mathbf y^\star(\widetilde{\mathbf x})=\E[\mathbf x\mid\widetilde{\mathbf x}]=\widetilde{\mathbf x}+\sigma^2\nabla_{\widetilde{\mathbf x}}\ln p_\sigma(\widetilde{\mathbf x})$ (트위디 공식) |
 | MAE 손실 | $E=\frac1{\lvert\mathcal M\rvert P}\sum_{i\in\mathcal M}\lVert\hat{\mathbf x}_i-\mathbf x_i\rVert^2$ (가린 패치만) |
 | 잠재 변수 모델 | $p(\mathbf x\mid\mathbf w)=\int p(\mathbf x\mid\mathbf z,\mathbf w)\,p(\mathbf z)\,d\mathbf z$ (다룰 수 없음) |
-| ELBO | $\mathcal L(\mathbf w,\phi)=\ln p(\mathbf x\mid\mathbf w)-\KL\big(q(\mathbf z\mid\mathbf x,\phi)\Vert p(\mathbf z\mid\mathbf x,\mathbf w)\big)\le\ln p(\mathbf x\mid\mathbf w)$ |
-| 재구성 − KL | $\mathcal L(\mathbf w,\phi)=\E_{q(\mathbf z\mid\mathbf x,\phi)}[\ln p(\mathbf x\mid\mathbf z,\mathbf w)]-\KL\big(q(\mathbf z\mid\mathbf x,\phi)\Vert p(\mathbf z)\big)$ |
-| 가우시안 인코더 | $q(\mathbf z\mid\mathbf x,\phi)=\prod_{j=1}^M\N\big(z_j\mid\mu_j(\mathbf x,\phi),\ \sigma_j^2(\mathbf x,\phi)\big)$ |
-| 재매개변수화 | $\mathbf z=\boldsymbol\mu(\mathbf x,\phi)+\boldsymbol\sigma(\mathbf x,\phi)\odot\boldsymbol\epsilon$, $\nabla_\phi\E_q[f(\mathbf z)]\approx\frac1L\sum_l\nabla_\phi f(\boldsymbol\mu+\boldsymbol\sigma\odot\boldsymbol\epsilon^{(l)})$ |
-| 가우시안 KL | $\KL\big(\prod_j\N(z_j\mid\mu_j,\sigma_j^2)\Vert\N(\mathbf 0,\mathbf I)\big)=\frac12\sum_{j=1}^M(\mu_j^2+\sigma_j^2-\ln\sigma_j^2-1)$ |
+| ELBO | $\mathcal L(\mathbf w,\boldsymbol\phi)=\ln p(\mathbf x\mid\mathbf w)-D_{\mathrm{KL}}\big(q(\mathbf z\mid\mathbf x,\boldsymbol\phi)\Vert p(\mathbf z\mid\mathbf x,\mathbf w)\big)\le\ln p(\mathbf x\mid\mathbf w)$ |
+| 재구성 − KL | $\mathcal L(\mathbf w,\boldsymbol\phi)=\E_{q(\mathbf z\mid\mathbf x,\boldsymbol\phi)}[\ln p(\mathbf x\mid\mathbf z,\mathbf w)]-D_{\mathrm{KL}}\big(q(\mathbf z\mid\mathbf x,\boldsymbol\phi)\Vert p(\mathbf z)\big)$ |
+| 가우시안 인코더 | $q(\mathbf z\mid\mathbf x,\boldsymbol\phi)=\prod_{j=1}^M\N\big(z_j\mid\mu_j(\mathbf x,\boldsymbol\phi),\ \sigma_j^2(\mathbf x,\boldsymbol\phi)\big)$ |
+| 재매개변수화 | $\mathbf z=\boldsymbol\sigma(\mathbf x,\boldsymbol\phi)\odot\boldsymbol\epsilon+\boldsymbol\mu(\mathbf x,\boldsymbol\phi)$, $\boldsymbol\epsilon\sim\N(\mathbf 0,\mathbf I)$; $\nabla_{\boldsymbol\phi}\E_q[f(\mathbf z)]\approx\frac1L\sum_l\nabla_{\boldsymbol\phi}f(\boldsymbol\sigma\odot\boldsymbol\epsilon^{(l)}+\boldsymbol\mu)$ |
+| 가우시안 KL | $D_{\mathrm{KL}}\big(\prod_j\N(z_j\mid\mu_j,\sigma_j^2)\Vert\N(\mathbf z\mid\mathbf 0,\mathbf I)\big)=\frac12\sum_{j=1}^M(\mu_j^2+\sigma_j^2-\ln\sigma_j^2-1)$ |
 | 가우시안 디코더 | $-\ln p(\mathbf x\mid\mathbf z,\mathbf w)=\frac1{2s^2}\lVert\mathbf x-\mathbf y(\mathbf z,\mathbf w)\rVert^2+\frac D2\ln(2\pi s^2)$ → VAE 손실 = 재구성 오차 + KL 규제 |
 
 - 선형 오토인코더는 주부분공간까지만 찾습니다. $\mathbf W^{(1)}\to\mathbf C\mathbf W^{(1)}$, $\mathbf W^{(2)}\to\mathbf W^{(2)}\mathbf C^{-1}$로 바꿔도 출력이 같아, 은닉 유닛은 서로 직교하거나 분산 순으로 놓이지 않습니다.
@@ -705,7 +706,7 @@ GAN은 잠재 변수 $\mathbf z\sim p(\mathbf z)$를 생성기 $\mathbf g(\mathb
 - VAE의 세 아이디어: ELBO(계산 가능한 목적), 분할 상환 추론(인코더 하나가 모든 자료점의 사후분포를 근사), 재매개변수화(표본 추출을 결정론적 변환 + 잡음으로).
 - 사전분포에서 뽑는 몬테카를로로 가능도를 추정하면 거의 모든 표본이 기여하지 못합니다(1차원 예에서 약 3.4%, 차원마다 곱해짐). 그래서 “이 $\mathbf x$를 만들었을 법한 $\mathbf z$”를 알려 주는 인코더가 필요합니다.
 - 분할 상환: 점마다 따로 두면 변분 모수가 $2MN$개로 자료와 함께 늘지만, 인코더의 크기는 자료 수와 무관합니다. 대가로 하한이 조금 더 느슨합니다.
-- ELBO 최적화는 $\phi$로 KL 틈을 줄이고 $\mathbf w$로 하한을 올리는 것입니다. EM과 달리 틈이 0이 되지 않아, 하한이 올라도 로그 가능도가 올랐다는 보장은 없습니다.
+- ELBO 최적화는 $\boldsymbol\phi$로 KL 틈을 줄이고 $\mathbf w$로 하한을 올리는 것입니다. EM과 달리 틈이 0이 되지 않아, 하한이 올라도 로그 가능도가 올랐다는 보장은 없습니다.
 - 생성할 때는 인코더를 쓰지 않습니다. KL 항 덕분에 코드들이 사전분포 근처를 빈틈없이 채우므로 $\mathbf z\sim\N(\mathbf 0,\mathbf I)$이 빈 곳에 떨어질 일이 적습니다.
 - 의료: 정상 영상만으로 학습한 VAE의 재구성 오차나 ELBO로 이상을 찾는 비지도 이상 탐지, 레이블 없는 영상으로 MAE 사전 학습 후 적은 레이블로 미세 조정, (저선량, 표준 선량) 쌍의 복원망은 실제 잡음을 쓰는 디노이징 오토인코더입니다.
 
@@ -713,7 +714,7 @@ GAN은 잠재 변수 $\mathbf z\sim p(\mathbf z)$를 생성기 $\mathbf g(\mathb
 - 편향 없이 선형 오토인코더를 쓰면 공분산이 아니라 중심화하지 않은 2차 모멘트의 고유벡터로 사영되어 PCA와 어긋납니다.
 - 희소 오토인코더에서 활성을 $1/c$로 줄이고 디코더 가중치를 $c$배 키우면 출력은 같고 벌점만 줄어듭니다. 디코더 가중치에 감쇠를 주거나 노름을 고정합니다.
 - MAE의 손실에 보이는 패치까지 넣는 것(베끼기 문제가 됨).
-- ELBO의 KL은 $\KL(q\Vert p)$, 곧 근사 분포 $q$에 대한 기댓값입니다. 두 모델의 ELBO 비교는 하한의 비교이고, 틈은 모델마다 다를 수 있습니다.
+- ELBO의 KL은 $D_{\mathrm{KL}}(q\Vert p)$, 곧 근사 분포 $q$에 대한 기댓값입니다. 두 모델의 ELBO 비교는 하한의 비교이고, 틈은 모델마다 다를 수 있습니다.
 - 인코더가 $\sigma^2$를 그대로 내면 음수가 될 수 있어 $s=\ln\sigma^2$를 내고 $\sigma=\exp(s/2)$로 씁니다. 이산 잠재 변수에는 재매개변수화를 그대로 쓸 수 없습니다.
 - 디코더 분산 $s^2$가 크면 KL이 우세해 흐릿한 출력, 작으면 선명하지만 잠재 공간이 덜 규제됩니다. VAE 영상이 흐릿해지기 쉬운 한 이유입니다.
 :::
@@ -721,7 +722,7 @@ GAN은 잠재 변수 $\mathbf z\sim p(\mathbf z)$를 생성기 $\mathbf g(\mathb
         { id: 'u20', label: '20', title: '확산 모델', where: 'Bishop §20.1–20.4', secs: ['ch20:20.0'],
           body: R`
 :::idea 한 문단 요약
-확산 모델(DDPM)은 인코더가 고정된 계층적 VAE입니다. 순방향 인코더가 가우시안 잡음을 조금씩 더해 영상을 순수한 잡음으로 만들고(확산 커널로 어느 시점이든 한 번에 건너뜀), 디코더는 그 과정을 한 걸음씩 거꾸로 밟는 법을 배웁니다. ELBO를 정리하면 손실은 “$\mathbf z_t$에 섞인 잡음 전체를 맞히는” 제곱오차 하나이고, 생성은 $\mathbf z_T\sim\N(\mathbf 0,\mathbf I)$에서 $T$번 잡음을 걷어 내는 것입니다. 잡음 예측은 곧 점수(로그 밀도의 기울기)의 추정이며, 점수에 분류기의 기울기를 더하거나 조건부·무조건 예측을 섞으면 조건에 맞는 영상을 만듭니다(유도 확산). 학습은 안정적이고 품질은 GAN 이상이지만 생성이 느립니다.
+확산 모델(DDPM)은 인코더가 고정된 계층적 VAE입니다. 순방향 인코더가 가우시안 잡음을 조금씩 더해 영상을 순수한 잡음으로 만들고(확산 커널로 어느 시점이든 한 번에 건너뜀), 디코더는 그 과정을 한 걸음씩 거꾸로 밟는 법을 배웁니다. ELBO를 정리하면 손실은 “$\mathbf z_t$에 섞인 잡음 전체를 맞히는” 제곱오차 하나이고, 생성은 $\mathbf z_T\sim\N(\mathbf z_T\mid\mathbf 0,\mathbf I)$에서 $T$번 잡음을 걷어 내는 것입니다. 잡음 예측은 곧 점수(로그 밀도의 기울기)의 추정이며, 점수에 분류기의 기울기를 더하거나 조건부·무조건 예측을 섞으면 조건에 맞는 영상을 만듭니다(유도 확산). 학습은 안정적이고 품질은 GAN 이상이지만 생성이 느립니다.
 :::
 
 | 개념 | 식 |
@@ -731,8 +732,8 @@ GAN은 잠재 변수 $\mathbf z\sim p(\mathbf z)$를 생성기 $\mathbf g(\mathb
 | 조건부 역방향 분포 | $q(\mathbf z_{t-1}\mid\mathbf z_t,\mathbf x)=\N\big(\mathbf z_{t-1}\mid\mathbf m_t(\mathbf x,\mathbf z_t),\ \sigma_t^2\mathbf I\big)$ |
 | 그 평균과 분산 | $\mathbf m_t=\frac{(1-\alpha_{t-1})\sqrt{1-\beta_t}\,\mathbf z_t+\sqrt{\alpha_{t-1}}\,\beta_t\,\mathbf x}{1-\alpha_t}$, $\sigma_t^2=\frac{\beta_t(1-\alpha_{t-1})}{1-\alpha_t}$ ($\alpha_0=1$) |
 | 역방향 디코더 | $p(\mathbf z_{t-1}\mid\mathbf z_t,\mathbf w)=\N\big(\mathbf z_{t-1}\mid\boldsymbol\mu(\mathbf z_t,\mathbf w,t),\ \beta_t\mathbf I\big)$, $p(\mathbf z_T)=\N(\mathbf z_T\mid\mathbf 0,\mathbf I)$ |
-| ELBO의 분해 | 재구성 항 $\int q(\mathbf z_1\mid\mathbf x)\ln p(\mathbf x\mid\mathbf z_1,\mathbf w)\,\mathrm d\mathbf z_1$ − 일관성 항 $\sum_{t=2}^T\int\KL\big(q(\mathbf z_{t-1}\mid\mathbf z_t,\mathbf x)\Vert p(\mathbf z_{t-1}\mid\mathbf z_t,\mathbf w)\big)q(\mathbf z_t\mid\mathbf x)\,\mathrm d\mathbf z_t$ + 상수 |
-| 잡음 예측 손실 | $\mathcal L(\mathbf w)=\sum_{t=1}^T\big\lVert\mathbf g\big(\sqrt{\alpha_t}\,\mathbf x+\sqrt{1-\alpha_t}\,\boldsymbol\epsilon_t,\ \mathbf w,\ t\big)-\boldsymbol\epsilon_t\big\rVert^2$ (ELBO 가중치 $\frac{\beta_t}{2(1-\alpha_t)(1-\beta_t)}$를 버림) |
+| ELBO의 분해 | $\mathcal L(\mathbf w)=$ 재구성 항 $\int q(\mathbf z_1\mid\mathbf x)\ln p(\mathbf x\mid\mathbf z_1,\mathbf w)\,\mathrm d\mathbf z_1$ − 일관성 항 $\sum_{t=2}^T\int\KL\big(q(\mathbf z_{t-1}\mid\mathbf z_t,\mathbf x)\Vert p(\mathbf z_{t-1}\mid\mathbf z_t,\mathbf w)\big)q(\mathbf z_t\mid\mathbf x)\,\mathrm d\mathbf z_t$ + 상수 |
+| 잡음 예측 손실 | $\mathcal L(\mathbf w)=\sum_{t=1}^T\big\lVert\mathbf g\big(\sqrt{\alpha_t}\,\mathbf x+\sqrt{1-\alpha_t}\,\boldsymbol\epsilon_t,\ \mathbf w,\ t\big)-\boldsymbol\epsilon_t\big\rVert^2$ (최소화할 제곱오차; ELBO의 단계 $t$ 항에서 가중치 $\frac{\beta_t}{2(1-\alpha_t)(1-\beta_t)}$를 버림) |
 | 원본 추정 | $\hat{\mathbf x}=\frac{\mathbf z_t-\sqrt{1-\alpha_t}\,\mathbf g}{\sqrt{\alpha_t}}$ (잡음 예측 ↔ 원본 예측) |
 | 표본 생성 한 단계 | $\mathbf z_{t-1}=\boldsymbol\mu+\sqrt{\beta_t}\,\boldsymbol\epsilon$, $\boldsymbol\mu(\mathbf z_t,\mathbf w,t)=\frac1{\sqrt{1-\beta_t}}\Big\{\mathbf z_t-\frac{\beta_t}{\sqrt{1-\alpha_t}}\,\mathbf g(\mathbf z_t,\mathbf w,t)\Big\}$; $t=1$에서는 잡음 없이 $\mathbf x=\boldsymbol\mu(\mathbf z_1,\mathbf w,1)$ |
 | 랑주뱅 동역학 | $\mathbf z^{(\tau+1)}=\mathbf z^{(\tau)}+\eta\,\nabla_{\mathbf z}\ln p(\mathbf z^{(\tau)})+\sqrt{2\eta}\,\boldsymbol\epsilon^{(\tau)}$ |
@@ -743,8 +744,8 @@ GAN은 잠재 변수 $\mathbf z\sim p(\mathbf z)$를 생성기 $\mathbf g(\mathb
 
 - 네 생성 모델은 디코더를 배우는 방법이 다릅니다: 적대적 학습(GAN), ELBO(VAE), 정확한 가능도(흐름), 점진적 잡음 추가를 거꾸로(확산).
 - 확산 모델의 인코더(순방향 과정)는 **고정**되어 학습하지 않고, 잠재 변수 $\mathbf z_t$는 $\mathbf x$와 **같은 차원**입니다.
-- $\mathbf z_{t-1}$의 공분산이 $\mathbf I$이면 $\mathbf z_t$도 $\mathbf I$입니다(분산 보존). $\alpha_T\to0$이면 $q(\mathbf z_T\mid\mathbf x)=\N(\mathbf 0,\mathbf I)$로 $\mathbf x$와 무관해집니다.
-- 확산 커널 덕분에 학습 때 아무 시점의 $\mathbf z_t$를 $\mathbf x$에서 바로 뽑습니다. 학습 알고리즘: $\mathbf x$를 뽑고, $t\sim\{1,\dots,T\}$를 고르게, $\boldsymbol\epsilon\sim\N(\mathbf 0,\mathbf I)$을 뽑아 $\mathbf z_t$를 만들고 $\lVert\mathbf g(\mathbf z_t,\mathbf w,t)-\boldsymbol\epsilon\rVert^2$로 한 걸음.
+- $\mathbf z_{t-1}$의 공분산이 $\mathbf I$이면 $\mathbf z_t$도 $\mathbf I$입니다(분산 보존). $\alpha_T\to0$이면 $q(\mathbf z_T\mid\mathbf x)=\N(\mathbf z_T\mid\mathbf 0,\mathbf I)$로 $\mathbf x$와 무관해집니다.
+- 확산 커널 덕분에 학습 때 아무 시점의 $\mathbf z_t$를 $\mathbf x$에서 바로 뽑습니다. 학습 알고리즘: $\mathbf x$를 뽑고, $t\sim\{1,\dots,T\}$를 고르게, $\boldsymbol\epsilon\sim\N(\boldsymbol\epsilon\mid\mathbf 0,\mathbf I)$을 뽑아 $\mathbf z_t$를 만들고 $\lVert\mathbf g(\mathbf z_t,\mathbf w,t)-\boldsymbol\epsilon\rVert^2$로 한 걸음.
 - $q(\mathbf z_{t-1}\mid\mathbf z_t,\mathbf x)$는 정답 $\mathbf x$가 있어야 계산되므로 학습 때 “정답 역방향 단계”를 정할 뿐이고, 생성에는 학습한 $p(\mathbf z_{t-1}\mid\mathbf z_t,\mathbf w)$를 씁니다.
 - 망 하나가 시점 $t$를 입력(사인파 부호화)으로 받아 모든 단계를 맡고, 영상 생성에는 U-Net을 흔히 씁니다.
 - 단순화한 손실은 ELBO 가중치를 버려 잡음 많은 단계(영상의 큰 구조)에 학습을 더 씁니다. 잡음을 맞히게 하는 이유는 목표의 크기가 모든 $t$에서 같아(평균 0, 분산 1) 다루기 쉽기 때문입니다.
@@ -761,6 +762,7 @@ GAN은 잠재 변수 $\mathbf z\sim p(\mathbf z)$를 생성기 $\mathbf g(\mathb
 - $\mathbf g$가 맞히는 것은 그 단계에 새로 더한 잡음이 아니라 $\mathbf x$에서 $\mathbf z_t$까지 **누적된 잡음 전체**입니다(교재가 같은 기호 $\boldsymbol\epsilon_t$를 씀).
 - 학습의 $\boldsymbol\epsilon$(정답 잡음)과 생성의 $\boldsymbol\epsilon$(새로 더하는 잡음)은 다릅니다. 마지막이 아닌 단계에서 새 잡음을 빼먹으면 다양성이 사라지고 흐린 표본이 나옵니다.
 - 역방향 단계가 가우시안이라는 것은 $\beta_t$가 작을 때의 근사입니다. 단계를 확 줄이면 참 역방향 분포가 다봉이 됩니다.
+- 기호 $\mathcal L(\mathbf w)$의 두 뜻. ELBO의 $\mathcal L(\mathbf w)$는 **최대화할** 하한이고, 슬라이드 15가 같은 기호로 쓴 잡음 예측 손실 $\mathcal L(\mathbf w)$는 **최소화할** 제곱오차라 부호가 반대입니다.
 - ELBO 최대화는 가능도 최대화와 같지 않습니다. $q$가 고정이라 틈을 $q$ 쪽에서 줄일 수 없습니다. 유도 척도 $\lambda$도 클수록 좋은 것이 아닙니다(다양성 상실, 과포화).
 :::
 ` },
