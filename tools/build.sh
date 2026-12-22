@@ -24,6 +24,7 @@ field_page() { # $1 field, $2 prefix to root ("../"), $3 prefix to the field fol
     for s in "$f"/sims-*.js; do echo "<script src=\"${F}${s#$f/}\"></script>"; done
   fi
   echo "<script src=\"${R}core/ambient.js\"></script>"
+  echo "<script src=\"${R}core/pager.js\"></script>"
   echo "<script src=\"${R}core/app.js\"></script>"
 }
 stamp() { # $1 html: add ?v=<content hash> to every local .js/.css so a browser never mixes an old file with a new page

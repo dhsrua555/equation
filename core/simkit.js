@@ -51,7 +51,8 @@
     st.fit = () => {
       const w = Math.max(200, wrap.clientWidth || 600);
       const ratio = opt.ratio || 0.6;
-      const h = Math.round(clamp(w * ratio, opt.min || 240, opt.max || 520));
+      const room = window.innerHeight * (window.innerHeight <= 480 ? 0.6 : 0.5); // one page has to hold the picture and its controls
+      const h = Math.round(Math.min(clamp(w * ratio, opt.min || 240, opt.max || 520), Math.max(180, room)));
       const d = Math.min(window.devicePixelRatio || 1, 2);
       if (st.w !== w || st.h !== h || cv.width !== Math.round(w * d)) {
         cv.width = Math.round(w * d); cv.height = Math.round(h * d);

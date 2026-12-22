@@ -1100,14 +1100,131 @@ body[data-view="exam-live"] .ko-all { bottom: calc(76px + env(safe-area-inset-bo
   .ko-all { padding: 7px; }
 }
 
-/* ---------- long pages ----------
-   A unit runs to tens of thousands of elements. The browser lays out and paints only the sections, problems and
-   formula cards near the screen and keeps a remembered height for the rest, so a page opens in a fraction of the time.
-   The containment that comes with it stops a section's last margin from collapsing into the gap below, hence the reset. */
-.prose > .sec { content-visibility: auto; contain-intrinsic-block-size: auto 1600px; }
-.prose > .sec > :last-child { margin-bottom: 0; }
-.problems > .prob { content-visibility: auto; contain-intrinsic-block-size: auto 420px; }
-.sheet-item { content-visibility: auto; contain-intrinsic-block-size: auto 260px; }
+/* ---------- pager: one page at a time (core/pager.js) ----------
+   Only the home page scrolls. Everywhere else the screen is: a slim header, the unit's tabs, one page, and the bar that turns
+   pages. .pg-on is the sheet being read: a one-column multicol box as tall as the page, so the browser itself cuts a long sheet
+   into page-high columns side by side and the script moves along them. .pg-up are its ancestors, .pg-off everything else. */
+body.paged {
+  --row-h: 56px; --net-h: 0px; --header-h: var(--row-h); --tabs-h: 0px; --bar-h: 56px; --pg-pad: clamp(10px, 3vh, 30px);
+  --pg-room: calc(100dvh - var(--header-h) - var(--tabs-h) - var(--bar-h) - 2 * var(--pg-pad) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  --pg-h: min(var(--pg-room), 42rem);
+  overflow: hidden;
+}
+body.paged:has(#tabs) { --tabs-h: 46px; }
+body.paged[data-view="exam-live"] { --row-h: 58px; }
+body.paged .exam-bar { flex: none; }
+body.paged .exam-bar .row { flex-wrap: nowrap; min-height: 0; height: var(--row-h); padding-block: 0; }
+@media (max-width: 760px) { body.paged .exam-bar .row > div:first-child { display: none; } }
+body.paged .netbar { display: none; }
+body.paged main { height: 100dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px)); }
+body.paged #tabs { order: -1; flex: none; position: static; height: var(--tabs-h); }
+body.paged .tab { padding: 11px 0 9px; }
+body.paged main .pg-off { display: none !important; }
+body.paged main .pg-up { display: block; flex: none; min-height: 0; margin: 0; padding-block: 0 !important; border: 0; max-width: none; }
+body.paged main > .pg-up, body.paged main > .pg-on { margin-block: auto; }
+body.paged main .pg-on {
+  display: block; box-sizing: border-box; position: static; width: 100%; max-width: 46rem; min-height: 0; height: var(--pg-h); max-height: none;
+  margin: 0 auto; padding: 0; border: 0; overflow: hidden; content-visibility: visible;
+  columns: 1; column-gap: 64px; column-fill: auto; orphans: 2; widows: 2;
+}
+/* what stays whole on a page, and what never ends one */
+.pg-on :is(.blk, .fig, .sim, .mathblock, .katex-display, tr, li, .choice, .answer-row, .btn-row, .sheet-item, .pf-item, .exam-card, .atl-card, .toc a, .lm-node, .lm-row, .lm-gap, .lm-mark, .code, .sel, .chk, .field, .feedback, .selfgrade, .hint, .bd-row, .xnotes li, .prob-tags) { break-inside: avoid; }
+.pg-on :is(h1, h2, h3, h4, .sec-title, .sec-page, .part-head, .unit-lead, .blk-label, .lm-mark, .lm-gap, .lm-top, .section-head, .prob-no, .prob-tags, .caps) { break-after: avoid; }
+.pg-on :is(.blk, .solution) { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* a sub-topic of a section and the unit's map start a page of their own */
+.pg-on > .lm-easy + .lm { break-before: column; margin-top: 0; }
+.pg-on > h3.sub { break-before: column; margin-top: 0; padding-top: 0; }
+.pg-on > :is(.sec-title, .sec-page, .sec-quiz) + h3.sub { break-before: auto; }
+.pg-on > :last-child { margin-bottom: 0; }
+/* boxes that only laid cards out side by side become a plain column, which every browser can cut into pages */
+.pg-on:is(.prob, .sheet, .pf-list, .exam-cards, .toc, .qnav, .result-hero, .page-head, .pf-page) > * + * { margin-top: 1.1rem; }
+.pg-on .prob-main { display: block; max-width: none; }
+.pg-on .prob-main > * + * { margin-top: 1rem; }
+/* one stray line on the last page: a little more height and smaller gaps bring it back (pager.js) */
+body.paged main .pg-on.snug { height: calc(var(--pg-room) + 1.4 * var(--pg-pad)); }
+body.paged .snug:is(.prob, .sheet) > * + *, body.paged .snug .prob-main > * + * { margin-top: 0.6rem; }
+.snug :is(.fig, .mathblock, .katex-display, .blk) { margin-block: 0.6rem; }
+.pg-on .prob-no { display: flex; gap: 12px; align-items: baseline; }
+.pg-on .prob-no small { margin: 0; }
+.pg-on .page-head { padding-block: 0 20px; }
+.pg-on.page-head h1, .pg-on .page-head h1 { font-size: clamp(2rem, 6vw, 3.4rem); }
+.pg-on .section { padding-block: 16px 0; border: 0; }
+.pg-on .pf-list, .pg-on .builder, .pg-on .builder fieldset, .pg-on .chk-group { display: block; }
+.pg-on .builder-side { margin-top: 1.4rem; }
+.pg-on .section-head { margin-bottom: 1.2rem; }
+/* sideways scrolling is gone too: long formulas wrap at their operators, the rest is scaled by the script */
+.pg-on :is(.katex-display, .mathblock, .tbl-wrap, .choice .ctext, .sim-out) { overflow: visible; }
+.pg-on .katex-display > .katex { white-space: normal; }
+.pg-on .katex-display > .katex > .katex-html > .base { margin-block: 0.12em; }
+.pg-on .code pre { white-space: break-spaces; overflow-wrap: anywhere; overflow: visible; }
+.pg-on :is(.chip, .pf-chip, .jump a) { white-space: normal; max-width: 100%; }
+.pg-on .exam-cover { max-height: calc(var(--pg-h) - 11rem); }
+.pg-on .fig > svg { max-height: calc(var(--pg-h) - 6.5rem); }
+.pg-on .pf-stmt { overflow: visible; }
+.pg-on .preview:empty { display: none; }
+.pg-on .sim-stage { grid-template-columns: minmax(0, 1fr); }
+.pg-on :is(.sim-seg, .sim-ctrl > *) { max-width: 100%; }
+.pg-on .sim-seg { flex-wrap: wrap; }
+.pg-on .sim-sel { flex-wrap: wrap; min-width: 0; }
+.pg-on textarea.scratch { min-height: 72px; max-height: 40vh; }
+.pg-on :is(.filters, .sec-filter, .jump) { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; width: auto; }
+.pg-on :is(.sec-filter, .jump) :is(a, .pf-chip) { white-space: normal; }
+.pg-on .practice-head { padding-block: 0 16px; }
+.pg-on .empty { padding: 24px 0; }
+/* the numbers of a unit's problems, a filled one is done */
+.practice-top .qnav-grid, .pg-on .qnav-grid { grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); margin-top: 16px; }
+.qnav-grid a.st-right { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); }
+.qnav-grid a.st-wrong { border-color: var(--bad); color: var(--bad); background: var(--bad-bg); }
+.qnav-grid a.st-partial { border-color: var(--mid); color: var(--mid); }
+.pf-by > summary { cursor: pointer; font-size: 0.86rem; color: var(--ink-2); }
+.pf-by[open] > summary { margin-bottom: 10px; }
+/* the opening page of a unit: the plate on the left, the introduction on the right */
+.pg-up.ch-hero { width: 100%; }
+@media (min-width: 901px) and (min-height: 560px) {
+  body.paged main > .pg-up.ch-hero { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); flex: 1; margin: 0; }
+  body.paged main .pg-on.ch-intro { width: calc(100% - 2 * var(--gutter)); align-self: center; }
+  .pg-up.ch-hero .ch-plate { min-height: 0; }
+}
+.pg-up.ch-hero > .ch-plate { display: none; }
+@media (min-width: 901px) and (min-height: 560px) { .pg-up.ch-hero > .ch-plate { display: block; } }
+.pg-on.ch-intro > * + * { margin-top: 14px; }
+.pg-on.ch-intro > .en { display: block; margin-top: 6px; }
+.pg-on.ch-intro h1 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); }
+@media (max-width: 900px), (max-height: 559px) { body.paged main .pg-on.ch-intro { width: calc(100% - 2 * var(--gutter)); } }
+
+.pager {
+  position: fixed; inset: auto 0 0 0; z-index: 41; display: none; height: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px)); padding: 0 66px env(safe-area-inset-bottom, 0px);
+  align-items: center; justify-content: center; gap: 6px; background: var(--paper); border-top: 1px solid var(--rule);
+}
+body.paged .pager { display: flex; }
+.pager-line { position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--camel); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.25s var(--ease-out); }
+.pager button { flex: none; min-width: 48px; height: 44px; border: 0; border-radius: 999px; background: none; color: var(--ink); font-size: 1.15rem; cursor: pointer; }
+.pager button:hover:not(:disabled) { background: var(--paper-2); }
+.pager button:disabled { opacity: 0.25; cursor: default; }
+.pager .pager-mid { flex: 0 1 26rem; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 12px; padding-inline: 14px; font-size: 0.86rem; }
+.pager-name { min-width: 0; line-height: 1.25; }
+.pager-name b { font-family: var(--f-num); font-weight: 400; color: var(--camel-ink); margin-right: 8px; }
+.pager-no { flex: none; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.paged .theme-btn { bottom: calc(7px + env(safe-area-inset-bottom, 0px)); left: calc(12px + env(safe-area-inset-left, 0px)); box-shadow: none; }
+body.paged .ko-all { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); box-shadow: none; }
+@media (max-width: 900px) { body.paged .ko-all span { display: none; } body.paged .ko-all { padding: 7px; } }
+@media (max-width: 640px) { .pager-name span { display: none; } }
+@media (max-width: 560px) { .pg-on .lm-gap:not(.lm-gap-none) { height: 60px; } .pg-on table.tbl { font-size: 0.86rem; } .pg-on table.tbl :is(th, td) { padding-inline: 0 7px; letter-spacing: 0; } }
+/* a phone on its side: the header gives its height to the page */
+@media (max-height: 480px) {
+  body.paged { --row-h: 0px; --bar-h: 46px; --pg-pad: 8px; }
+  body.paged .site-header { display: none; }
+  body.paged:has(#tabs) { --tabs-h: 38px; }
+  body.paged .tab { padding: 7px 0 5px; }
+  body.paged .theme-btn { bottom: 2px; }
+  /* a simulation: the picture on the left, its controls on the right, the caption may go to the next page */
+  .pg-on .sim { break-inside: auto; margin-block: 0.6em; }
+  .pg-on .sim-stage { display: flow-root; break-inside: avoid; }
+  .pg-on .sim-stage > :is(.sim-canvas, .sim-row) { float: left; clear: left; width: 58%; border-bottom: 0; }
+  .pg-on .sim-stage > :not(.sim-canvas, .sim-row) { margin-left: 58%; border-left: 1px solid var(--rule); }
+  body.paged .ko-all { bottom: 5px; }
+}
+@media print { .pager { display: none !important; } }
 
 /* ---------- motion: page changes, presses, reveals ----------
    One easing for everything that arrives (fast start, soft landing) and short durations, so the site feels quick.
