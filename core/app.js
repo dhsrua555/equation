@@ -595,14 +595,8 @@
       if (window.__errors) window.__errors.push(`sim ${f.dataset.sim}: ${e.message}`); else console.error(e);
     }
   }
-  // a simulation starts when it comes near the screen, so opening a page never waits on the ones further down
-  let simObs = null;
-  function mountSims(root, now) {
-    const figs = (root || main).querySelectorAll('figure.sim[data-sim]:not([data-on])');
-    if (now || !('IntersectionObserver' in window)) { figs.forEach(startSim); return; }
-    if (!simObs) simObs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { simObs.unobserve(e.target); startSim(e.target); } }), { rootMargin: '400px 0px' });
-    figs.forEach((f) => simObs.observe(f));
-  }
+  // the pager starts the simulations of the sheet it opens, so opening a unit never waits on the ones further on
+  function mountSims(root) { root.querySelectorAll('figure.sim[data-sim]:not([data-on])').forEach(startSim); }
   function container(type, title, inner) {
     if (type === 'sim') return simFig(title, inner);
     // ":::code title" … ":::": a code listing (Verilog), shown as written; the title is a small caption above it
@@ -1075,6 +1069,7 @@
           <button class="linkbtn" data-act="menu-close">닫기</button>
           <h4 class="caps">바로가기</h4>
           <a href="#home" data-route="home">홈</a>
+          <a href="#home" data-act="to-catalogue">단원 목록</a>
           <a href="#formulas" data-route="formulas">공식집</a>
           <a href="#proofs" data-route="proofs">증명 찾기</a>
           ${NAV_X.map((n) => `<a href="#${n.route}" data-route="${n.route}">${esc(n.label)}</a>`).join('')}
@@ -1083,13 +1078,7 @@
           ${SIMS.length ? `<a href="#lab" data-route="lab">${esc(LAB_LABEL)}</a>` : ''}
           <a href="#exams" data-route="exams">실전 모의고사</a>
           <a href="#review" data-route="review">오답노트</a>
-          ${Object.keys(PARTS).map((k) => `
-            ${rangeAt(k) ? `<h4 class="caps range-cap">${esc(rangeAt(k).name)}</h4>` : ''}
-            <h4 class="caps">Part ${k} · ${PARTS[k].name}</h4>
-            ${CH.filter((c) => c.part === k).map((c) => `<a href="#${c.id}" data-route="${c.id}"><span>${pad(c.n)}</span>${esc(c.title)}</a>`).join('')}
-          `).join('')}
-          ${NET ? `<h4 class="caps">Équation · 분야</h4><a href="${esc(NET_HOME)}"><span>◇</span>전체 분야</a>` : ''}
-          ${sisterList().length ? `${NET ? '' : '<h4 class="caps">Collection · 자매 사이트</h4>'}${sisterList().map((s) => `<a class="ext" href="${esc(s.url)}"${s.net ? '' : ' target="_blank" rel="noopener"'}><span>${s.net ? '→' : '↗'}</span>${esc(s.name)}</a>`).join('')}` : ''}
+          ${NET ? `<h4 class="caps">Équation</h4><a href="${esc(NET_HOME)}">전체 분야</a>` : ''}
         </nav>
         <button class="drawer-scrim" data-act="menu-close" aria-label="메뉴 닫기"></button>
       </div>`;
@@ -1209,7 +1198,7 @@
         <textarea class="scratch" id="ta-${p.id}" data-pid="${p.id}" data-role="scratch" placeholder="풀이 과정이나 최종 답을 적어 두세요 (선택). 종이에 풀어도 됩니다.">${esc(u.input || '')}</textarea>`;
     }
     let actions = '';
-    if (!u.done) {
+    if (!u.done && (p.type !== 'num' || p.hint)) {
       actions = `<div class="btn-row">
         ${p.type === 'mc' ? `<button class="btn" data-act="check" data-pid="${p.id}">정답 확인</button>` : ''}
         ${p.type === 'open' ? `<button class="btn" data-act="reveal" data-pid="${p.id}">모범 풀이 보기</button>` : ''}
@@ -1235,7 +1224,7 @@
           ${[['right', '맞았어요'], ['partial', '일부 맞았어요'], ['wrong', '틀렸어요']].map(([k, t]) => `<button data-act="self" data-pid="${p.id}" data-s="${k}" aria-pressed="${s === k && !!u.self}">${t}</button>`).join('')}
         </div>`;
       }
-      fb += solutionHTML(p) + `<div class="btn-row"><button class="linkbtn" data-act="retry" data-pid="${p.id}">다시 풀기</button></div>`;
+      fb += `<div class="btn-row"><button class="linkbtn" data-act="retry" data-pid="${p.id}">다시 풀기</button></div>` + solutionHTML(p);
     }
     return `<article class="prob" id="p-${p.id}" data-pid="${p.id}">
       <div class="prob-no">${no}<small>${o.sub || LV[p.lv]}</small></div>
@@ -1458,23 +1447,24 @@
           ${map ? unitMap(c) : ''}
           ${c.sections.map((sec, k) => sectionHTML(c, sec, k + 1)).join('')}
           ${connectionMap(c)}
-          <div class="sec"><div class="btn-row"><a class="btn" href="#${c.id}-practice" data-route="${c.id}-practice">연습문제 ${c.problems.length}개 풀기</a><a class="btn ghost" href="#${c.id}-formulas" data-route="${c.id}-formulas">핵심 공식만 보기</a></div></div>
+          <div class="sec" id="sec-end"><div class="sec-title"><span>✓</span><h2>개념 정리 끝</h2></div><div class="btn-row"><a class="btn" href="#${c.id}-practice" data-route="${c.id}-practice">연습문제 ${c.problems.length}개 풀기</a><a class="btn ghost" href="#${c.id}-formulas" data-route="${c.id}-formulas">핵심 공식만 보기</a></div></div>
         </article>
       </div>`;
     } else if (tab === 'practice') {
       body = practiceBody(c);
     } else if (tab === 'formulas') {
       const keys = keyItems(c);
-      body = `<div class="section tight" style="padding-top:40px"><div class="sheet">${keys.map((k) => `
+      body = `<div class="section tight"><div class="sheet">${keys.map((k) => `
         <div class="sheet-item"><span class="caps">${esc(k.sec)}</span><h4>${inline(k.title)}${k.koTitle !== k.title ? koT(k.koTitle) : ''}</h4><div class="body">${k.koBody ? bimd(k.body, k.koBody) : md(k.body)}</div>${proofLinks(k.koTitle, c.id)}</div>`).join('')}</div></div>`;
     } else if (tab === 'proofs') {
       const list = PROOFS.filter((p) => p.ch === c.id);
-      body = `<div class="section tight" style="padding-top:40px">
-        <p class="lede" style="margin-bottom:24px">이 단원의 공식과 정리 ${list.length}개의 증명입니다. 다른 단원까지 검색하려면 <a href="#proofs" data-route="proofs">증명 찾기</a>를 쓰세요.</p>
+      body = `<div class="section tight">
+        <p class="lede unit-lead">이 단원의 공식과 정리 ${list.length}개의 증명입니다. 다른 단원까지 검색하려면 <a href="#proofs" data-route="proofs">증명 찾기</a>를 쓰세요.</p>
         <div class="pf-list">${list.map(proofCard).join('')}</div></div>`;
     }
+    // the unit's opening page belongs to the concept tab; the other tabs start with their own first page
     return `
-    <section class="ch-hero">
+    ${tab !== 'learn' ? '' : `<section class="ch-hero">
       <div class="ch-plate"><canvas data-plot="${c.plot}" aria-hidden="true"></canvas><span class="plate-num" aria-hidden="true">${pad(c.n)}</span><span class="plate-cap caps">Fig. ${ilOf(c, 'fig')}</span></div>
       <div class="ch-intro">
         <span class="caps">${T('unitCaps', 'Unit')} ${pad(c.n)} · Part ${c.part} ${esc(PARTS[c.part].name)}</span>
@@ -1484,7 +1474,7 @@
         ${goalsOf(c)}
         <div class="ch-meta"><span>${c.refLabel || T('refLabel', '교재')} <b>${esc(c.ref)}</b></span><span>개념 <b>${c.sections.length}</b></span><span>연습문제 <b>${c.problems.length}</b></span><span>정답 <b class="tabular" data-ch-right>${s.right}/${s.total}</b></span></div>
       </div>
-    </section>
+    </section>`}
     <div class="tabs-bar" id="tabs"><div class="wrap"><div class="tabs" role="tablist" aria-label="단원 보기 방식">
       <a class="tab" role="tab" href="#${c.id}" data-route="${c.id}" data-keep aria-selected="${tab === 'learn'}">개념 정리</a>
       <a class="tab" role="tab" href="#${c.id}-practice" data-route="${c.id}-practice" data-keep aria-selected="${tab === 'practice'}">연습문제<sup>${c.problems.length}</sup></a>
@@ -1535,7 +1525,7 @@
       curSec !== 'all' && `§${curSec}`].filter(Boolean);
     const titles = c.secTitles || {};
     return `
-      <div class="practice-head">
+      <div class="practice-top"><div class="practice-head">
         <div style="display:grid;gap:6px"><span class="caps" style="color:var(--camel-ink)">Exercises</span>
           <p class="tally" data-tally="${c.id}">${tallyText(c)}</p></div>
         <div class="filters">
@@ -1550,13 +1540,14 @@
         <button class="pf-chip" data-act="filter" data-k="sec" data-v="all" aria-pressed="${curSec === 'all'}">전체 ${pool.length}</button>
         ${secs.map((s) => `<button class="pf-chip" data-act="filter" data-k="sec" data-v="${s}" aria-pressed="${curSec === s}">${s}${titles[s] ? ` ${esc(titles[s])}` : ''} <span class="n">${pool.filter((p) => p.sec === s).length}</span></button>`).join('')}
       </div>` : ''}
-      <div class="problems">
-        ${list.length ? list.map((p) => withOpts(probHTML(p, { ctx: 'practice' }), {})).join('')
-          : `<div class="empty"><b>Voilà</b><p>조건에 맞는 문제가 없습니다.${active.length ? ` 지금 켜진 필터: <strong style="font-weight:600;color:var(--ink)">${active.map(esc).join(' · ')}</strong>` : ''}</p>
-            <div class="btn-row" style="justify-content:center"><button class="btn" data-act="filter-reset">필터 모두 풀고 ${c.problems.length}문제 보기</button></div></div>`}
-      </div>`;
+      ${list.length ? `<nav class="qnav-grid" aria-label="문제로 이동">${list.map((p) => `<a href="#${c.id}-practice" data-act="scroll" data-target="p-${p.id}" class="${S.prog[p.id] ? `st-${S.prog[p.id].s}` : ''}">${pad(p.no)}</a>`).join('')}</nav>`
+        : `<div class="empty"><b>Voilà</b><p>조건에 맞는 문제가 없습니다.${active.length ? ` 지금 켜진 필터: <strong style="font-weight:600;color:var(--ink)">${active.map(esc).join(' · ')}</strong>` : ''}</p>
+          <div class="btn-row" style="justify-content:center"><button class="btn" data-act="filter-reset">필터 모두 풀고 ${c.problems.length}문제 보기</button></div></div>`}
+      </div>
+      <div class="problems">${list.map((p) => withOpts(probHTML(p, { ctx: 'practice' }), {})).join('')}</div>`;
   }
   function updateTally() {
+    $$('.practice-top .qnav-grid a').forEach((a) => { const r = S.prog[a.dataset.target.slice(2)]; a.className = r ? `st-${r.s}` : ''; });
     $$('[data-tally]').forEach((el) => { const c = chById.get(el.dataset.tally); if (c) el.innerHTML = tallyText(c); });
     $$('[data-ch-right]').forEach((el) => { const c = chById.get(route.slice(0, 4)); if (c) { const s = chStats(c); el.textContent = `${s.right}/${s.total}`; } });
   }
@@ -1577,7 +1568,7 @@
   let pfFilter = { q: S.prefs.pfq || '', ch: 'all' };
   function viewProofs() {
     return `
-    <div class="wrap">
+    <div class="wrap"><div class="pf-all">
       <header class="page-head"><span class="caps">Proofs</span><h1>Démonstrations<span class="ko">증명 찾기</span></h1>
         ${proseP('proofLede', `단원에 나오는 공식과 정리 ${PROOFS.length}개의 증명을 모았습니다. 공식 이름, 사람 이름, 영어 용어로 검색할 수 있습니다.`, 'lede', (s) => s.replace('{proofs}', PROOFS.length))}
         <div class="pf-search">
@@ -1585,18 +1576,18 @@
           <input id="pf-q" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(T('proofPlaceholder', '찾을 공식이나 정리'))}" value="${esc(pfFilter.q)}">
           <span class="pf-count" id="pf-count" aria-live="polite"></span>
         </div>
-        <div class="jump" role="group" aria-label="단원으로 거르기">
+        <details class="pf-by"><summary>단원으로 거르기</summary><div class="jump" role="group" aria-label="단원으로 거르기">
           ${PROOFS.some((p) => p.src) ? `<button class="pf-chip hand-chip" data-act="pf-hand" aria-pressed="${!!pfFilter.hand}">${esc(T('handChip', '강의 필기'))} ${PROOFS.filter((p) => p.src).length}</button>` : ''}
           ${EXTRA ? `<button class="pf-chip extra-chip" data-act="pf-extra" aria-pressed="${!!pfFilter.extra}">${esc(EXTRA)} ${PROOFS.filter((p) => !p.src).length}</button>` : ''}
           <button class="pf-chip" data-act="pf-ch" data-ch="all" aria-pressed="${pfFilter.ch === 'all'}">전체</button>
           ${CH.map((c) => `<button class="pf-chip" data-act="pf-ch" data-ch="${c.id}" aria-pressed="${pfFilter.ch === c.id}">${pad(c.n)} ${esc(c.title)}</button>`).join('')}
-        </div>
+        </div></details>
       </header>
       <section class="section tight">
         <div class="pf-list" id="pf-list">${PROOFS.map(proofCard).join('')}</div>
         <div class="empty" id="pf-empty" hidden><b>Rien</b><p>찾는 증명이 없습니다. 다른 이름이나 영어 용어로 검색해 보세요.</p></div>
       </section>
-    </div>
+    </div></div>
     ${footer()}`;
   }
   function filterProofs() {
@@ -1816,7 +1807,7 @@
             <div class="part-head"><span class="part-letter">${k}</span><h3>${esc(PARTS[k].name)}</h3><p>${esc(PARTS[k].en)}</p></div>
             ${CH.filter((c) => c.part === k).map((c) => `
               <div id="f-${c.id}" style="margin-bottom:44px">
-                <h3 style="font-family:var(--f-serif);font-size:1.2rem;margin-bottom:16px"><span class="num-text" style="margin-right:12px">${pad(c.n)}</span><a href="#${c.id}" data-route="${c.id}" style="text-decoration:none">${esc(c.title)}</a></h3>
+                <h3 class="unit-lead" style="font-family:var(--f-serif);font-size:1.2rem;margin-bottom:16px"><span class="num-text" style="margin-right:12px">${pad(c.n)}</span><a href="#${c.id}" data-route="${c.id}" style="text-decoration:none">${esc(c.title)}</a></h3>
                 <div class="sheet">${keyItems(c).map((b) => `<div class="sheet-item"><span class="caps">${esc(b.sec)}</span><h4>${inline(b.title)}${b.koTitle !== b.title ? koT(b.koTitle) : ''}</h4><div class="body">${b.koBody ? bimd(b.body, b.koBody) : md(b.body)}</div>${proofLinks(b.koTitle, c.id)}</div>`).join('')}</div>
               </div>`).join('')}
           </div>`).join('')}
@@ -1878,7 +1869,7 @@
           </div>
         </form>
       </section>
-      <section class="section">
+      <section class="section" id="history">
         <div class="section-head"><div><span class="caps">History</span><h2>응시 기록</h2></div></div>
         ${S.hist.length ? `<div class="tbl-wrap"><table class="hist"><thead><tr><th>날짜</th><th>시험</th><th>점수</th><th>소요 시간</th><th></th></tr></thead><tbody>
           ${S.hist.map((h) => { const sc = scoreOf(h); return `<tr><td>${fmtDate(h.date)}</td><td>${esc(h.title)}</td><td class="score">${sc.got}<small class="muted" style="font-size:.6em"> / ${sc.max}</small>${sc.pending ? ' <span class="chip st-partial" style="font-family:var(--f-body)">채점 대기</span>' : ''}</td><td>${fmtTime(h.dur)}</td><td><a href="#result-${h.hid}" data-route="result-${h.hid}" class="linkbtn">결과 보기</a></td></tr>`; }).join('')}
@@ -1923,7 +1914,7 @@
     }
     S.live = live;
     save(true);
-    go('exam-live');
+    go('exam-live', { place: 'start' });
   }
   function buildCustom(pids, title) {
     let list;
@@ -1965,15 +1956,14 @@
       </div>
     </div></div>
     <div class="wrap exam-layout">
+      <div class="paper">${L.pids.map((pid, k) => probHTML(PBY.get(pid), { ctx: 'exam', k })).join('')}</div>
       <aside class="qnav" aria-label="문항 이동">
         <span class="caps">Questions</span>
         <div class="qnav-grid">${L.pids.map((pid, k) => `<a href="#exam-live" data-act="scroll" data-target="q-${k + 1}" class="${answered(pid) ? 'done' : ''}" data-qnav="${pid}">${k + 1}</a>`).join('')}</div>
         <small data-answered>${L.pids.filter(answered).length}/${L.pids.length}문항 답함</small>
         <small>나가도 타이머는 계속 흐릅니다. 시간이 끝나면 자동으로 제출됩니다.</small>
+        <div class="btn-row"><button class="btn" data-act="exam-submit">답안 제출하기</button></div>
       </aside>
-      <div class="paper">${L.pids.map((pid, k) => probHTML(PBY.get(pid), { ctx: 'exam', k })).join('')}
-        <div class="btn-row" style="padding-block:36px"><button class="btn" data-act="exam-submit">답안 제출하기</button></div>
-      </div>
     </div>`;
   }
   function refreshAnswered() {
@@ -2032,7 +2022,7 @@
           <div class="btn-row">${wrongIds.length ? `<a class="btn sm" href="#review" data-route="review">오답노트에서 다시 풀기</a>` : ''}<a class="btn sm ghost" href="#exams" data-route="exams">모의고사 목록</a></div>
         </div>
       </section>
-      <section class="section tight">
+      <section class="section tight" id="by-unit">
         <div class="section-head"><div><span class="caps">By chapter</span><h2>단원별 득점</h2></div></div>
         <div class="breakdown">
           ${[...byCh.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([cid, b]) => {
@@ -2064,8 +2054,9 @@
       <header class="page-head"><span class="caps">Review notebook</span><h1>Carnet<span class="ko">오답노트</span></h1>
         <p class="lede">틀렸거나 일부만 맞힌 문제가 단원별로 모입니다. 다시 풀어 맞히면 목록에서 빠집니다.</p>
         ${ids.length >= 3 ? `<div class="btn-row"><button class="btn" data-act="exam-wrong">오답 ${Math.min(ids.length, 20)}문항으로 모의고사 보기</button></div>` : ''}
+        ${ids.length ? '' : `<div class="empty"><b>Parfait</b><p>오답노트가 비어 있습니다. 연습문제나 모의고사에서 틀린 문제가 여기에 모입니다.</p><a class="btn" href="#${S.prefs.lastCh || CH[0].id}-practice" data-route="${S.prefs.lastCh || CH[0].id}-practice">연습문제 풀기</a></div>`}
       </header>
-      ${ids.length ? order.map((cid) => {
+      ${order.map((cid) => {
         const c = chById.get(cid);
         return `<section class="section tight">
           <div class="part-head"><span class="part-letter">${pad(c.n)}</span><h3>${esc(c.title)}</h3><p>${groups.get(cid).length}문항</p></div>
@@ -2074,7 +2065,7 @@
             return withOpts(probHTML(p, Object.assign({ ctx: 'practice' }, o)), o);
           }).join('')}</div>
         </section>`;
-      }).join('') : `<div class="empty"><b>Parfait</b><p>오답노트가 비어 있습니다. 연습문제나 모의고사에서 틀린 문제가 여기에 모입니다.</p><a class="btn" href="#${S.prefs.lastCh || CH[0].id}-practice" data-route="${S.prefs.lastCh || CH[0].id}-practice">연습문제 풀기</a></div>`}
+      }).join('')}
     </div>
     ${footer()}`;
   }
@@ -2142,13 +2133,13 @@
     const seq = ++navSeq;
     if (to !== route) {
       try { history.pushState(null, '', '#' + to); } catch (e) { /* sandboxed: keep in-page state only */ }
-    }
-    // a section of the unit already on screen: scroll to it instead of building the unit again
+    } else Pager.forget();
+    // a section of the unit already open: turn to it instead of building the unit again
     const k = /^(ch\d{2})-k([\w.]+)$/.exec(to);
     const here = k && document.body.dataset.view === 'chapter' && /^ch\d{2}(-k[\w.]+)?$/.test(route) && route.slice(0, 4) === k[1] && document.getElementById(`sec-${k[2]}`);
     if (here) {
       stopLeave(); closeDrawer(); route = to;
-      jumpIn(here);
+      Pager.show(here);
       return;
     }
     if (!o.vt || !canMove || !route || to === route) { render(to, o); return; }
@@ -2166,8 +2157,6 @@
     route = to;
     CUR_CH = null;
     stopHero();
-    if (tocObs) { tocObs.disconnect(); tocObs = null; }
-    if (simObs) simObs.disconnect();
     let m;
     let view = 'page';
     let html = '';
@@ -2201,9 +2190,7 @@
     closeDrawer();
     updateHeader();
     window.EMPlots.mount(main);
-    mountSims(main);
     if (view === 'home') startHero();
-    if (view === 'chapter' || bookOf(route) || route.startsWith('lab') || route.startsWith('atlas')) watchToc();
     if (route === 'proofs') filterProofs();
     const title = { home: '', formulas: '공식집', proofs: '증명 찾기', exams: '모의고사', review: '오답노트', 'exam-live': '시험 중', lab: LAB_LABEL, atlas: ATL_LABEL };
     BOOKS.forEach((b) => { title[b.key] = b.label; });
@@ -2212,69 +2199,20 @@
     const DT = SITE.title || SITE.name || '';
     const tk = bookOf(route) ? bookOf(route).key : route.startsWith('lab-') ? 'lab' : route.startsWith('atlas-') ? 'atlas' : route;
     document.title = pf ? `${pf.title.replace(/\$/g, '')} · 증명` : view === 'chapter' && ch ? `${ch.title} · ${DT}` : title[tk] ? `${title[tk]} · ${DT}` : DT;
-    const samePage = prevRoute.slice(0, 4) === route.slice(0, 4) && view === 'chapter';
-    const target = opts.anchor && document.getElementById(opts.anchor);
+    // only the home page scrolls; every other page is turned (core/pager.js). A tab of the same unit, the back button and a
+    // reload open where the reader was; a link into a page wins over that place
+    Pager.mount(view !== 'home', route, opts.place || (opts.vt && !sameUnit(route, prevRoute) ? 'start' : 'last'));
+    const target = opts.anchor && !Pager.kept() && document.getElementById(opts.anchor);
     landed = target ? opts.anchor : '';
-    if (opts.keepScroll != null) instant(() => window.scrollTo(0, opts.keepScroll));
-    else if (target) jumpTo(target);
-    else if (samePage) {
-      const tabs = $('#tabs');
-      if (tabs) {
-        const y = tabs.getBoundingClientRect().top + window.scrollY - (document.querySelector('.site-header').offsetHeight);
-        if (window.scrollY > y) instant(() => window.scrollTo(0, y));
-      }
-    } else if (!opts.anchor) instant(() => window.scrollTo(0, 0));
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (target) jumpTo(target);
     // after the scroll, so the jump is measured without the motion's offset
     if (motion) arrive(motion === 'soft');
     onScroll();
   }
 
-  // Scrolling that the page does itself is instant (the stylesheet makes the reader's own anchor scrolls smooth).
-  // Sections far from the screen keep an estimated height until the browser lays them out (content-visibility), so a
-  // jump lands near its target first and is put right over the next frames as the sections around it get their real
-  // size; touching the page stops the correction.
-  function instant(fn) {
-    const s = document.documentElement.style;
-    const was = s.scrollBehavior;
-    s.scrollBehavior = 'auto';
-    try { fn(); } finally { s.scrollBehavior = was; }
-  }
-  let landed = ''; // the anchor the last page change jumped to
-  const docTop = (el) => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; return y; };
-  let settleId = 0;
-  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => window.addEventListener(ev, () => { settleId++; }, { passive: true, capture: true }));
-  function jumpTo(el) {
-    const id = ++settleId;
-    instant(() => el.scrollIntoView({ block: 'start' }));
-    const pad = docTop(el) - window.scrollY;
-    let n = 0;
-    const fix = () => {
-      if (id !== settleId || !el.isConnected) return;
-      const want = Math.max(0, docTop(el) - pad);
-      if (Math.abs(window.scrollY - want) > 1) instant(() => window.scrollTo(0, want));
-      if (++n < 12) requestAnimationFrame(fix);
-    };
-    requestAnimationFrame(fix);
-  }
-  // a jump inside a page: the section it lands on rises in, so the eye knows where it is
-  function jumpIn(el) {
-    jumpTo(el);
-    if (canMove) el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE_OUT });
-  }
-
-  let tocObs = null;
-  function watchToc() {
-    if (tocObs) tocObs.disconnect();
-    const links = $$('.toc a');
-    if (!links.length || !('IntersectionObserver' in window)) return;
-    tocObs = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        links.forEach((a) => a.classList.toggle('active', a.dataset.target === e.target.id));
-      });
-    }, { rootMargin: '-30% 0px -60% 0px' });
-    $$('.sec[id]').forEach((s) => tocObs.observe(s));
-  }
+  let landed = ''; // the anchor the last page change went to
+  function jumpTo(el) { if (Pager.on) Pager.show(el); else el.scrollIntoView({ block: 'start', behavior: 'instant' }); }
 
   // ---------- events ----------
   function onScroll() { document.body.classList.toggle('scrolled', window.scrollY > 30); }
@@ -2298,7 +2236,7 @@
       case 'scroll': {
         e.preventDefault();
         const el = document.getElementById(t.dataset.target);
-        if (el) jumpIn(el);
+        if (el) jumpTo(el);
         break;
       }
       case 'to-catalogue':
@@ -2316,7 +2254,7 @@
         const k = act === 'pf-hand' ? 'hand' : 'extra';
         pfFilter[k] = !pfFilter[k];
         pfFilter[k === 'hand' ? 'extra' : 'hand'] = false; // the two marks split the list, so only one filter at a time
-        $('[data-act="pf-hand"], [data-act="pf-extra"]').forEach((b) => b.setAttribute('aria-pressed', String(!!pfFilter[b.dataset.act.slice(3)])));
+        $$('[data-act="pf-hand"], [data-act="pf-extra"]').forEach((b) => b.setAttribute('aria-pressed', String(!!pfFilter[b.dataset.act.slice(3)])));
         filterProofs();
         break;
       }
@@ -2381,14 +2319,14 @@
         filters = Object.assign(filters, { lv: 'all', type: 'all', st: 'all', sec: 'all', kind: 'all' });
         S.prefs.filters = filters;
         save();
-        render(route, { keepScroll: window.scrollY });
+        render(route, {});
         break;
       case 'filter': {
         filters[t.dataset.k] = t.dataset.v;
         if (t.dataset.k === 'kind') filters.kindCh = route.slice(0, 4);
         S.prefs.filters = filters;
         save();
-        render(route, { keepScroll: window.scrollY });
+        render(route, {});
         break;
       }
       case 'quiz-practice': { // from the quiz page: open a unit's practice showing only quiz-style problems
@@ -2462,7 +2400,7 @@
         it.got = Math.round(it.pts * f * 10) / 10;
         setProg(pid, f === 1 ? 'right' : f === 0 ? 'wrong' : 'partial');
         save(true);
-        render(route, { keepScroll: window.scrollY });
+        render(route, {});
         break;
       }
       case 'reset-all':
@@ -2588,15 +2526,20 @@
   // read-only handle for tools/test.html
   window.__APP = { md, inline, keyBlocks, xrefTarget, CH, PROOFS, EXAMS, PBY, XLINKS, proofsByKey, chById, SISTERS, NET_IN, FIELD, QUIZ, QZP, BOOKS, SIMS, SIMREG, BI, EN, scanSegs, bimd, mountSims, ATLAS, ATL, atlById, atlasWhere, ATL_RE, MAPS, PLANS, lmPrep, lmAt };
 
+  Pager.init(main, {
+    go: (to, d) => go(to, { vt: true, place: d < 0 ? 'end' : 'start' }),
+    shown: (sheet) => { if (sheet.querySelector('figure.sim[data-sim]:not([data-on])')) { mountSims(sheet); setTimeout(Pager.refresh, 120); } },
+  });
   renderHeader();
   if (S.live && S.live.minutes * 60 - (Date.now() - S.live.start) / 1000 <= 0) { route = 'exams'; submitExam(true); }
   else render(parseHash(), {});
-  let userScrolled = false;
-  ['wheel', 'touchstart', 'keydown'].forEach((ev) => window.addEventListener(ev, () => { userScrolled = true; }, { passive: true, once: true }));
+  let userMoved = false;
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => window.addEventListener(ev, () => { userMoved = true; }, { passive: true, once: true }));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
     window.EMPlots.redrawAll();
     // web fonts change the line breaks above a deep-linked section; land on it again unless the reader has moved
     const el = landed && document.getElementById(landed);
-    if (el && !userScrolled) jumpTo(el);
+    if (el && !userMoved) jumpTo(el);
+    Pager.refresh();
   });
 })();

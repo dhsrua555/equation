@@ -34,6 +34,7 @@
 ```
 index.html            허브
 core/app.js           분야 페이지 엔진 (라우팅, 채점, 모의고사, 증명 찾기, 연결 주석)
+core/pager.js         한 쪽씩 넘기기: 메인 화면만 스크롤하고 나머지는 화면 크기로 나눈 쪽을 방향키 · 버튼 · 밀기로 넘김
 core/style.css        공통 스타일 (기본 색은 허브의 것)   core/hub.css, core/hub.js  허브 전용
 core/fields.css       분야별 색: 종이·잉크·강조색·보조색·띠 (tools/palette.pl이 생성, <html data-field>로 고름)
 core/net.js           분야 목록 (이름, 경로, 저장 키, 공개 여부)
@@ -46,6 +47,7 @@ core/plots.js         단원 표지 그림의 틀   core/calc.js  단답형 계�
 <분야>/data/*.js      단원, 연습문제, 증명, 모의고사, 퀴즈풀이(quiz-*.js → EM.quizzes)
 tools/build.sh        분야 페이지와 검사 하네스 생성, 파일 주소에 내용 해시(?v=) 붙이기
 tools/netindex.sh     전 분야 검사 + 색인 생성 (헤드리스 Chrome)
+tools/pagecheck.mjs   한 쪽씩 보기 검사: 쪽 밖으로 나간 것 · 안쪽 스크롤 · 빈 쪽 (휴대폰 세로·가로, 노트북 크기)
 tools/checks.js       KaTeX 오류, 남은 $, 정답 형식, 증명↔공식 상자, 연결 주석 대상, 모든 라우트 검사
 tools/banner.html     배너 원본 (1280×640 → assets/banner.png, assets/og.png)
 tools/palette.pl      분야별 색표 → core/fields.css, 사이트 아이콘(이탤릭 é) → assets/icons/ (SVG·PNG)
@@ -56,6 +58,8 @@ tools/palette.pl      분야별 색표 → core/fields.css, 사이트 아이콘(
 ```
 bash tools/netindex.sh      # 페이지를 다시 만들고, 모든 분야를 검사하고, 색인을 갱신합니다
 ```
+
+화면이나 본문을 고쳤으면 `node tools/pagecheck.mjs <분야>`도 돌립니다. 크기마다 `문제 0`이어야 합니다.
 
 분야마다 `RESULT OK`가 나오면 됩니다. 콘텐츠는 `String.raw` 템플릿이라 `${`를 쓰지 않고, 절 제목에는 `$`를 넣지 않습니다.
 
